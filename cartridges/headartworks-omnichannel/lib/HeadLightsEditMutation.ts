@@ -139,7 +139,7 @@ export async function executeHeadLightsEditCheckout(
       ? "/api/storefront/graphql"
       : "https://headartwork.myshopify.com/api/2024-01/graphql.json";
 
-  const publicToken = "4c9d92134a81b3ce9830591e1d09ad4a"; // Public Storefront Token (Read/Cart Scope)
+  const publicToken = process.env.NEXT_PUBLIC_SHOPIFY_STOREFRONT_TOKEN ?? ""; // Public Storefront Token (Read/Cart Scope)
 
   try {
     const res = await fetch(storefrontEndpoint, {
