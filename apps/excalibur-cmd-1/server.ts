@@ -4,10 +4,11 @@ import { createServer as createViteServer } from 'vite';
 import { registryRouter } from './src/server/registry';
 import { telemetryRouter } from './src/server/telemetry';
 import { authRouter } from './src/server/auth';
+import { vpsVoiceBridgeRouter } from './src/server/vpsVoiceBridge';
 
 async function startServer() {
   const app = express();
-  const PORT = 3000;
+  const PORT = Number(process.env.EXCALIBUR_CMD_PORT || process.env.PORT || 3000);
 
   app.use(express.json());
 
@@ -22,7 +23,8 @@ async function startServer() {
   app.use('/api/v1', authRouter);
   app.use('/api/nodes', registryRouter);
   app.use('/api/telemetry', telemetryRouter);
-  
+  app.use('/api', vpsVoiceBridgeRouter);
+
   app.get('/api/health', (req, res) => {
     res.json({ status: 'ok', time: new Date().toISOString() });
   });
@@ -38,7 +40,7 @@ async function startServer() {
     // Production static serving
     const distPath = path.join(process.cwd(), 'dist');
     app.use(express.static(distPath));
-    app.get('*', (req, res) => {
+    app.use((req, res) => {
       res.sendFile(path.join(distPath, 'index.html'));
     });
   }

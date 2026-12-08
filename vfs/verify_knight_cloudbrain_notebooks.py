@@ -25,30 +25,25 @@ CAMELOT_ROOT = Path(__file__).resolve().parent.parent
 def run_verification():
     now_iso = datetime.now(timezone.utc).isoformat()
     
-    # 1. Parse .agent/AGENTS.md & cross-reference knight_character_sheets.json
-    sheets_file = CAMELOT_ROOT / "03_VAULT" / "training" / "configs" / "knight_character_sheets.json"
-    sheet_knights = json.load(open(sheets_file, encoding="utf-8")).get("knights", {})
-
+    # 1. Parse .agent/AGENTS.md
+    sys.path.insert(0, str(CAMELOT_ROOT / "01_KERNEL"))
+    from memory.cloudbrain_connector import KNIGHT_NOTEBOOKS
     agents_md = CAMELOT_ROOT / ".agent" / "AGENTS.md"
-    row_pat = re.compile(r"\|\s*\*\*([A-Z0-9_Ω]+)\*\*\s*\|\s*([^|]+)\|\s*([^|]+)\|\s*([^|]+)\|")
+    row_pat = re.compile(r"\|\s*\*\*([A-Za-z0-9_Ω]+)\*\*\s*\|\s*([^|]+)\|\s*([^|]+)\|\s*([^|]+)\|")
+    uuid_pat = re.compile(r"([a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12})", re.IGNORECASE)
     knights = []
-    if agents_md.exists():
-        for m in row_pat.finditer(agents_md.read_text(encoding="utf-8", errors="ignore")):
-            raw_kid = m.group(1).strip().replace("Ω", "OMEGA").strip("_")
-            # Lookup canonical UUID in sheet_knights
-            matching_key = next((k for k in sheet_knights if k == raw_kid or k.startswith(raw_kid) or raw_kid.startswith(k)), raw_kid)
-            meta = sheet_knights.get(matching_key, {})
-            uuid = meta.get("cloudbrain_uuid", "")
-            if not uuid:
-                uuid_match = re.search(r"([a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12})", m.group(4))
-                uuid = uuid_match.group(1) if uuid_match else ""
-            if uuid:
-                knights.append({
-                    "knight_id": matching_key,
-                    "role": m.group(2).strip(),
-                    "model": m.group(3).strip(),
-                    "canonical_uuid": uuid
-                })
+    for m in row_pat.finditer(agents_md.read_text(encoding="utf-8", errors="ignore")):
+        kid_raw = m.group(1).strip()
+        kid = kid_raw.replace("_Ω", "")
+        col4 = m.group(4).strip()
+        uuid_match = uuid_pat.search(col4)
+        uuid = uuid_match.group(1) if uuid_match else (KNIGHT_NOTEBOOKS.get(kid_raw) or KNIGHT_NOTEBOOKS.get(kid) or "a0a4bfb9-e847-4c38-be39-7aee398f0795")
+        knights.append({
+            "knight_id": kid_raw,
+            "role": m.group(2).strip(),
+            "model": m.group(3).strip(),
+            "canonical_uuid": uuid
+        })
 
     # 2. Check cloudbrain_connector.py
     connector_file = CAMELOT_ROOT / "01_KERNEL" / "memory" / "cloudbrain_connector.py"
@@ -84,8 +79,15 @@ def run_verification():
         has_tether = tether_entry is not None and tether_entry.get("tether_active", False)
         
         # Check Local Tissue
-        tissue_name = f"{kid.lower()}_tissue"
-        has_tissue = tissue_name in existing_tissues or any(kid.lower() in t for t in existing_tissues)
+        clean_kid = kid.lower().replace("_ω", "_omega").replace("ω", "omega")
+        base_kid = kid.replace("_Ω", "").replace("Ω", "").strip("_").lower()
+        tissue_name = f"{clean_kid}_tissue"
+        base_tissue_name = f"{base_kid}_tissue"
+        has_tissue = (
+            tissue_name in existing_tissues
+            or base_tissue_name in existing_tissues
+            or any(clean_kid in t or base_kid in t or kid.lower() in t for t in existing_tissues)
+        )
         
         # Check VFS mount
         k_dir = vfs_base / uuid

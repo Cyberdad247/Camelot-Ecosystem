@@ -1,116 +1,6 @@
 [
   {
     "knight_id": "SIR_VAELEN",
-    "worldtree_home": "a0a4bfb9-e847-4c38-be39-7aee398f0795",
-    "artifact_type": "honcho_memory_engine",
-    "title": "Honcho L4 embedding for SIR_VAELEN",
-    "content": "{\n  \"engine\": \"honcho_self_hosted\",\n  \"user_id\": \"knight_sir_vaelen\",\n  \"session_id\": \"sess_knight_sir_vaelen\",\n  \"vfs_mount\": \"vfs://worldtree/memory/honcho/\",\n  \"mode\": \"L4_metamemory\"\n}",
-    "vfs_path": "vfs://worldtree/knights/sir_vaelen/tether.json",
-    "mempalace_wing": "WING_WORLDTREE_SIR_VAELEN",
-    "open_viking_tether": "open_viking://worldtree/sir_vaelen",
-    "updated_at": "2026-09-23T16:02:58.340690+00:00"
-  },
-  {
-    "knight_id": "SIR_VAELEN",
-    "worldtree_home": "a0a4bfb9-e847-4c38-be39-7aee398f0795",
-    "artifact_type": "honcho_memory_engine",
-    "title": "Honcho L4 embedding for SIR_VAELEN",
-    "content": "{\n  \"engine\": \"honcho_self_hosted\",\n  \"user_id\": \"knight_sir_vaelen\",\n  \"session_id\": \"sess_knight_sir_vaelen\",\n  \"vfs_mount\": \"vfs://worldtree/memory/honcho/\",\n  \"mode\": \"L4_metamemory\"\n}",
-    "vfs_path": "vfs://worldtree/knights/sir_vaelen/tether.json",
-    "mempalace_wing": "WING_WORLDTREE_SIR_VAELEN",
-    "open_viking_tether": "open_viking://worldtree/sir_vaelen",
-    "updated_at": "2026-09-23T16:02:56.828306+00:00"
-  },
-  {
-    "knight_id": "SIR_VAELEN",
-    "worldtree_home": "a0a4bfb9-e847-4c38-be39-7aee398f0795",
-    "artifact_type": "honcho_memory_engine",
-    "title": "Honcho L4 embedding for SIR_VAELEN",
-    "content": "{\n  \"engine\": \"honcho_self_hosted\",\n  \"user_id\": \"knight_sir_vaelen\",\n  \"session_id\": \"sess_knight_sir_vaelen\",\n  \"vfs_mount\": \"vfs://worldtree/memory/honcho/\",\n  \"mode\": \"L4_metamemory\"\n}",
-    "vfs_path": "vfs://worldtree/knights/sir_vaelen/tether.json",
-    "mempalace_wing": "WING_WORLDTREE_SIR_VAELEN",
-    "open_viking_tether": "open_viking://worldtree/sir_vaelen",
-    "updated_at": "2026-09-22T14:39:42.816101+00:00"
-  },
-  {
-    "knight_id": "SIR_VAELEN",
-    "worldtree_home": "a0a4bfb9-e847-4c38-be39-7aee398f0795",
-    "artifact_type": "honcho_memory_engine",
-    "title": "Honcho L4 embedding for SIR_VAELEN",
-    "content": "{\n  \"engine\": \"honcho_self_hosted\",\n  \"user_id\": \"knight_sir_vaelen\",\n  \"session_id\": \"sess_knight_sir_vaelen\",\n  \"vfs_mount\": \"vfs://worldtree/memory/honcho/\",\n  \"mode\": \"L4_metamemory\"\n}",
-    "vfs_path": "vfs://worldtree/knights/sir_vaelen/tether.json",
-    "mempalace_wing": "WING_WORLDTREE_SIR_VAELEN",
-    "open_viking_tether": "open_viking://worldtree/sir_vaelen",
-    "updated_at": "2026-09-22T14:39:41.210673+00:00"
-  },
-  {
-    "knight_id": "SIR_VAELEN",
-    "worldtree_home": "a0a4bfb9-e847-4c38-be39-7aee398f0795",
-    "artifact_type": "honcho_memory_engine",
-    "title": "Honcho L4 embedding for SIR_VAELEN",
-    "content": "{\n  \"engine\": \"honcho_self_hosted\",\n  \"user_id\": \"knight_sir_vaelen\",\n  \"session_id\": \"sess_knight_sir_vaelen\",\n  \"vfs_mount\": \"vfs://worldtree/memory/honcho/\",\n  \"mode\": \"L4_metamemory\"\n}",
-    "vfs_path": "vfs://worldtree/knights/sir_vaelen/tether.json",
-    "mempalace_wing": "WING_WORLDTREE_SIR_VAELEN",
-    "open_viking_tether": "open_viking://worldtree/sir_vaelen",
-    "updated_at": "2026-09-22T14:38:44.138150+00:00"
-  },
-  {
-    "knight_id": "SIR_VAELEN",
-    "worldtree_home": "a0a4bfb9-e847-4c38-be39-7aee398f0795",
-    "artifact_type": "honcho_memory_engine",
-    "title": "Honcho L4 embedding for SIR_VAELEN",
-    "content": "{\n  \"engine\": \"honcho_self_hosted\",\n  \"user_id\": \"knight_sir_vaelen\",\n  \"session_id\": \"sess_knight_sir_vaelen\",\n  \"vfs_mount\": \"vfs://worldtree/memory/honcho/\",\n  \"mode\": \"L4_metamemory\"\n}",
-    "vfs_path": "vfs://worldtree/knights/sir_vaelen/tether.json",
-    "mempalace_wing": "WING_WORLDTREE_SIR_VAELEN",
-    "open_viking_tether": "open_viking://worldtree/sir_vaelen",
-    "updated_at": "2026-09-22T14:38:42.460675+00:00"
-  },
-  {
-    "knight_id": "SIR_VAELEN",
-    "worldtree_home": "a0a4bfb9-e847-4c38-be39-7aee398f0795",
-    "artifact_type": "honcho_memory_engine",
-    "title": "Honcho L4 embedding for SIR_VAELEN",
-    "content": "{\n  \"engine\": \"honcho_self_hosted\",\n  \"user_id\": \"knight_sir_vaelen\",\n  \"session_id\": \"sess_knight_sir_vaelen\",\n  \"vfs_mount\": \"vfs://worldtree/memory/honcho/\",\n  \"mode\": \"L4_metamemory\"\n}",
-    "vfs_path": "vfs://worldtree/knights/sir_vaelen/tether.json",
-    "mempalace_wing": "WING_WORLDTREE_SIR_VAELEN",
-    "open_viking_tether": "open_viking://worldtree/sir_vaelen",
-    "updated_at": "2026-09-22T14:37:03.149314+00:00"
-  },
-  {
-    "knight_id": "SIR_VAELEN",
-    "worldtree_home": "a0a4bfb9-e847-4c38-be39-7aee398f0795",
-    "artifact_type": "honcho_memory_engine",
-    "title": "Honcho L4 embedding for SIR_VAELEN",
-    "content": "{\n  \"engine\": \"honcho_self_hosted\",\n  \"user_id\": \"knight_sir_vaelen\",\n  \"session_id\": \"sess_knight_sir_vaelen\",\n  \"vfs_mount\": \"vfs://worldtree/memory/honcho/\",\n  \"mode\": \"L4_metamemory\"\n}",
-    "vfs_path": "vfs://worldtree/knights/sir_vaelen/tether.json",
-    "mempalace_wing": "WING_WORLDTREE_SIR_VAELEN",
-    "open_viking_tether": "open_viking://worldtree/sir_vaelen",
-    "updated_at": "2026-09-22T14:37:01.428625+00:00"
-  },
-  {
-    "knight_id": "SIR_VAELEN",
-    "worldtree_home": "a0a4bfb9-e847-4c38-be39-7aee398f0795",
-    "artifact_type": "honcho_memory_engine",
-    "title": "Honcho L4 embedding for SIR_VAELEN",
-    "content": "{\n  \"engine\": \"honcho_self_hosted\",\n  \"user_id\": \"knight_sir_vaelen\",\n  \"session_id\": \"sess_knight_sir_vaelen\",\n  \"vfs_mount\": \"vfs://worldtree/memory/honcho/\",\n  \"mode\": \"L4_metamemory\"\n}",
-    "vfs_path": "vfs://worldtree/knights/sir_vaelen/tether.json",
-    "mempalace_wing": "WING_WORLDTREE_SIR_VAELEN",
-    "open_viking_tether": "open_viking://worldtree/sir_vaelen",
-    "updated_at": "2026-09-22T14:35:54.237361+00:00"
-  },
-  {
-    "knight_id": "SIR_VAELEN",
-    "worldtree_home": "a0a4bfb9-e847-4c38-be39-7aee398f0795",
-    "artifact_type": "honcho_memory_engine",
-    "title": "Honcho L4 embedding for SIR_VAELEN",
-    "content": "{\n  \"engine\": \"honcho_self_hosted\",\n  \"user_id\": \"knight_sir_vaelen\",\n  \"session_id\": \"sess_knight_sir_vaelen\",\n  \"vfs_mount\": \"vfs://worldtree/memory/honcho/\",\n  \"mode\": \"L4_metamemory\"\n}",
-    "vfs_path": "vfs://worldtree/knights/sir_vaelen/tether.json",
-    "mempalace_wing": "WING_WORLDTREE_SIR_VAELEN",
-    "open_viking_tether": "open_viking://worldtree/sir_vaelen",
-    "updated_at": "2026-09-22T14:35:53.360336+00:00"
-  },
-  {
-    "knight_id": "SIR_VAELEN",
     "cloudbrain_uuid": "a0a4bfb9-e847-4c38-be39-7aee398f0795",
     "spark_id": "0x10VAELEN0000000000000000000010",
     "role": "24D Leech-Lattice Shell Similarity Retrieval",
@@ -124,16 +14,13 @@
       "Master_Compendium.md",
       "system_instruction.md"
     ],
-    "five_pillars": [
-      "Aristotle (Axiomatic Logic & Categorization)",
-      "Hypatia of Alexandria (Mathematical Courage)",
-      "Leonardo da Vinci (Universal Invention)",
-      "Ada Lovelace (First Algorithmic Visionary)",
-      "Marcus Aurelius (Steadfast Sovereign Duty)"
-    ],
-    "law_of_non_reproducibility": "ENFORCED",
-    "rpg_progression": "Glass Observatory Level & XP Matrix",
     "worldtree_root": "a0a4bfb9-e847-4c38-be39-7aee398f0795",
+    "behavioral_contract": "FATHER_CAMELOT",
+    "provenance_signature": "HMAC-SHA256-SIR_VAELEN-SEAL",
+    "primary_language": "Shell/PowerShell",
+    "languages": [
+      "Shell/PowerShell"
+    ],
     "mesh_nodes": [
       "cybertronia",
       "vps-camelot-hub",
@@ -141,6 +28,6 @@
       "lakesha"
     ],
     "status": "LIVING_CLOUDBRAIN_EMBEDDED",
-    "updated_at": "2026-09-21T23:00:51.689974+00:00"
+    "updated_at": "2026-10-12T17:19:56.260039+00:00"
   }
 ]

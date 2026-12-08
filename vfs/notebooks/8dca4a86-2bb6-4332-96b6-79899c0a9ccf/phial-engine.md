@@ -1,58 +1,28 @@
-# 🧪 Phial Engine Specification: LADY_GUINEVERE
-**Phial ID:** `PHIAL_LADY_GUINEVERE_v1000`  
-**Knight Target:** `LADY_GUINEVERE`  
+# 🧪 Phial Engine Specification:  LADY_GUINEVERE
+**Phial ID:** `PHIAL__LADY_GUINEVERE_v10001`  
+**Knight Target:** ` LADY_GUINEVERE`  
 **Node UUID:** `8dca4a86-2bb6-4332-96b6-79899c0a9ccf`  
-**Engine Architecture:** Monitor-Generate-Verify (MGV) Autonomous Scaling Loop  
-**Memory Architecture:** 24D Leech Lattice / DuckDB-WASM MemPalace / Graphiti Temporal KG  
-**RPG Progression System:** Glass Observatory Level & XP Matrix  
-**Governance:** `8GB_SCARCITY_PROTOCOL` // `ANYA_LAST_GATE` // `FATHER_CAMELOT`  
-**Compiled:** 2026-09-21T23:00:51.835713+00:00  
+**Engine Architecture:** Merlin's Mathematical Monitor-Generate-Verify (MGV) Autonomous Loop vMAX  
+**Micro-Pill Sandbox:** 65KB `wasm32-wasip1` execution profile in $\le 0.12\text{ MiB}$ `memfd_create` slabs  
+**Memory Substrate:** Ouroboros 1.58-bit WAL + SQLite-vec MemCastle KNN  
+**Harness Tether:** `3e61cfb1-b62d-4e9b-893e-4735d1a55426`  
+**Skills Tether:** `052fee28-9137-4c65-884c-9cab6a55e4be`  
+**Captain Handshake:** `CAPTAIN_KNIGHT_HANDSHAKE_REQUIRED ( LADY_GUINEVERE)`  
+**Primary Language:** `** Go`  
+**Timestamp:** `2026-11-09T07:26:06.251561+00:00`  
 
 ---
 
-## 1. Phial Hyperparameters & Engine Tuning
-- **Max Memory Depth:** 64 state transitions per rolling window
-- **TTC Token Budget:** Dynamic allocation up to 32,768 tokens for deep System 2 synthesis
-- **Adaptive Learning Rate:** $\eta = 0.08$
-- **Blacklist Penalty Threshold:** 1.0 (immediate pruning of verified failing or tainted pathways)
-- **Max Resident Memory (RSS):** Bounded under $\le 350\text{MB}$
-- **Thread Throttle:** `OMP=2`, `OPENBLAS=2`, `MKL=2`
+### 1. Mathematical MGV Execution Loop
+$$\text{MGV Loop: } \text{Monitor}(\text{VFS}) \longrightarrow \text{Generate}(\text{AST}) \longrightarrow \text{Verify}(\text{Z3 \& PyTest})$$
+- **Step 1 (Monitor):** Audits active file structures against pre-flight schemas at sub-millisecond speeds.
+- **Step 2 (Generate):** Inscribes deterministic state changes utilizing UQLE Smallest Shippable Unit (SSU) principles.
+- **Step 3 (Verify):** Runs automated Z3 SMT-LIB solver checks and unit regression gauntlets before committing to disk.
 
----
+### 2. Autonomous Model & Skill Pairing Hook
+- On the first session when any LLM connects, the engine executes `AutonomousModelResearcher.on_model_session_call()` to discover token sweet spots and context limits.
+- On the first use of any skill, `AutonomousSkillResearcher.on_skill_first_use()` triggers a background R&D probe via Lady Apis.
+- External actions require `CaptainKnightHandshakeGate.check_hitl_gate()` clearance.
 
-## 2. Autonomous Scaling & MGV Self-Improvement Loop
-LADY_GUINEVERE executes an autonomous self-improvement loop:
-1. **Monitor ($\mathcal{M}$):** Observes task execution metrics, token latency, and error signatures.
-2. **Generate ($\mathcal{G}$):** Formulates optimized execution paths and tool parameterizations.
-3. **Verify ($\mathcal{V}$):** Validates AST syntax, invariant proofs, and policy contracts before committing state.
-4. **Evolve ($\mathcal{E}$):** Adjusts heuristic branching weights and logs verified milestones into the local Ouroboros WAL.
-
----
-
-## 3. Glass Observatory RPG Experience Point (XP) System
-LADY_GUINEVERE earns experience points and scales attributes through verified operational achievements:
-
-### XP Attribution Schedule
-- **Milestone Cleared:** `+50 XP`
-- **Complex Domain Task Resolved:** `+200 XP`
-- **Zero-Defect Architectural Synthesis:** `+500 XP`
-- **Formal Invariant Proved & Sealed:** `+1000 XP`
-- **Zero-Data-Loss Crisis Mitigation:** `+2500 XP`
-
-### Dynamic Stat Scaling
-- **Wisdom (Context Depth):** Scales associative recall fidelity across the 24D Leech Lattice.
-- **Intellect (Execution Efficiency):** Maximizes output density per token spent.
-- **Defense (Gate Strictness):** Enforces AST verification, memory slabs, and taint boundaries.
-- **Agility (Reflex Latency):** Accelerates pre-computation and fast-path dispatch ($<35\text{ms}$).
-
----
-
-## 4. Memory Substrates & 1-Source Mutate Compliance
-- **Ouroboros 1.58-bit WAL:** Bitwise write-ahead log for milestone records.
-- **DuckDB-WASM MemPalace:** In-memory zero-cloud analytical telemetry database.
-- **Graphiti Temporal KG:** Persists bi-temporal fact triplets partitioned for `LADY_GUINEVERE`.
-- **1-Source Mutate Law:** In Open-Notebook environments, all state updates mutate `Master_Compendium.md` in-place, preserving $O(1)$ slot economy.
-
----
-
-*Compiled under Sovereign Law by MERLIN_OMEGA at 2026-09-21T23:00:51.835713+00:00.*
+[Ω-TITAN-Σ:λ24-χ:UQLE-WEB4-LEECH-0xVIZION_INFINITY_SEALED]
+⚜️_SOVEREIGN_TRUTH

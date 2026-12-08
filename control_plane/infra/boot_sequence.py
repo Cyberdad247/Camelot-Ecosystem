@@ -494,6 +494,59 @@ def boot_bifrost_go_sidecar(home: Path) -> tuple[bool, str]:
         return False, f"Bifrost Go Sidecar launch failed: {type(exc).__name__}: {exc}"
 
 
+def boot_worldtree_watcher(home: Path) -> tuple[bool, str]:
+    """Bootstrap the Native Rust WorldTree Watcher Daemon (<8.0MB RSS)."""
+    candidates = [
+        home / "crates" / "camelot-worldtree-watcher" / "worldtree-watcher-rs.exe",
+        home / "target" / "release" / "worldtree-watcher-rs.exe",
+        home / "target" / "debug" / "worldtree-watcher-rs.exe",
+        home / "bin" / "worldtree-watcher-rs.exe",
+    ]
+    binary = next((c for c in candidates if c.exists()), None)
+    if binary is None:
+        return False, "worldtree-watcher-rs.exe not compiled"
+
+    log_dir = home / "logs"
+    log_dir.mkdir(parents=True, exist_ok=True)
+    pid_file = log_dir / "worldtree_watcher.pid"
+
+    if pid_file.exists():
+        try:
+            pid = int(pid_file.read_text().strip())
+            if platform.system() == "Windows":
+                import ctypes
+
+                PROCESS_QUERY_LIMITED_INFORMATION = 0x1000
+                handle = ctypes.windll.kernel32.OpenProcess(
+                    PROCESS_QUERY_LIMITED_INFORMATION,
+                    0,
+                    pid,
+                )
+                if handle:
+                    ctypes.windll.kernel32.CloseHandle(handle)
+                    return True, f"Native Rust Watcher already running PID={pid} (<8.0MB RSS)"
+                raise OSError("Process not found")
+            os.kill(pid, 0)
+            return True, f"Native Rust Watcher already running PID={pid} (<8.0MB RSS)"
+        except (OSError, ValueError, SystemError):
+            pid_file.unlink(missing_ok=True)
+
+    try:
+        kwargs = _child_spawn_kwargs(cwd=str(home))
+        with (log_dir / "worldtree_watcher.out.log").open("ab") as stdout, (
+            log_dir / "worldtree_watcher.err.log"
+        ).open("ab") as stderr:
+            proc = subprocess.Popen([str(binary)], stdout=stdout, stderr=stderr, **kwargs)
+        pid = proc.pid
+        pid_file.write_text(str(pid), encoding="ascii")
+        time.sleep(0.3)
+        if proc.poll() is not None:
+            return False, f"Watcher exited immediately with code {proc.returncode}"
+        return True, f"Native Rust Watcher spawned PID={pid} (<8.0MB RSS, notify 7.0)"
+    except Exception as exc:
+        return False, f"Watcher launch failed: {type(exc).__name__}: {exc}"
+
+
 def boot_harness(home: Path):
     harness_py = home / "control_plane" / "infra" / "harness.py"
     if not harness_py.exists():
@@ -649,6 +702,61 @@ def boot_excalibur_mobile_sentinel(home: Path) -> tuple[bool, str]:
         return True, f"Excalibur Sentinel [{mode}] — WarpGate {kp} (120Hz Adreno 840)"
     except Exception as exc:
         return False, f"Excalibur Sentinel offline: {exc}"
+
+
+def _detect_tailscale_ipv4(default_ip: str = "100.118.224.52") -> str:
+    """Return local Tailscale IPv4 for S26 Ultra remote cockpit access."""
+    try:
+        res = subprocess.run(
+            ["tailscale", "ip", "-4"],
+            capture_output=True,
+            text=True,
+            timeout=2,
+            check=False,
+        )
+        if res.returncode == 0 and res.stdout.strip():
+            return res.stdout.strip().splitlines()[0].strip()
+    except Exception:
+        pass
+    return os.environ.get("CYBERTRONIA_TAILSCALE_IP", default_ip)
+
+
+def boot_excalibur_command_center(home: Path) -> tuple[bool, str]:
+    """Phase: Excalibur Command Center (apps/excalibur-cmd-1) for S26 Ultra over Tailscale."""
+    port = int(os.environ.get("EXCALIBUR_CMD_PORT", "3010"))
+    ts_ip = _detect_tailscale_ipv4()
+    s26_url = f"http://{ts_ip}:{port}"
+
+    if _probe_port("127.0.0.1", port):
+        return True, f"Excalibur Command Center online on :{port} (S26 URL: {s26_url})"
+
+    app_dir = home / "apps" / "excalibur-cmd-1"
+    server_bundle = app_dir / "dist" / "server.cjs"
+    if not server_bundle.exists():
+        return False, f"dist/server.cjs not found in {app_dir} — run: npm run build"
+
+    node_bin = shutil.which("node")
+    if not node_bin:
+        return False, "node binary not found on PATH"
+
+    env = os.environ.copy()
+    env["NODE_ENV"] = "production"
+    env["EXCALIBUR_CMD_PORT"] = str(port)
+    env["PORT"] = str(port)
+
+    kwargs = _child_spawn_kwargs(cwd=str(app_dir))
+    kwargs["env"] = env
+    try:
+        proc = subprocess.Popen([node_bin, str(server_bundle)], **kwargs)
+        for _ in range(12):
+            if proc.poll() is not None:
+                return False, f"exited immediately (code {proc.returncode})"
+            if _probe_port("127.0.0.1", port):
+                return True, f"PID {proc.pid} - Excalibur Command Center Online on :{port} (S26 URL: {s26_url})"
+            time.sleep(0.25)
+        return False, f"spawned PID {proc.pid} but :{port} not reachable yet"
+    except Exception as exc:
+        return False, f"launch failed: {exc}"
 
 
 def boot_always_on_tailscale(home: Path) -> tuple[bool, str]:
@@ -1363,49 +1471,6 @@ def _boot_vfs_preflight_stage0(home: Path) -> tuple[bool, str]:
     return ok, msg
 
 
-def boot_redis_go_l1_cache(home: Path) -> tuple[bool, str]:
-    """Verify Redis L1 Flash cache is listening on :6379 and Bifrost Go sidecar on :8011."""
-    redis_live = _probe_port("127.0.0.1", 6379, timeout=0.5)
-    go_sidecar_live = _probe_port("127.0.0.1", 8011, timeout=0.5)
-    if not redis_live:
-        candidates = [
-            Path("C:/Users/vizio/AppData/Local/CamelotTools/redis/redis-server.exe"),
-            Path("C:/Program Files/Redis/redis-server.exe"),
-        ]
-        for exe in candidates:
-            if exe.exists():
-                try:
-                    subprocess.Popen(
-                        [str(exe)],
-                        stdout=subprocess.DEVNULL,
-                        stderr=subprocess.DEVNULL,
-                        creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
-                    )
-                    time.sleep(0.5)
-                    redis_live = _probe_port("127.0.0.1", 6379, timeout=1.0)
-                    break
-                except Exception:
-                    pass
-
-    sidecar_label = "+ Go Sidecar :8011" if go_sidecar_live else ""
-    if redis_live:
-        return True, f"Redis :6379 LIVE (L1 Flash Memory sub-10ms) {sidecar_label}".strip()
-    return False, "Redis :6379 not detected"
-
-
-def boot_local_qdrant_engine(home: Path) -> tuple[bool, str]:
-    """Verify local embedded Qdrant vector database is initialized and healthy."""
-    try:
-        from control_plane.infra.qdrant_manager import LocalQdrantManager
-        qm = LocalQdrantManager()
-        status = qm.get_status()
-        pts = status.get("points_count", 0)
-        qm.close()
-        return True, f"Qdrant Embedded LIVE (HNSW vector store, {pts} points)"
-    except Exception as exc:
-        return False, f"Qdrant initialization warning: {exc}"
-
-
 def run_boot(
     home: Path, quick: bool = False, skip: set[str] | None = None
 ) -> dict[str, Any]:
@@ -1431,6 +1496,7 @@ def run_boot(
          "fn": lambda: _boot_vfs_preflight_stage0(home)},
         {"name": "EXCALIBUR Pre-Flight", "required": False, "fn": lambda: boot_excalibur_preflight(home)},
         {"name": "Excalibur Sentinel", "required": False, "fn": lambda: boot_excalibur_mobile_sentinel(home)},
+        {"name": "Excalibur Cmd :3010", "required": False, "fn": lambda: boot_excalibur_command_center(home)},
         {"name": "Tailscale Sentinel", "required": False, "fn": lambda: boot_always_on_tailscale(home)},
         {"name": "CLIProxyAPI   :8080", "required": True,  "fn": hud._boot_cliproxy},
         {"name": "OpenCodex    :10100", "required": False, "fn": lambda: boot_opencodex(home)},
@@ -1443,8 +1509,7 @@ def run_boot(
         {"name": "Sir Octavian  :8400", "required": False, "fn": lambda: boot_sir_octavian(home)},
         {"name": "Morgana Bridge :8001", "required": True, "fn": lambda: boot_morgana_bridge(home)},
         {"name": "Bifrost Sidecar:8011", "required": False, "fn": lambda: boot_bifrost_go_sidecar(home)},
-        {"name": "Redis-Go L1 Cache :6379", "required": False, "fn": lambda: boot_redis_go_l1_cache(home)},
-        {"name": "Local Qdrant Engine", "required": False, "fn": lambda: boot_local_qdrant_engine(home)},
+        {"name": "WorldTree Watcher :rust", "required": False, "fn": lambda: boot_worldtree_watcher(home)},
         {"name": "OmniRoute    :20128", "required": False, "fn": lambda: boot_omniroute_gateway(home)},
         {"name": "Hermes OmniRoute", "required": False, "fn": lambda: boot_hermes_omniroute_orchestrator(home)},
         {"name": "VPS Hermes_Prime", "required": False, "fn": lambda: boot_vps_hermes_prime(home)},

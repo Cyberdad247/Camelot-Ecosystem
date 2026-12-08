@@ -64,15 +64,35 @@ def _serialize(vec: list[float]) -> bytes:
     return struct.pack(f"{len(vec)}f", *vec)
 
 
+def _sanitize_fts5_query(query: str) -> str:
+    """Convert raw query text into a safe FTS5 MATCH expression.
+
+    Quotes each token containing at least one alphanumeric character so FTS5
+    operators/punctuation (e.g. ``+``, ``:``, ``/``, ``*``, ``AND``, ``OR``,
+    ``NOT``) are treated as literals and never raise FTS5 syntax errors.
+    """
+    tokens: list[str] = []
+    for raw in query.split():
+        if not any(ch.isalnum() for ch in raw):
+            continue
+        escaped = raw.replace('"', '""')
+        tokens.append(f'"{escaped}"')
+    return " OR ".join(tokens)
+
+
 class MemCastle:
     def __init__(self, db_path: Path = DEFAULT_DB, dim: int = DEFAULT_DIM):
         self.dim = dim
         self.db_path = Path(db_path)
         self.db_path.parent.mkdir(parents=True, exist_ok=True)
-        # check_same_thread=False lets the connection back a single-threaded HTTP
-        # service (cognitive_service) whose handler runs in a different thread than
-        # construction. Requests are serialized, so there is no concurrent access.
-        self.db = sqlite3.connect(str(self.db_path), check_same_thread=False)
+        # check_same_thread=False lets the connection back the threaded HTTP
+        # service (cognitive_service); callers serialize writes via _LOCK while
+        # WAL + busy_timeout prevent SQLITE_BUSY under concurrent access.
+        self.db = sqlite3.connect(str(self.db_path), timeout=5.0, check_same_thread=False)
+        self.db.execute("PRAGMA journal_mode=WAL")
+        self.db.execute("PRAGMA synchronous=NORMAL")
+        self.db.execute("PRAGMA busy_timeout=5000")
+        self.db.execute("PRAGMA temp_store=MEMORY")
         self.db.enable_load_extension(True)
         sqlite_vec.load(self.db)
         self.db.enable_load_extension(False)
@@ -91,6 +111,13 @@ class MemCastle:
                    ts text not null
                )"""
         )
+        self.db.execute(
+            "create virtual table if not exists mc_fts using fts5(text, source, knight, content='mc_items', content_rowid='id')"
+        )
+        items_count = self.db.execute("select count(*) from mc_items").fetchone()[0]
+        fts_count = self.db.execute("select count(*) from mc_fts_docsize").fetchone()[0]
+        if items_count != fts_count:
+            self.db.execute("insert into mc_fts(mc_fts) values('rebuild')")
         self.db.commit()
 
     def store(
@@ -113,6 +140,10 @@ class MemCastle:
             "insert into mc_vectors(rowid, embedding) values (?, ?)",
             (rowid, _serialize(embedding)),
         )
+        self.db.execute(
+            "insert into mc_fts(rowid, text, source, knight) values (?, ?, ?, ?)",
+            (rowid, text, source, knight),
+        )
         self.db.commit()
         return rowid
 
@@ -129,6 +160,75 @@ class MemCastle:
         return [
             {"id": r[0], "distance": r[1], "text": r[2], "source": r[3], "knight": r[4], "ts": r[5]}
             for r in rows
+        ]
+
+    def hybrid_search(
+        self,
+        query: str,
+        k: int = 5,
+        embedding: Optional[list[float]] = None,
+        rrf_k: int = 60,
+    ) -> list[dict]:
+        """Hybrid vector KNN + FTS5 BM25 recall fused via Reciprocal Rank Fusion."""
+        if k <= 0:
+            return []
+
+        fetch_k = max(k * 3, 15)
+        vec_hits = self.search(query, k=fetch_k, embedding=embedding)
+
+        fts_rows: list[tuple] = []
+        fts_expr = _sanitize_fts5_query(query)
+        if fts_expr:
+            try:
+                fts_rows = self.db.execute(
+                    """select f.rowid, i.text, i.source, i.knight, i.ts
+                         from mc_fts f join mc_items i on i.id = f.rowid
+                        where mc_fts match ?
+                        order by bm25(mc_fts)
+                        limit ?""",
+                    (fts_expr, fetch_k),
+                ).fetchall()
+            except sqlite3.OperationalError:
+                fts_rows = []
+
+        scores: dict[int, float] = {}
+        items: dict[int, dict] = {}
+
+        for rank, hit in enumerate(vec_hits, start=1):
+            doc_id = hit["id"]
+            scores[doc_id] = scores.get(doc_id, 0.0) + 1.0 / (rrf_k + rank)
+            if doc_id not in items:
+                items[doc_id] = {
+                    "id": doc_id,
+                    "text": hit["text"],
+                    "source": hit["source"],
+                    "knight": hit["knight"],
+                    "ts": hit["ts"],
+                }
+
+        for rank, r in enumerate(fts_rows, start=1):
+            doc_id = r[0]
+            scores[doc_id] = scores.get(doc_id, 0.0) + 1.0 / (rrf_k + rank)
+            if doc_id not in items:
+                items[doc_id] = {
+                    "id": doc_id,
+                    "text": r[1],
+                    "source": r[2],
+                    "knight": r[3],
+                    "ts": r[4],
+                }
+
+        ranked_ids = sorted(scores.keys(), key=lambda doc_id: (-scores[doc_id], doc_id))[:k]
+        return [
+            {
+                "id": doc_id,
+                "score": scores[doc_id],
+                "text": items[doc_id]["text"],
+                "source": items[doc_id]["source"],
+                "knight": items[doc_id]["knight"],
+                "ts": items[doc_id]["ts"],
+            }
+            for doc_id in ranked_ids
         ]
 
     def count(self) -> int:
