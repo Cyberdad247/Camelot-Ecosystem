@@ -41,10 +41,115 @@ except ImportError:
     _QDRANT_AVAILABLE = False
 
 try:
-    from notebooklm_client import query_notebook, push_note
+    from notebooklm_client import push_note, query_notebook
+
     _NLM_AVAILABLE = True
 except ImportError:
     _NLM_AVAILABLE = False
+
+
+def _tier4_cloud_status() -> str:
+    """Tier-4 (NotebookLM CloudBrain) reachability, cheaply probed.
+
+    _NLM_AVAILABLE only means the client package imports - it says nothing
+    about Google auth (the session cookie expires independently, which is
+    how status reported ONLINE while every live call failed CSRF). This
+    probe checks the same session locations vfs/notebooklm_client uses.
+    No network call: status is polled in hot loops, so a present session
+    reports AUTH_PRESENT (unverified) rather than claiming ONLINE;
+    live verification is list_notebooks()/query_notebook().
+    """
+    if not _NLM_AVAILABLE:
+        return "OFFLINE"
+    if os.environ.get("CAMELOT_OFFLINE_CLOUDBRAIN") == "1":
+        return "OFFLINE_DISABLED"
+    if os.environ.get("NOTEBOOKLM_AUTH_JSON"):
+        return "AUTH_PRESENT"
+    session_paths = [
+        Path.home() / ".notebooklm" / "profiles" / "default" / "storage_state.json",
+        Path.home() / ".notebooklm" / "storage_state.json",
+    ]
+    if any(p.exists() for p in session_paths):
+        return "AUTH_PRESENT_UNVERIFIED"
+    return "AUTH_MISSING"
+
+
+def _sweep_stale_tissue_tmp(directory: Path, max_age_seconds: float = 3600.0) -> int:
+    """Delete stale ``.*.tmp`` atomic-write orphans in *directory* (top level).
+
+    Tissue writers use mkstemp prefix ``.`` suffix ``.tmp``; a killed process
+    orphans the temp file (observed: 41 files / 35 stale in open_notebook).
+    Only files matching ``.*.tmp`` older than max_age are removed, so a
+    concurrent live writer's fresh temp file is never touched.
+    Returns the number of files deleted.
+    """
+    if not directory.exists():
+        return 0
+    now = time.time()
+    deleted = 0
+    for f in directory.glob(".*.tmp"):
+        try:
+            if f.is_file() and now - f.stat().st_mtime > max_age_seconds:
+                f.unlink()
+                deleted += 1
+        except OSError:
+            continue
+    return deleted
+
+
+class BoundedLRUCache:
+    """Bounded in-memory L1 cache with LRU eviction, TTL, and strict byte cap (4GB Node Law)."""
+
+    def __init__(
+        self,
+        max_entries: int = 1024,
+        max_bytes: int = 64 * 1024 * 1024,
+        ttl_seconds: float = 300.0,
+    ) -> None:
+        self.max_entries = max(1, max_entries)
+        self.max_bytes = max(1024, max_bytes)
+        self.ttl_seconds = max(0.0, ttl_seconds)
+        self._store: OrderedDict[str, Tuple[str, float, int]] = OrderedDict()
+        self._current_bytes: int = 0
+
+    def get(self, key: str) -> Optional[str]:
+        item = self._store.get(key)
+        if item is None:
+            return None
+        val, expires_at, size = item
+        if self.ttl_seconds > 0 and time.monotonic() >= expires_at:
+            del self._store[key]
+            self._current_bytes -= size
+            return None
+        self._store.move_to_end(key)
+        return val
+
+    def set(self, key: str, value: str) -> None:
+        size = len(value.encode("utf-8"))
+        if size > self.max_bytes:
+            return
+        if key in self._store:
+            _, _, old_size = self._store.pop(key)
+            self._current_bytes -= old_size
+        expires_at = time.monotonic() + self.ttl_seconds if self.ttl_seconds > 0 else float("inf")
+        while self._store and (
+            len(self._store) >= self.max_entries
+            or self._current_bytes + size > self.max_bytes
+        ):
+            _, (_, _, evicted_size) = self._store.popitem(last=False)
+            self._current_bytes -= evicted_size
+        self._store[key] = (value, expires_at, size)
+        self._current_bytes += size
+
+    def __contains__(self, key: str) -> bool:
+        return self.get(key) is not None
+
+    def __len__(self) -> int:
+        return len(self._store)
+
+    @property
+    def current_bytes(self) -> int:
+        return self._current_bytes
 
 
 class HybridMemoryRouter:
@@ -58,6 +163,20 @@ class HybridMemoryRouter:
         self.qdrant_client = None
         self.open_notebook_dir = CAMELOT_ROOT / "vfs" / "open_notebook"
         self.open_notebook_dir.mkdir(parents=True, exist_ok=True)
+        # Sweep orphaned atomic-write temp files from killed processes
+        # (mkstemp .*.tmp litter otherwise accumulates unboundedly).
+        try:
+            _sweep_stale_tissue_tmp(self.open_notebook_dir)
+        except Exception:
+            pass
+        # Tier 2 local MemCastle DB: enabled by default for production root,
+        # or whenever explicitly passed (preserving isolation for tmp_path tests).
+        if memcastle_db is not None:
+            self.memcastle_db: Optional[Path] = Path(memcastle_db)
+        elif open_notebook_dir is None and _MEMCASTLE_DEFAULT_DB is not None:
+            self.memcastle_db = _MEMCASTLE_DEFAULT_DB
+        else:
+            self.memcastle_db = None
 
         # Local L1/L2 Connection probes
         if _REDIS_AVAILABLE:
