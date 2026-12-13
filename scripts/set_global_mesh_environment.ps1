@@ -11,9 +11,9 @@ Write-Host "==========================================================" -Foregro
 $envVars = @{
     "OPENAI_API_BASE"        = "https://api.chatanywhere.org/v1"
     "OPENAI_BASE_URL"        = "https://api.chatanywhere.org/v1"
-    "OPENAI_API_KEY"         = "sk-a76oLgZdMNOVTRfPWJzim1j4HO6XNJHFyHMUr7lDqWx7gbq2"
+    "OPENAI_API_KEY"         = "$env:OPENAI_API_KEY"
     "CHATANYWHERE_API_BASE"  = "https://api.chatanywhere.org/v1"
-    "CHATANYWHERE_API_KEY"   = "sk-a76oLgZdMNOVTRfPWJzim1j4HO6XNJHFyHMUr7lDqWx7gbq2"
+    "CHATANYWHERE_API_KEY"   = "$env:OPENAI_API_KEY"
     "OPENCODEX_URL"          = "http://127.0.0.1:10100"
     "NINE_ROUTER_URL"        = "http://127.0.0.1:8079"
     "BITROUTER_URL"          = "http://127.0.0.1:8077"
@@ -52,9 +52,9 @@ $meshHeader
 # Auto-injected by SIR_HELIOS = Omega_Anti_Gravity_2.0
 `$env:OPENAI_API_BASE       = "https://api.chatanywhere.org/v1"
 `$env:OPENAI_BASE_URL       = "https://api.chatanywhere.org/v1"
-`$env:OPENAI_API_KEY        = "sk-a76oLgZdMNOVTRfPWJzim1j4HO6XNJHFyHMUr7lDqWx7gbq2"
+`$env:OPENAI_API_KEY        = "$env:OPENAI_API_KEY"
 `$env:CHATANYWHERE_API_BASE = "https://api.chatanywhere.org/v1"
-`$env:CHATANYWHERE_API_KEY  = "sk-a76oLgZdMNOVTRfPWJzim1j4HO6XNJHFyHMUr7lDqWx7gbq2"
+`$env:CHATANYWHERE_API_KEY  = "$env:OPENAI_API_KEY"
 `$env:OPENCODEX_URL         = "http://127.0.0.1:10100"
 `$env:NINE_ROUTER_URL       = "http://127.0.0.1:8079"
 `$env:BITROUTER_URL         = "http://127.0.0.1:8077"

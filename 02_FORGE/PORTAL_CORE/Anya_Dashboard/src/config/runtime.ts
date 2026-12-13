@@ -15,20 +15,19 @@ function websocketFromHttp(origin: string) {
   return `${origin}/ws`;
 }
 
-const bridgeOrigin = trimTrailingSlash(
-  withDefault(env.VITE_BIFROST_HTTP_URL, 'http://127.0.0.1:8001'),
-);
-const goRouterOrigin = trimTrailingSlash(
-  withDefault(env.VITE_GO_ROUTER_URL, 'http://127.0.0.1:8077'),
-);
+const bridgeOrigin = trimTrailingSlash(withDefault(env.VITE_BIFROST_HTTP_URL, 'http://127.0.0.1:8001'));
+const bifrostGatewayOrigin = trimTrailingSlash(withDefault(env.VITE_BIFROST_GATEWAY_URL, 'http://127.0.0.1:3001'));
+const bifrostSidecarOrigin = trimTrailingSlash(withDefault(env.VITE_BIFROST_SIDECAR_URL, 'http://127.0.0.1:8011'));
+const goRouterOrigin = trimTrailingSlash(withDefault(env.VITE_GO_ROUTER_URL, 'http://127.0.0.1:8077'));
+const pwaOrigin = trimTrailingSlash(withDefault(env.VITE_PWA_URL, 'http://127.0.0.1:3000'));
 
 export const runtimeConfig = {
   appHomeRoute: withDefault(env.VITE_APP_HOME_ROUTE, '/openviking'),
-  visualContextUrl: withDefault(
-    env.VITE_ANYA_VISUAL_CONTEXT_URL,
-    'https://en.m.wikipedia.org/wiki/Special:Random',
+  visualContextUrl: withDefault(env.VITE_ANYA_VISUAL_CONTEXT_URL, 'https://en.m.wikipedia.org/wiki/Special:Random'),
+  cloudBrainUrl: withDefault(
+    env.VITE_CLOUD_BRAIN_URL,
+    `${bridgeOrigin}/modal/cloud-brain`,
   ),
-  cloudBrainUrl: withDefault(env.VITE_CLOUD_BRAIN_URL, `${bridgeOrigin}/modal/cloud-brain`),
   bifrost: {
     origin: bridgeOrigin,
     statusUrl: `${bridgeOrigin}/bifrost/status`,
@@ -36,6 +35,19 @@ export const runtimeConfig = {
     openVikingMapUrl: `${bridgeOrigin}/openviking/map`,
     websocketUrl: withDefault(env.VITE_BIFROST_WS_URL, websocketFromHttp(bridgeOrigin)),
     token: withDefault(env.VITE_BIFROST_TOKEN, ''),
+  },
+  bifrostGateway: {
+    origin: bifrostGatewayOrigin,
+    healthUrl: `${bifrostGatewayOrigin}/health`,
+    websocketUrl: websocketFromHttp(bifrostGatewayOrigin),
+  },
+  bifrostSidecar: {
+    origin: bifrostSidecarOrigin,
+    healthUrl: `${bifrostSidecarOrigin}/health`,
+  },
+  pwa: {
+    origin: pwaOrigin,
+    healthUrl: `${pwaOrigin}/`,
   },
   goRouter: {
     origin: goRouterOrigin,

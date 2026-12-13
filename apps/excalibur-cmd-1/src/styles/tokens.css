@@ -1,21 +1,63 @@
 :root {
-  --obsidian: #050510;
-  --luxora-gold: #D4AF37;
-  --royal-purple: #4B0082;
-  --vellum: #F1EFF4;
-  --garnet: #DE4258;
+  /* Sovereign Palette Tokens */
+  --obsidian-void: #050510;
+  --obsidian-subtle: #0b0b1a;
+  --luxora-gold: #d4af37;
+  --luxora-gold-dim: #8c7424;
+  --royal-purple: #4b0082;
+  --royal-purple-glow: #9d4edd;
+  --vellum-pure: #f1eff4;
+  --vellum-muted: #9e9aa7;
+  --cyan-warp: #00f0ff;
+  --garnet-alert: #de4258;
+  --emerald-seal: #10b981;
 
-  --font-display: 'Cinzel', serif;
-  --font-body: 'Spectral', serif;
-  --font-mono: 'JetBrains Mono', monospace;
+  /* Backward Compatibility Aliases */
+  --obsidian: var(--obsidian-void);
+  --vellum: var(--vellum-pure);
+  --garnet: var(--garnet-alert);
 
-  --glass-bg: rgba(5, 5, 16, 0.7);
-  --glass-border: 1px solid rgba(212, 175, 55, 0.2);
-  --glass-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+  /* Typography Stacks */
+  --font-display: "Cinzel", serif;
+  --font-body: "Spectral", serif;
+  --font-mono: "JetBrains Mono", monospace;
 
+  /* Glass Elevation Bases */
+  --glass-bg: rgba(5, 5, 16, 0.75);
+  --glass-border: 1px solid rgba(212, 175, 55, 0.25);
+  --glass-shadow: 0 8px 32px rgba(0, 0, 0, 0.55);
+
+  /* Spatial & Ergonomics */
   --spacing-unit: 8px;
   --touch-target: 44px;
+  --transition-instant: 0ms;
   --transition-fast: 150ms;
   --transition-medium: 300ms;
   --transition-slow: 500ms;
+
+  /* Z-Index Hierarchy */
+  --z-canvas: 0;
+  --z-panels: 10;
+  --z-dock: 20;
+  --z-modal: 50;
+  --z-airlock: 100;
+
+  /* High-Contrast Focus Ring */
+  --focus-ring: 2px solid #d4af37;
+  --focus-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --transition-fast: 0ms;
+    --transition-medium: 0ms;
+    --transition-slow: 0ms;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
 }

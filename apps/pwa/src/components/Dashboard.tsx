@@ -20,9 +20,15 @@ import { DesktopGrid } from './DesktopGrid';
 import { AlfredCommandDock } from './AlfredCommandDock';
 import { TwinBrainNodeManager } from './TwinBrainNodeManager';
 import { ThemeToggle } from './ThemeToggle';
+import { WorldTreeWebGpuCanvas } from './WorldTreeWebGpuCanvas';
+import { NanoMuseTab } from './tabs/NanoMuseTab';
+import { KnightDashboard } from './KnightDashboard';
 
 const TABS = [
   'Overview',
+  'Knight CloudBrain',
+  'NanoMuse',
+  'WorldTree Graph',
   'Tenants',
   'Interphase',
   'Desktop Grid',
@@ -102,8 +108,40 @@ export function Dashboard() {
 
         <main className="px-10">
           {active === 'Overview' && <OverviewTab />}
+          {active === 'Knight CloudBrain' && <KnightDashboard />}
+          {active === 'NanoMuse' && <NanoMuseTab />}
+          {active === 'WorldTree Graph' && (
+            <div className="space-y-6">
+              <div className="border border-gold/30 bg-smoke-900/80 p-6 backdrop-blur-sm">
+                <h2 className="font-display text-2xl text-gold-light tracking-minted">
+                  WorldTree Sovereign Mesh &amp; Knowledge Graph
+                </h2>
+                <p className="mt-1 font-mono text-xs text-white/50">
+                  WebGPU Structure-of-Arrays (SoA) · 60+ FPS Hardware Instancing · 4GB Edge Scarcity
+                  Protocol
+                </p>
+              </div>
+              <WorldTreeWebGpuCanvas initialNodeCount={8192} className="min-h-[500px]" />
+            </div>
+          )}
           {active === 'Tenants' && <TenantsTab />}
-          {active === 'Interphase' && <InterphaseCartridge />}
+          {active === 'Interphase' && (
+            <InterphaseCartridge
+              memoryUsedGb={
+                typeof window !== 'undefined' &&
+                (performance as unknown as { memory?: { usedJSHeapSize: number } })?.memory
+                  ? Number(
+                      (
+                        (performance as unknown as { memory: { usedJSHeapSize: number } }).memory
+                          .usedJSHeapSize /
+                        (1024 * 1024 * 1024)
+                      ).toFixed(2),
+                    )
+                  : 1.15
+              }
+              memoryTotalGb={4.0}
+            />
+          )}
           {active === 'Desktop Grid' && <DesktopGrid />}
           {active === 'Twin-Brain Nodes' && <TwinBrainNodeManager />}
           {active === 'Excalibur' && <ExcaliburCommandCenterTab />}

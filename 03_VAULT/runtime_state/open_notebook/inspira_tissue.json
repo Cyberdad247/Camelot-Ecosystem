@@ -2,112 +2,24 @@
   {
     "knight_id": "INSPIRA",
     "worldtree_home": "a0a4bfb9-e847-4c38-be39-7aee398f0795",
-    "artifact_type": "honcho_memory_engine",
-    "title": "Honcho L4 embedding for INSPIRA",
-    "content": "{\n  \"engine\": \"honcho_self_hosted\",\n  \"user_id\": \"knight_inspira\",\n  \"session_id\": \"sess_knight_inspira\",\n  \"vfs_mount\": \"vfs://worldtree/memory/honcho/\",\n  \"mode\": \"L4_metamemory\"\n}",
+    "artifact_type": "note",
+    "title": "HIVE_IDE_INSPIRA // DEV WORKSTATION & RUNTIME TOPOLOGY SYNC",
+    "content": "# HIVE IDE (INSPIRA) // DEVELOPER WORKSTATION & SWARM COCKPIT SYNC\n@ctx|camelot-os.dev/ukg/v10001/inspira @typ|CloudBrain_Sync id|\u03a9_INSPIRA_SYNC_20261023\nNotebook UUID: cadfe67e-7187-472e-8bf4-8a2aded84e4e\nRole: Spatial Developer Workstation, AST Runner, ZeroClaw IPC, Swarm Cockpit\nBinding Cartridge: cartridge-hive-ide-swarm\n\n## 1. Local Development & Workspace Junction Topology\n- Monorepo Application: apps/invisioned-marketing\n- Local Development Port: :3005 (Next.js 14 App Router)\n- Windows Junction Architecture: Native directory junction `apps/invisioned-marketing/node_modules -> apps/pwa/node_modules` resolving Tailwind CSS 3.4.19 / PostCSS 8 runtime isolation.\n- TypeScript Configuration: Narrowed include/exclude boundaries preventing memory exhaustion (<2s compilation time, 0 type errors).\n\n## 2. Dev Mock UI & Hotpath Verification\n- Dev Server Launch Command: `node node_modules/next/dist/bin/next dev -p 3005` (with `$env:NEXT_IGNORE_INCORRECT_LOCKFILE=\"1\"`)\n- Production Vercel Bridge: Continuous verification matching local dev UI to production edge deployment.\n\n[\u03a9-TITAN-\u03a3:\u03bb24-\u03c7:UQLE-WEB4-LEECH-0xVIZION_INFINITY_SEALED]",
     "vfs_path": "vfs://worldtree/knights/inspira/tether.json",
     "mempalace_wing": "WING_WORLDTREE_INSPIRA",
     "open_viking_tether": "open_viking://worldtree/inspira",
-    "updated_at": "2026-09-23T16:02:57.807895+00:00"
+    "updated_at": "2026-10-23T23:51:32.037788+00:00"
   },
   {
     "knight_id": "INSPIRA",
     "worldtree_home": "a0a4bfb9-e847-4c38-be39-7aee398f0795",
-    "artifact_type": "honcho_memory_engine",
-    "title": "Honcho L4 embedding for INSPIRA",
-    "content": "{\n  \"engine\": \"honcho_self_hosted\",\n  \"user_id\": \"knight_inspira\",\n  \"session_id\": \"sess_knight_inspira\",\n  \"vfs_mount\": \"vfs://worldtree/memory/honcho/\",\n  \"mode\": \"L4_metamemory\"\n}",
+    "artifact_type": "note",
+    "title": "HIVE_IDE_INSPIRA // DEV WORKSTATION & RUNTIME TOPOLOGY SYNC",
+    "content": "# HIVE IDE (INSPIRA) // DEVELOPER WORKSTATION & SWARM COCKPIT SYNC\n@ctx|camelot-os.dev/ukg/v10001/inspira @typ|CloudBrain_Sync id|\u03a9_INSPIRA_SYNC_20261023\nNotebook UUID: cadfe67e-7187-472e-8bf4-8a2aded84e4e\nRole: Spatial Developer Workstation, AST Runner, ZeroClaw IPC, Swarm Cockpit\nBinding Cartridge: cartridge-hive-ide-swarm\n\n## 1. Local Development & Workspace Junction Topology\n- Monorepo Application: apps/invisioned-marketing\n- Local Development Port: :3005 (Next.js 14 App Router)\n- Windows Junction Architecture: Native directory junction `apps/invisioned-marketing/node_modules -> apps/pwa/node_modules` resolving Tailwind CSS 3.4.19 / PostCSS 8 runtime isolation.\n- TypeScript Configuration: Narrowed include/exclude boundaries preventing memory exhaustion (<2s compilation time, 0 type errors).\n\n## 2. Dev Mock UI & Hotpath Verification\n- Dev Server Launch Command: `node node_modules/next/dist/bin/next dev -p 3005` (with `$env:NEXT_IGNORE_INCORRECT_LOCKFILE=\"1\"`)\n- Production Vercel Bridge: Continuous verification matching local dev UI to production edge deployment.\n\n[\u03a9-TITAN-\u03a3:\u03bb24-\u03c7:UQLE-WEB4-LEECH-0xVIZION_INFINITY_SEALED]",
     "vfs_path": "vfs://worldtree/knights/inspira/tether.json",
     "mempalace_wing": "WING_WORLDTREE_INSPIRA",
     "open_viking_tether": "open_viking://worldtree/inspira",
-    "updated_at": "2026-09-23T16:02:56.712093+00:00"
-  },
-  {
-    "knight_id": "INSPIRA",
-    "worldtree_home": "a0a4bfb9-e847-4c38-be39-7aee398f0795",
-    "artifact_type": "honcho_memory_engine",
-    "title": "Honcho L4 embedding for INSPIRA",
-    "content": "{\n  \"engine\": \"honcho_self_hosted\",\n  \"user_id\": \"knight_inspira\",\n  \"session_id\": \"sess_knight_inspira\",\n  \"vfs_mount\": \"vfs://worldtree/memory/honcho/\",\n  \"mode\": \"L4_metamemory\"\n}",
-    "vfs_path": "vfs://worldtree/knights/inspira/tether.json",
-    "mempalace_wing": "WING_WORLDTREE_INSPIRA",
-    "open_viking_tether": "open_viking://worldtree/inspira",
-    "updated_at": "2026-09-22T14:39:42.341775+00:00"
-  },
-  {
-    "knight_id": "INSPIRA",
-    "worldtree_home": "a0a4bfb9-e847-4c38-be39-7aee398f0795",
-    "artifact_type": "honcho_memory_engine",
-    "title": "Honcho L4 embedding for INSPIRA",
-    "content": "{\n  \"engine\": \"honcho_self_hosted\",\n  \"user_id\": \"knight_inspira\",\n  \"session_id\": \"sess_knight_inspira\",\n  \"vfs_mount\": \"vfs://worldtree/memory/honcho/\",\n  \"mode\": \"L4_metamemory\"\n}",
-    "vfs_path": "vfs://worldtree/knights/inspira/tether.json",
-    "mempalace_wing": "WING_WORLDTREE_INSPIRA",
-    "open_viking_tether": "open_viking://worldtree/inspira",
-    "updated_at": "2026-09-22T14:39:40.725728+00:00"
-  },
-  {
-    "knight_id": "INSPIRA",
-    "worldtree_home": "a0a4bfb9-e847-4c38-be39-7aee398f0795",
-    "artifact_type": "honcho_memory_engine",
-    "title": "Honcho L4 embedding for INSPIRA",
-    "content": "{\n  \"engine\": \"honcho_self_hosted\",\n  \"user_id\": \"knight_inspira\",\n  \"session_id\": \"sess_knight_inspira\",\n  \"vfs_mount\": \"vfs://worldtree/memory/honcho/\",\n  \"mode\": \"L4_metamemory\"\n}",
-    "vfs_path": "vfs://worldtree/knights/inspira/tether.json",
-    "mempalace_wing": "WING_WORLDTREE_INSPIRA",
-    "open_viking_tether": "open_viking://worldtree/inspira",
-    "updated_at": "2026-09-22T14:38:43.643949+00:00"
-  },
-  {
-    "knight_id": "INSPIRA",
-    "worldtree_home": "a0a4bfb9-e847-4c38-be39-7aee398f0795",
-    "artifact_type": "honcho_memory_engine",
-    "title": "Honcho L4 embedding for INSPIRA",
-    "content": "{\n  \"engine\": \"honcho_self_hosted\",\n  \"user_id\": \"knight_inspira\",\n  \"session_id\": \"sess_knight_inspira\",\n  \"vfs_mount\": \"vfs://worldtree/memory/honcho/\",\n  \"mode\": \"L4_metamemory\"\n}",
-    "vfs_path": "vfs://worldtree/knights/inspira/tether.json",
-    "mempalace_wing": "WING_WORLDTREE_INSPIRA",
-    "open_viking_tether": "open_viking://worldtree/inspira",
-    "updated_at": "2026-09-22T14:38:42.019572+00:00"
-  },
-  {
-    "knight_id": "INSPIRA",
-    "worldtree_home": "a0a4bfb9-e847-4c38-be39-7aee398f0795",
-    "artifact_type": "honcho_memory_engine",
-    "title": "Honcho L4 embedding for INSPIRA",
-    "content": "{\n  \"engine\": \"honcho_self_hosted\",\n  \"user_id\": \"knight_inspira\",\n  \"session_id\": \"sess_knight_inspira\",\n  \"vfs_mount\": \"vfs://worldtree/memory/honcho/\",\n  \"mode\": \"L4_metamemory\"\n}",
-    "vfs_path": "vfs://worldtree/knights/inspira/tether.json",
-    "mempalace_wing": "WING_WORLDTREE_INSPIRA",
-    "open_viking_tether": "open_viking://worldtree/inspira",
-    "updated_at": "2026-09-22T14:37:02.630432+00:00"
-  },
-  {
-    "knight_id": "INSPIRA",
-    "worldtree_home": "a0a4bfb9-e847-4c38-be39-7aee398f0795",
-    "artifact_type": "honcho_memory_engine",
-    "title": "Honcho L4 embedding for INSPIRA",
-    "content": "{\n  \"engine\": \"honcho_self_hosted\",\n  \"user_id\": \"knight_inspira\",\n  \"session_id\": \"sess_knight_inspira\",\n  \"vfs_mount\": \"vfs://worldtree/memory/honcho/\",\n  \"mode\": \"L4_metamemory\"\n}",
-    "vfs_path": "vfs://worldtree/knights/inspira/tether.json",
-    "mempalace_wing": "WING_WORLDTREE_INSPIRA",
-    "open_viking_tether": "open_viking://worldtree/inspira",
-    "updated_at": "2026-09-22T14:37:00.921196+00:00"
-  },
-  {
-    "knight_id": "INSPIRA",
-    "worldtree_home": "a0a4bfb9-e847-4c38-be39-7aee398f0795",
-    "artifact_type": "honcho_memory_engine",
-    "title": "Honcho L4 embedding for INSPIRA",
-    "content": "{\n  \"engine\": \"honcho_self_hosted\",\n  \"user_id\": \"knight_inspira\",\n  \"session_id\": \"sess_knight_inspira\",\n  \"vfs_mount\": \"vfs://worldtree/memory/honcho/\",\n  \"mode\": \"L4_metamemory\"\n}",
-    "vfs_path": "vfs://worldtree/knights/inspira/tether.json",
-    "mempalace_wing": "WING_WORLDTREE_INSPIRA",
-    "open_viking_tether": "open_viking://worldtree/inspira",
-    "updated_at": "2026-09-22T14:35:54.046557+00:00"
-  },
-  {
-    "knight_id": "INSPIRA",
-    "worldtree_home": "a0a4bfb9-e847-4c38-be39-7aee398f0795",
-    "artifact_type": "honcho_memory_engine",
-    "title": "Honcho L4 embedding for INSPIRA",
-    "content": "{\n  \"engine\": \"honcho_self_hosted\",\n  \"user_id\": \"knight_inspira\",\n  \"session_id\": \"sess_knight_inspira\",\n  \"vfs_mount\": \"vfs://worldtree/memory/honcho/\",\n  \"mode\": \"L4_metamemory\"\n}",
-    "vfs_path": "vfs://worldtree/knights/inspira/tether.json",
-    "mempalace_wing": "WING_WORLDTREE_INSPIRA",
-    "open_viking_tether": "open_viking://worldtree/inspira",
-    "updated_at": "2026-09-22T14:35:52.833825+00:00"
+    "updated_at": "2026-10-23T23:51:30.512628+00:00"
   },
   {
     "knight_id": "INSPIRA",
@@ -124,16 +36,13 @@
       "Master_Compendium.md",
       "system_instruction.md"
     ],
-    "five_pillars": [
-      "Aristotle (Axiomatic Logic & Categorization)",
-      "Hypatia of Alexandria (Mathematical Courage)",
-      "Leonardo da Vinci (Universal Invention)",
-      "Ada Lovelace (First Algorithmic Visionary)",
-      "Marcus Aurelius (Steadfast Sovereign Duty)"
-    ],
-    "law_of_non_reproducibility": "ENFORCED",
-    "rpg_progression": "Glass Observatory Level & XP Matrix",
     "worldtree_root": "a0a4bfb9-e847-4c38-be39-7aee398f0795",
+    "behavioral_contract": "FATHER_CAMELOT",
+    "provenance_signature": "HMAC-SHA256-INSPIRA-SEAL",
+    "primary_language": "Python",
+    "languages": [
+      "Python"
+    ],
     "mesh_nodes": [
       "cybertronia",
       "vps-camelot-hub",
@@ -141,6 +50,6 @@
       "lakesha"
     ],
     "status": "LIVING_CLOUDBRAIN_EMBEDDED",
-    "updated_at": "2026-09-21T23:00:51.689974+00:00"
+    "updated_at": "2026-10-12T17:19:56.260039+00:00"
   }
 ]

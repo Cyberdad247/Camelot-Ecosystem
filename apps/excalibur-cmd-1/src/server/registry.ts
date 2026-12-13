@@ -15,33 +15,104 @@ const authMiddleware = (req: Request, res: Response, next: NextFunction) => {
   next();
 };
 
-// In-memory registry, initialized with VPS Hub #001 seed
+// In-memory registry, initialized with canonical Sovereign Tailscale Mesh
 let nodes: Map<string, NodeRecord> = new Map([
-  ['vps-hub-cybertronia', {
-    id: 'vps-hub-cybertronia',
-    name: 'VPS Hub #001',
-    status: 'ACTIVE',
-    ip: '10.0.0.1',
-    load: 12.4,
-    lastSeen: Date.now(),
-    coordinates: { x: 0, y: 0 }
-  }],
-  ['edge-rust-dsp', {
-    id: 'edge-rust-dsp',
-    name: 'Audio DSP Node',
-    status: 'online',
-    ip: '10.0.0.2',
-    load: 4.2,
-    lastSeen: Date.now()
-  }],
-  ['auth-go-gateway', {
-    id: 'auth-go-gateway',
-    name: 'Camelot Registry',
-    status: 'syncing',
-    ip: '10.0.0.3',
-    load: 85.1,
-    lastSeen: Date.now() - 60000
-  }]
+  [
+    'vps-camelot-hub',
+    {
+      id: 'vps-camelot-hub',
+      name: 'VPS Camelot Hub (KVM563)',
+      status: 'ACTIVE',
+      ip: '100.110.180.18',
+      load: 18.2,
+      lastSeen: Date.now(),
+      coordinates: { x: 0, y: 0 },
+    },
+  ],
+  [
+    'cybertronia',
+    {
+      id: 'cybertronia',
+      name: 'Cybertronia Orchestrator',
+      status: 'online',
+      ip: '100.118.224.52',
+      load: 8.5,
+      lastSeen: Date.now(),
+      coordinates: { x: 30, y: -20 },
+    },
+  ],
+  [
+    'vashawns-s26-ultra',
+    {
+      id: 'vashawns-s26-ultra',
+      name: 'Excalibur S26 Ultra Sentinel',
+      status: 'ACTIVE',
+      ip: '100.106.246.126',
+      load: 14.1,
+      lastSeen: Date.now(),
+      coordinates: { x: -40, y: 25 },
+    },
+  ],
+  [
+    'muse',
+    {
+      id: 'muse',
+      name: 'OpenMuse Agent Computer (Lukas Ω)',
+      status: 'online',
+      ip: '100.80.15.18',
+      load: 11.0,
+      lastSeen: Date.now(),
+      coordinates: { x: -60, y: -15 },
+    },
+  ],
+  [
+    'fothers-camelot',
+    {
+      id: 'fothers-camelot',
+      name: 'Fothers Sovereign Node',
+      status: 'online',
+      ip: '100.121.48.50',
+      load: 6.2,
+      lastSeen: Date.now(),
+      coordinates: { x: 50, y: 35 },
+    },
+  ],
+  [
+    'lakesha',
+    {
+      id: 'lakesha',
+      name: 'Lakisha Voice OS Node',
+      status: 'online',
+      ip: '100.100.155.55',
+      load: 15.8,
+      lastSeen: Date.now(),
+      coordinates: { x: 20, y: 60 },
+    },
+  ],
+  [
+    'macbook-pro-3',
+    {
+      id: 'macbook-pro-3',
+      name: 'MacBook Pro Exit Node',
+      status: 'syncing',
+      ip: '100.113.101.43',
+      load: 22.4,
+      lastSeen: Date.now(),
+      coordinates: { x: -30, y: -50 },
+    },
+  ],
+  [
+    'motorola-moto-g-power-5g---2024',
+    {
+      id: 'motorola-moto-g-power-5g---2024',
+      name: 'Moto G Auxiliary Sentinel (Sir Heimdall)',
+      status: 'online',
+      ip: '100.89.129.105',
+      load: 5.0,
+      lastSeen: Date.now(),
+      coordinates: { x: 65, y: -45 },
+    },
+  ],
 ]);
 
 const nodeSchema = z.object({
@@ -50,8 +121,15 @@ const nodeSchema = z.object({
   status: z.enum(['online', 'offline', 'syncing', 'isolated', 'ACTIVE']),
   ip: z.string(),
   load: z.number().min(0).max(100),
-  coordinates: z.object({ x: z.number(), y: z.number() }).optional()
+  coordinates: z.object({ x: z.number(), y: z.number() }).optional(),
 });
+
+function resolveNodeId(id: string): string {
+  if (id === 'camelot-host' || id === 'camelot_host') {
+    return 'vps-camelot-hub';
+  }
+  return id;
+}
 
 registryRouter.use(authMiddleware);
 
@@ -59,12 +137,22 @@ registryRouter.get('/', (req, res) => {
   res.json(Array.from(nodes.values()));
 });
 
+registryRouter.get('/:id', (req, res) => {
+  const targetId = resolveNodeId(req.params.id);
+  const node = nodes.get(targetId);
+  if (!node) {
+    res.status(404).json({ error: 'Node not found' });
+    return;
+  }
+  res.json(node);
+});
+
 registryRouter.post('/', (req, res) => {
   try {
     const payload = nodeSchema.parse(req.body);
     const newNode: NodeRecord = {
       ...payload,
-      lastSeen: Date.now()
+      lastSeen: Date.now(),
     };
     nodes.set(newNode.id, newNode);
     res.status(201).json(newNode);
@@ -75,24 +163,24 @@ registryRouter.post('/', (req, res) => {
 
 registryRouter.put('/:id', (req, res) => {
   try {
-    const { id } = req.params;
-    if (!nodes.has(id)) {
+    const targetId = resolveNodeId(req.params.id);
+    if (!nodes.has(targetId)) {
       res.status(404).json({ error: 'Node not found' });
       return;
     }
-    
+
     // Partial update validation
     const partialSchema = nodeSchema.partial().omit({ id: true });
     const payload = partialSchema.parse(req.body);
-    
-    const existing = nodes.get(id)!;
+
+    const existing = nodes.get(targetId)!;
     const updated = {
       ...existing,
       ...payload,
-      lastSeen: Date.now()
+      lastSeen: Date.now(),
     };
-    
-    nodes.set(id, updated);
+
+    nodes.set(targetId, updated);
     res.json(updated);
   } catch (error) {
     res.status(400).json({ error: 'Invalid update payload', details: error });
@@ -100,22 +188,22 @@ registryRouter.put('/:id', (req, res) => {
 });
 
 registryRouter.post('/:id/action', (req, res) => {
-  const { id } = req.params;
+  const targetId = resolveNodeId(req.params.id);
   const { action } = req.body; // e.g., 'reboot', 'isolate'
-  
-  if (!nodes.has(id)) {
+
+  if (!nodes.has(targetId)) {
     res.status(404).json({ error: 'Node not found' });
     return;
   }
-  
-  const node = nodes.get(id)!;
+
+  const node = nodes.get(targetId)!;
   if (action === 'isolate') {
     node.status = 'isolated';
   } else if (action === 'reboot') {
     node.status = 'offline';
   }
   node.lastSeen = Date.now();
-  
-  nodes.set(id, node);
+
+  nodes.set(targetId, node);
   res.json({ success: true, node });
 });

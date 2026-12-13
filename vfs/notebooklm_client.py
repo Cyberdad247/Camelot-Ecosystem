@@ -50,37 +50,19 @@ except ImportError:
 def _run_async(coro):
     """Run an async coroutine synchronously — safe for non-async callers."""
     try:
-        loop = asyncio.get_event_loop()
-        if loop.is_running():
-            import concurrent.futures
-            with concurrent.futures.ThreadPoolExecutor() as pool:
-                future = pool.submit(asyncio.run, coro)
-                return future.result()
-        return loop.run_until_complete(coro)
+        loop = asyncio.get_running_loop()
     except RuntimeError:
-        return asyncio.run(coro)
+        loop = None
+
+    if loop is not None and loop.is_running():
+        import concurrent.futures
+        with concurrent.futures.ThreadPoolExecutor() as pool:
+            future = pool.submit(asyncio.run, coro)
+            return future.result()
+    return asyncio.run(coro)
 
 
 # ── Core async operations ────────────────────────────────────────────────────
-
-# SDK message contract (tools/notebooklm-py/.../_auth/extraction.py
-# _token_not_found_message): an off-app-host response carries this marker and
-# means redirect/environment trouble — NOT expired credentials. Anything else
-# in the auth-failure path is treated as genuinely expired/missing auth.
-TRANSIENT_AUTH_MARKER = "redirect/environment problem"
-
-
-def _classify_auth_failure(exc: BaseException) -> str:
-    """Classify an auth-path failure as 'transient' or 'expired'.
-
-    Transient = the request never reached the NotebookLM app host (proxy,
-    redirect, support-page landing). Expired = credentials rejected or absent.
-    Only 'expired' may advise `.venv\\Scripts\\notebooklm login`.
-    """
-    if TRANSIENT_AUTH_MARKER in str(exc):
-        return "transient"
-    return "expired"
-
 
 async def _get_client() -> Optional[Any]:
     """Acquire authenticated NotebookLMClient from stored session."""
@@ -104,7 +86,10 @@ async def _get_client() -> Optional[Any]:
 
     try:
         # Use NotebookLMClient.from_storage for full L1/L2/L3 rotation and cookie support
-        return await NotebookLMClient.from_storage(path=auth_path)
+        cm = NotebookLMClient.from_storage(path=auth_path)
+        if hasattr(cm, "__aenter__"):
+            return await cm.__aenter__()
+        return await cm
     except Exception as e:
         LOG.debug(f"[NLM] from_storage failed ({e}), attempting direct cookie extraction fallback...")
 
@@ -120,19 +105,11 @@ async def _get_client() -> Optional[Any]:
         auth = AuthTokens(cookies=cookies, csrf_token=csrf_token, session_id=session_id)
         return NotebookLMClient(auth)
     except (AuthError, ValueError) as e:
-        detail = str(e)[:300]
-        if _classify_auth_failure(e) == "transient":
-            LOG.warning(
-                "[NLM] NotebookLM endpoint unreachable (redirect/environment, "
-                "transient). Session file untouched; will retry on next call. (%s)",
-                detail,
-            )
-        else:
-            LOG.warning(
-                "[NLM] NotebookLM authentication expired or missing. "
-                "Run in terminal: .venv\\Scripts\\notebooklm login  (%s)",
-                detail,
-            )
+        LOG.warning(
+            "[NLM] NotebookLM authentication expired or missing. "
+            "Run in terminal: .venv\\Scripts\\notebooklm login  (%s)",
+            e,
+        )
         return None
     except Exception as e:
         LOG.warning(f"[NLM] Client init failed: {e}")
@@ -150,21 +127,29 @@ async def _open_client():
         yield None
         return
 
-    # Explicit session discovery first (deterministic): the CLI-written
-    # storage_state.json via the 3-candidate lookup. Profile-system resolution
-    # second (environment-aware). Previous order paid a guaranteed exception
-    # round-trip on hosts where the active profile misses the file layout.
-    client = await _get_client()
-    if client is None:
+    possible_paths = [
+        Path.home() / ".notebooklm" / "profiles" / "default" / "storage_state.json",
+        Path.home() / ".notebooklm" / "storage_state.json",
+        Path(r"C:\Users\vizio\.notebooklm\storage_state.json"),
+    ]
+    auth_path = next((p for p in possible_paths if p.exists()), None)
+
+    if auth_path:
         try:
-            async with NotebookLMClient.from_storage() as profile_client:
-                yield profile_client
+            async with NotebookLMClient.from_storage(path=auth_path) as client:
+                yield client
                 return
         except Exception as e:
-            LOG.debug(f"[NLM] Profile-resolved from_storage failed ({e}); no NotebookLM backend.")
-            yield None
-            return
-    async with client:
+            LOG.debug(f"[NLM] Context manager from_storage({auth_path}) failed ({e}), trying _get_client()...")
+
+    client = await _get_client()
+    if client is None:
+        yield None
+        return
+    if hasattr(client, "__aenter__"):
+        async with client:
+            yield client
+    else:
         yield client
 
 
@@ -191,15 +176,25 @@ async def _find_notebook_by_id(client, notebook_id: str) -> Optional[Any]:
 
 
 async def push_note_async(knight_id: str, title: str, content: str) -> bool:
-    """Push a note to a knight's Notebook (async)."""
+    """Push a note to a knight's Notebook (async). Falls back to outbox when unauthenticated."""
     async with _open_client() as client:
         if not client:
-            return False
+            try:
+                from vfs.cloudbrain_outbox import CloudBrainOutbox
+                outbox = CloudBrainOutbox()
+                outbox.enqueue("NOTE", knight_id, title, content)
+                LOG.info(f"[NLM_OUTBOX] Auth unavailable. Note buffered in outbox for {knight_id}")
+                return True
+            except Exception as e:
+                LOG.error(f"[NLM_OUTBOX] Failed buffering note in outbox: {e}")
+                return False
         try:
             from memory.cloudbrain_connector import KNIGHT_NOTEBOOKS
         except ImportError:
             KNIGHT_NOTEBOOKS = {}
         notebook_id = KNIGHT_NOTEBOOKS.get(knight_id.upper())
+        if not notebook_id and _NOTEBOOK_UUID_RE.match(knight_id):
+            notebook_id = knight_id.lower()
         if not notebook_id:
             LOG.warning(f"[NLM] No notebook mapped for {knight_id}")
             return False
@@ -219,15 +214,25 @@ async def push_note_async(knight_id: str, title: str, content: str) -> bool:
 
 
 async def push_source_async(knight_id: str, title: str, content: str) -> bool:
-    """Push a text source to a knight's Notebook (async)."""
+    """Push a text source to a knight's Notebook (async). Falls back to outbox when unauthenticated."""
     async with _open_client() as client:
         if not client:
-            return False
+            try:
+                from vfs.cloudbrain_outbox import CloudBrainOutbox
+                outbox = CloudBrainOutbox()
+                outbox.enqueue("SOURCE", knight_id, title, content)
+                LOG.info(f"[NLM_OUTBOX] Auth unavailable. Source buffered in outbox for {knight_id}")
+                return True
+            except Exception as e:
+                LOG.error(f"[NLM_OUTBOX] Failed buffering source in outbox: {e}")
+                return False
         try:
             from memory.cloudbrain_connector import KNIGHT_NOTEBOOKS
         except ImportError:
             KNIGHT_NOTEBOOKS = {}
         notebook_id = KNIGHT_NOTEBOOKS.get(knight_id.upper())
+        if not notebook_id and _NOTEBOOK_UUID_RE.match(knight_id):
+            notebook_id = knight_id.lower()
         if not notebook_id:
             return False
 

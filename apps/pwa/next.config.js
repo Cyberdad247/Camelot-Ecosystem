@@ -30,8 +30,6 @@ const nextConfig = {
     ];
   },
   webpack: (config, { isServer }) => {
-
-
     config.plugins.push(
       new webpack.IgnorePlugin({
         resourceRegExp: /^virtual:/,
@@ -45,7 +43,7 @@ const nextConfig = {
 
     config.resolve.alias['@camelot/voice-first-runtime'] = path.resolve(
       __dirname,
-      'src/lib/voice-first-runtime/index.ts'
+      'src/lib/voice-first-runtime/index.ts',
     );
 
     if (!isServer) {

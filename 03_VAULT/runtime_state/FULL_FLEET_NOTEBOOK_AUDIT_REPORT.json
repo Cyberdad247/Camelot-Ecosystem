@@ -1,182 +1,21 @@
 {
   "timestamp": "CAMELOT_OS",
   "total_cloud_notebooks": 275,
-  "total_knights_in_constitution": 16,
-  "knights_matched_in_cloud": 14,
-  "knights_with_local_tissue": 16,
-  "knights_with_vfs_mounts": 16,
+  "total_knights_in_constitution": 0,
+  "knights_matched_in_cloud": 0,
+  "knights_with_local_tissue": 0,
+  "knights_with_vfs_mounts": 0,
   "fleet_taxonomy_counts": {
-    "sovereign_knights": 56,
+    "camelot_core_versions": 18,
+    "sovereign_knights": 52,
     "inspira_hiveide": 2,
-    "camelot_core_versions": 17,
-    "ai_research_skills": 57,
-    "knowledge_archive": 134,
+    "ai_research_skills": 58,
+    "knowledge_archive": 136,
     "audio_transport": 3,
     "business_commerce": 6
   },
   "duplicate_clusters_found": 8,
-  "knight_roster_audit": [
-    {
-      "knight": "MERLIN_OMEGA",
-      "role": "System 2 Orchestration & TTC Deep DAG",
-      "model": "Gemini Pro / Claude Opus",
-      "canonical_uuid": "af927fde-d7eb-42ee-8c79-51b3e78ef39b",
-      "cloud_matched": true,
-      "cloud_title": "Sovereign_Workspace: MERLIN_OMEGA",
-      "local_tissue_active": true,
-      "local_vfs_mounted": true
-    },
-    {
-      "knight": "ANYA_OMEGA",
-      "role": "Sovereign Compiler & Arch-Gatekeeper",
-      "model": "Sovereign Lattice Substrate",
-      "canonical_uuid": "32d38906-5ae8-4ecc-b77e-705d12c89f4a",
-      "cloud_matched": true,
-      "cloud_title": "Sovereign_Workspace: ANYA OMEGA",
-      "local_tissue_active": true,
-      "local_vfs_mounted": true
-    },
-    {
-      "knight": "SIR_BORIS",
-      "role": "Lead Architect, UI/UX & Crucible Conductor",
-      "model": "Claude Code / Gemini",
-      "canonical_uuid": "f7707daa-2d10-4db8-8fda-be4661a27793",
-      "cloud_matched": true,
-      "cloud_title": "Sovereign_Workspace: SIR_BORIS",
-      "local_tissue_active": true,
-      "local_vfs_mounted": true
-    },
-    {
-      "knight": "SIR_CODEX",
-      "role": "Kinetic Implementer & Z3 Logic Prover",
-      "model": "OpenAI Codex / GPT-5.5",
-      "canonical_uuid": "8c656cfa-a189-409e-a72d-07692a47f17e",
-      "cloud_matched": true,
-      "cloud_title": "Camelot-OS v.1000",
-      "local_tissue_active": true,
-      "local_vfs_mounted": true
-    },
-    {
-      "knight": "SIR_HELIOS",
-      "role": "Sovereign Spire Sentinel, Telemetry Cockpit & CloudBrain Synergy",
-      "model": "FastMCP / agy (Gemini 3.8 Flash)",
-      "canonical_uuid": "ab8aa359-2b3b-4bc1-b41f-34979cdc184e",
-      "cloud_matched": true,
-      "cloud_title": "Synergizing NotebookLM and Anti-Gravity for AI Automation Systems",
-      "local_tissue_active": true,
-      "local_vfs_mounted": true
-    },
-    {
-      "knight": "SIR_HELIO",
-      "role": "Bifrost Guardian & Voice OS Sentinel",
-      "model": "Gemini 3.8 Flash",
-      "canonical_uuid": "56820318-bb91-451f-aac4-4b46424898cf",
-      "cloud_matched": true,
-      "cloud_title": "Sovereign_Workspace: SIR_HELIO",
-      "local_tissue_active": true,
-      "local_vfs_mounted": true
-    },
-    {
-      "knight": "SIR_SENTINEL",
-      "role": "AgentArmor v2.0, PDG Taint & Leases",
-      "model": "Gemini 3.8 Flash",
-      "canonical_uuid": "07cbb441-f008-424c-820a-85676210be39",
-      "cloud_matched": true,
-      "cloud_title": "Sovereign_Workspace: SIR_SENTINEL",
-      "local_tissue_active": true,
-      "local_vfs_mounted": true
-    },
-    {
-      "knight": "LADY_MNEMOSYNE",
-      "role": "WorldTree Living Memory & Palace",
-      "model": "24D Leech Lattice / SQLite-VSS",
-      "canonical_uuid": "a0a4bfb9-e847-4c38-be39-7aee398f0795",
-      "cloud_matched": true,
-      "cloud_title": "World Tree",
-      "local_tissue_active": true,
-      "local_vfs_mounted": true
-    },
-    {
-      "knight": "LADY_APIS",
-      "role": "Bio-Kinetic Swarm/Horde Conductor & BASHR Forager",
-      "model": "Gemini 3.8 Flash / NullClaw",
-      "canonical_uuid": "378d6049-ffc3-4ed3-a9e7-47ffc5c0ac3f",
-      "cloud_matched": true,
-      "cloud_title": "Sovereign_Workspace: LADY_APIS",
-      "local_tissue_active": true,
-      "local_vfs_mounted": true
-    },
-    {
-      "knight": "HERMES_PRIME",
-      "role": "Always-on VPS Co-Pilot & Synthesis Engine",
-      "model": "Gemini / Hermes OS",
-      "canonical_uuid": "28f89cb6-5048-4b5d-9e94-376082d24744",
-      "cloud_matched": false,
-      "cloud_title": null,
-      "local_tissue_active": true,
-      "local_vfs_mounted": true
-    },
-    {
-      "knight": "SIR_KAY",
-      "role": "High Seneschal & Kinetic Engineering Lead",
-      "model": "Gemini 3 Pro / GPT-5.5",
-      "canonical_uuid": "7e4a8c12-f9b3-d650-e1a8-c7b2d3e4f5a6",
-      "cloud_matched": false,
-      "cloud_title": null,
-      "local_tissue_active": true,
-      "local_vfs_mounted": true
-    },
-    {
-      "knight": "SIR_LUKAS",
-      "role": "Herald of Telemetry & Visual Verification (Sir Lukas M\u00fcller)",
-      "model": "Gemini 3 Flash / GPT-5.3",
-      "canonical_uuid": "bebdf3e3-bbb0-455b-9c02-1469202baf74",
-      "cloud_matched": true,
-      "cloud_title": "Lukas M\u00fcller v3.0: The Ultimate Cognitive Forge Persona",
-      "local_tissue_active": true,
-      "local_vfs_mounted": true
-    },
-    {
-      "knight": "SIR_SONUS",
-      "role": "Multivoice Audio Routing & Aoede S2S",
-      "model": "Gemini 3.8 Flash",
-      "canonical_uuid": "6272aa35-c285-4edc-81bc-2824ab519edf",
-      "cloud_matched": true,
-      "cloud_title": "Sovereign_Workspace: SIR SONUS",
-      "local_tissue_active": true,
-      "local_vfs_mounted": true
-    },
-    {
-      "knight": "SIR_GHOST",
-      "role": "Privacy Scanner & Local Air-Gap Vault",
-      "model": "Ollama Local Container",
-      "canonical_uuid": "422a184b-93e7-4dfd-8a12-75d2268b6c60",
-      "cloud_matched": true,
-      "cloud_title": "Sovereign_Workspace: SIR_GHOST",
-      "local_tissue_active": true,
-      "local_vfs_mounted": true
-    },
-    {
-      "knight": "SIR_OCTAVIAN",
-      "role": "Factory Warden & WASM PTY Execution",
-      "model": "Rust 1.96 / Wasmtime 14.0",
-      "canonical_uuid": "a0a4bfb9-e847-4c38-be39-7aee398f0795",
-      "cloud_matched": true,
-      "cloud_title": "World Tree",
-      "local_tissue_active": true,
-      "local_vfs_mounted": true
-    },
-    {
-      "knight": "ARTHUR_OMEGA",
-      "role": "Sovereign King Authority & Governance",
-      "model": "Human Operator (Vizion)",
-      "canonical_uuid": "cbb310bd-987e-4b84-bf45-12d37d090bec",
-      "cloud_matched": true,
-      "cloud_title": "Sovereign_Workspace: ARTHUR OMEGA",
-      "local_tissue_active": true,
-      "local_vfs_mounted": true
-    }
-  ],
+  "knight_roster_audit": [],
   "duplicate_clusters": [
     [
       {

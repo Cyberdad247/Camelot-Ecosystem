@@ -6,16 +6,49 @@
     "useIgnoreFile": true
   },
   "files": {
+    "include": [
+      "apps/**",
+      "packages/**",
+      "./biome.json",
+      "./package.json",
+      "./turbo.json",
+      "./tsconfig.json"
+    ],
     "ignore": [
       "**/.next/**",
       "**/dist/**",
       "**/node_modules/**",
       "**/migrations/**",
-      "package-lock.json"
+      "**/wasm/**/pkg/**",
+      "**/.agent/cartridges/**",
+      "**/cartridges/**",
+      "**/scratch/**",
+      "01_KERNEL/**",
+      "02_FORGE/**",
+      "03_VAULT/**",
+      "04_KINETIC/**",
+      "05_INFRASTRUCTURE/**",
+      "99_ARCHIVE/**",
+      "99_HISTORY/**",
+      ".agent/**",
+      ".agents/**",
+      "vfs/**",
+      "tower-r3f/**",
+      "docs/reports/**",
+      "tools/secret-photo-viewer/**",
+      "graft/**",
+      ".worktrees/**",
+      "HELIO_PATCH.json",
+      "UKG_MEMORY.jsonld",
+      "package-lock.json",
+      "apps/invisioned-marketing/public/sw.js",
+      "apps/pwa/public/sw.js",
+      "packages/mobile-node/excalibur-mic-streamer.js"
     ]
   },
   "formatter": {
     "enabled": true,
+    "lineEnding": "lf",
     "indentStyle": "space",
     "indentWidth": 2,
     "lineWidth": 100
