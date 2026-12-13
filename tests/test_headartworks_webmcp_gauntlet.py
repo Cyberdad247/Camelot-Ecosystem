@@ -12,7 +12,6 @@ Verifies compliance for:
 """
 
 import json
-import os
 import sys
 import unittest
 from pathlib import Path
@@ -21,7 +20,7 @@ from pathlib import Path
 ROOT_DIR = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT_DIR))
 
-from control_plane.core.cartridge_manager import CartridgeManager, CARTRIDGES
+from control_plane.core.cartridge_manager import CARTRIDGES, CartridgeManager
 
 
 class TestHeadArtworksWebMCPGauntlet(unittest.TestCase):

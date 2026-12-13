@@ -245,6 +245,12 @@ class WorldTreeVKGManager:
             for f in LOCAL_VKG_DIR.glob("*.json"):
                 try:
                     data = json.loads(f.read_text(encoding="utf-8"))
+                    if not data.get("crystal_id"):
+                        # Not a VKG crystal payload (e.g. a stray *.toon.json
+                        # design matrix sharing the dir). Skip rather than
+                        # poisoning the sort; quarantined to crystal_inputs/.
+                        logger.warning(f"[VKG] skipping non-crystal file {f.name}: missing crystal_id")
+                        continue
                     crystals.append({
                         "crystal_id": data.get("crystal_id") or data.get("identity") or data.get("id") or f.stem,
                         "title": data.get("title") or data.get("identity") or f.stem,

@@ -14,14 +14,13 @@ Guarantees:
 
 from __future__ import annotations
 
-from dataclasses import asdict, dataclass, field
-from datetime import datetime, timezone
 import hashlib
 import json
 import logging
+from dataclasses import asdict, dataclass, field
+from datetime import datetime, timezone
 from pathlib import Path
-import shutil
-from typing import Any, Dict, Optional, Tuple
+from typing import Dict, Optional
 
 logger = logging.getLogger("vfs_promoter")
 

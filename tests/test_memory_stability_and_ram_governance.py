@@ -12,13 +12,10 @@ Unit and Stress Tests for:
 from __future__ import annotations
 
 import gc
-import json
-import os
-import psutil
 import sys
-import time
 from pathlib import Path
-import pytest
+
+import psutil
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO_ROOT))
@@ -94,9 +91,23 @@ def test_symbolect_transpiler_stability_and_determinism():
     assert delta_mb < 20.0, f"Symbolect compiler memory growth too high: {delta_mb:.2f} MB"
 
 
-def test_finalize_open_notebook_crystal_bounded_footprint():
+def test_finalize_open_notebook_crystal_bounded_footprint(tmp_path, monkeypatch):
     """Verify Open-Notebook Crystal Finalization executes within tight memory bounds (Node profile)."""
-    from scripts.finalize_open_notebook_crystal import finalize_open_notebook_crystal
+    # Quarantine: crystal IDs are deterministic (knight+title) but created_at
+    # is not, so running against the real dirs rewrites tracked UKG nodes
+    # with fresh timestamps on every test run. Redirect all outputs to tmp.
+    import scripts.finalize_open_notebook_crystal as fin
+
+    for attr, sub in [
+        ("VKG_CRYSTAL_DIR", "vkg_crystals"),
+        ("UKG_NODES_DIR", "ukg_nodes"),
+    ]:
+        target = tmp_path / sub
+        target.mkdir(parents=True, exist_ok=True)
+        monkeypatch.setattr(fin, attr, target)
+    monkeypatch.setattr(fin, "NAV_INDEX_PATH", tmp_path / "vkg_nav_index.json")
+    monkeypatch.setattr(fin, "GRAPH_DELTAS_PATH", tmp_path / "graph_deltas.crystal.jsonl")
+    finalize_open_notebook_crystal = fin.finalize_open_notebook_crystal
 
     proc = psutil.Process()
     gc.collect()
@@ -137,7 +148,9 @@ def test_hybrid_memory_router_fallback_stability():
 
     # 100 queries against memory cascade
     for i in range(100):
-        router._local_l1_cache[f"bench_key_{i}"] = f"Cached value payload {i}"
+        # BoundedLRUCache public API (it replaced the plain dict; the router
+        # itself writes via .set() in _cache_l1).
+        router._local_l1_cache.set(f"bench_key_{i}", f"Cached value payload {i}")
         status = router.get_architecture_status()
         assert "tier_1_redis" in status
 

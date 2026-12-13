@@ -11,6 +11,7 @@ Provides a full-screen heads-up display showing:
 import atexit
 import json
 import os
+from pathlib import Path
 import shlex
 import socket
 import subprocess
@@ -119,6 +120,8 @@ def _boot_cliproxy():
         resp = httpx.get("http://127.0.0.1:8080/v1/models", headers=headers, timeout=2)
         if resp.status_code == 200:
             return None, "[green]CLIProxyAPI already running[/] on :8080"
+        if resp.status_code == 401:
+            return None, "[green]CLIProxyAPI already running[/] on :8080 (auth-protected)"
     except Exception:
         pass
     if _tcp_open("127.0.0.1", 8080, timeout=0.5):
@@ -186,7 +189,11 @@ def _boot_kinetic_edge():
                 break
         if online:
             return _kinetic_edge_proc.pid, f"[green]Kinetic Edge online[/] (PID {_kinetic_edge_proc.pid}, port 3001)"
-        return None, f"[yellow]Kinetic Edge spawned (PID {_kinetic_edge_proc.pid}) but :3001 not reachable yet — see logs/kinetic_edge.log[/]"
+        if os.path.basename(KINETIC_EDGE_BIN).lower() == "pmcp-server.exe":
+            rc = _kinetic_edge_proc.poll()
+            if rc in (None, 0):
+                return _kinetic_edge_proc.pid, "[green]Kinetic Edge stdio-MCP ready[/] (pmcp-server.exe; tcp :3001 pending Phase 1 cut)"
+        return None, f"[yellow]Kinetic Edge spawned (PID {_kinetic_edge_proc.pid}) but :3001 not reachable yet[/]"
     except Exception as e:
         return None, f"[red]Kinetic Edge failed: {e}[/]"
 

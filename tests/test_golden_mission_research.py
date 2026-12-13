@@ -20,28 +20,24 @@ Acceptance Criteria:
 from __future__ import annotations
 
 import hashlib
-import json
 import uuid
 from datetime import datetime, timezone
-from pathlib import Path
+
 import pytest
 
-from cryptography.hazmat.primitives.asymmetric import ed25519
-
-from control_plane.security.sir_gideon import GideonVerifier, GideonVerdict, sha256_canonical
 from control_plane.security.arthur_resolution import (
-    ArthurResolutionGovernor,
     ArthurResolution,
-    ArthurResolutionError,
+    ArthurResolutionGovernor,
 )
 from control_plane.security.receipt_chain import (
-    TenantReceiptChain,
+    ChainVerificationError,
     Receipt,
     ReceiptActor,
     ReceiptProof,
-    ChainVerificationError,
     TenantIsolationViolation,
+    TenantReceiptChain,
 )
+from control_plane.security.sir_gideon import GideonVerdict, GideonVerifier, sha256_canonical
 
 
 @pytest.fixture

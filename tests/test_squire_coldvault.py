@@ -5,9 +5,10 @@
 from __future__ import annotations
 
 import sqlite3
+
 import pytest
-from pathlib import Path
-from squires.coldvault import SquireColdVault, DatabaseCompactionResult, ColdVaultReport
+
+from squires.coldvault import ColdVaultReport, DatabaseCompactionResult, SquireColdVault
 
 
 @pytest.fixture

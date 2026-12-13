@@ -23,9 +23,7 @@ import base64
 import binascii
 import enum
 import struct
-import time
 from dataclasses import dataclass
-from typing import Any, Dict, Optional, Tuple
 
 MAGIC_BYTE = 0xCA
 PROTOCOL_VERSION = 0x01

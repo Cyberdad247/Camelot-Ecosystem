@@ -24,31 +24,26 @@ from __future__ import annotations
 import argparse
 import json
 import logging
-import os
 import sys
 import time
 from dataclasses import asdict, dataclass, field
 from datetime import datetime, timezone
 from enum import Enum
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Dict, Optional
 
 _ROOT = Path(__file__).resolve().parent.parent.parent
 if str(_ROOT) not in sys.path:
     sys.path.insert(0, str(_ROOT))
 
 from control_plane.dispatch.excalibur_omarchy_bridge import (
-    ExcaliburOmarchyBridge,
-    PreflightDoctorResult,
     NODE_RAM_LIMIT_MB,
     TARGET_DEVICE_ID,
     TARGET_TAILSCALE_IP,
+    ExcaliburOmarchyBridge,
 )
 from control_plane.security.warp_gate import (
     AlexandriaKeypassVault,
-    WarpGateCryptographicSwitch,
-    WarpGateEnvelope,
-    WarpGateKeypass,
 )
 
 LOG = logging.getLogger("ExcaliburMobileDispatcher")

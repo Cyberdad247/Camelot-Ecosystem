@@ -13,17 +13,15 @@ Verifies:
 
 from __future__ import annotations
 
-import io
 import json
 from pathlib import Path
-import pytest
+from typing import Any
 
 from control_plane.infra.htmx_server import CANONICAL_INDEX_HTML, CanonicalHTMXHandler
 from control_plane.runners.jev_offline_engine import (
     JevOfflineEngine,
     LightbotWasmBridge,
     TernaryMatrix158b,
-    run_jev_offline_probe,
 )
 
 CAMELOT_HOME = Path(__file__).resolve().parent.parent.parent
@@ -257,7 +255,7 @@ def test_htmx_server_serves_worldtree_topology_api():
 
 def test_crystal_finalization_emits_graph_deltas_and_api_serves_them():
     """Verify that finalizing a crystal emits an incremental graph delta and /api/graph/deltas serves it."""
-    from scripts.finalize_open_notebook_crystal import finalize_open_notebook_crystal, GRAPH_DELTAS_PATH
+    from scripts.finalize_open_notebook_crystal import GRAPH_DELTAS_PATH, finalize_open_notebook_crystal
 
     # 1. Finalize a test crystal
     res = finalize_open_notebook_crystal(

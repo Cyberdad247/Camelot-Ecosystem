@@ -20,17 +20,15 @@ Usage:
 from __future__ import annotations
 
 import argparse
-import asyncio
 import gc
 import json
 import logging
-import os
 import sys
 import time
 from dataclasses import asdict, dataclass
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Tuple
+from typing import List, Optional, Tuple
 
 # Reconfigure stdout for utf-8 on Windows
 if hasattr(sys.stdout, "reconfigure"):

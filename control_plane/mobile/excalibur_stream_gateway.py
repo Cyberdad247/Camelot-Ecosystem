@@ -22,19 +22,15 @@ from __future__ import annotations
 
 __version__ = "10001.00-CYBERTRONIA"
 
-import argparse
-import base64
-import json
 import logging
 import math
 import os
 import shutil
-import struct
 import subprocess
 import sys
 import time
-from dataclasses import asdict, dataclass, field
-from typing import Any, Dict, Optional, Tuple
+from dataclasses import asdict, dataclass
+from typing import Any, Dict, Tuple
 
 if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")

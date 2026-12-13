@@ -10,7 +10,7 @@ if (!self.define) {
           (e.src = a), (e.onload = s), document.head.appendChild(e);
         } else (e = a), importScripts(a), s();
       }).then(() => {
-        const e = s[a];
+        let e = s[a];
         if (!e) throw new Error(`Module ${a} didn’t register its module`);
         return e;
       })
@@ -18,13 +18,14 @@ if (!self.define) {
   self.define = (n, t) => {
     const i = e || ('document' in self ? document.currentScript.src : '') || location.href;
     if (s[i]) return;
-    const c = {};
+    let c = {};
     const d = (e) => a(e, i),
       o = { module: { uri: i }, exports: c, require: d };
     s[i] = Promise.all(n.map((e) => o[e] || d(e))).then((e) => (t(...e), c));
   };
 }
-define(['./workbox-01fd22c6'], (e) => {
+define(['./workbox-01fd22c6'], function (e) {
+  'use strict';
   importScripts(),
     self.skipWaiting(),
     e.clientsClaim(),

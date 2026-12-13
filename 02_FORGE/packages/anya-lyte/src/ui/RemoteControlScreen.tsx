@@ -13,17 +13,30 @@ import {
 } from 'lucide-react-native';
 import React, { useState, useEffect, useCallback } from 'react';
 import {
-  Button,
-  Card,
-  Input,
+  YStack,
+  XStack,
+  Text,
   ScrollView,
+  Card,
+  Button,
+  Input,
+  Theme,
   Sheet,
   Spinner,
-  Text,
-  Theme,
-  XStack,
-  YStack,
 } from 'tamagui';
+import {
+  Monitor,
+  Mic,
+  MicOff,
+  Shield,
+  ShieldAlert,
+  Wifi,
+  WifiOff,
+  Terminal,
+  Power,
+  Camera,
+  Send,
+} from 'lucide-react-native';
 import { TitanLinkClient } from '../api/titanlink_client';
 
 interface RemoteDevice {

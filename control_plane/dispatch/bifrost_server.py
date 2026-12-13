@@ -128,8 +128,8 @@ def _board_html() -> str:
     return f"""<!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8"><title>Bifrost Intelligence Board</title>
-<script src="https://unpkg.com/htmx.org@2.0.3"></script>
-<script src="https://unpkg.com/htmx-ext-sse@2.2.2/sse.js"></script>
+<script src="https://unpkg.com/htmx.org@2.0.11"></script>
+<script src="https://unpkg.com/htmx-ext-sse@2.2.4/sse.js"></script>
 <script src="https://cdn.tailwindcss.com"></script>
 <style>
   body {{ background:#0a0a0a; color:#e5e5e5; font-family:ui-monospace,monospace; }}
@@ -196,6 +196,19 @@ def create_app():
 
     app = FastAPI(title="Bifrost Intelligence Board", version=__version__)
     app.state.approvals = PendingApprovals()
+    _fragment_cache: dict[str, tuple[float, str]] = {}
+    _FRAGMENT_CACHE_TTL_S = 5.0
+    _BRIDGE_PROBE_TIMEOUT_S = 0.4
+    _SSE_LIVE_INTERVAL_S = 2.0
+
+    def _cached_fragment(key: str, loader: Any) -> str:
+        now = time.monotonic()
+        cached = _fragment_cache.get(key)
+        if cached is not None and (now - cached[0]) < _FRAGMENT_CACHE_TTL_S:
+            return cached[1]
+        html = loader()
+        _fragment_cache[key] = (now, html)
+        return html
 
     @app.get("/bifrost", response_class=HTMLResponse)
     def bifrost() -> str:
@@ -208,20 +221,24 @@ def create_app():
     @app.get("/bifrost/aperture", response_class=HTMLResponse)
     def aperture() -> str:
         """LLM access + spend panel from Aperture (graceful if not connected)."""
-        from control_plane.infra.aperture_bridge import ApertureBridge, render_panel
-        return render_panel(ApertureBridge().fetch_usage(), gold=LUXORA_GOLD)
+        def _load() -> str:
+            from control_plane.infra.aperture_bridge import ApertureBridge, render_panel
+            return render_panel(ApertureBridge(timeout_s=_BRIDGE_PROBE_TIMEOUT_S).fetch_usage(), gold=LUXORA_GOLD)
+        return _cached_fragment("aperture", _load)
 
     @app.get("/bifrost/omniroute", response_class=HTMLResponse)
     def omniroute() -> str:
         """OmniRoute affinity telemetry from the Multivoice-Router /metrics."""
-        from control_plane.multivoice_bridge import MultivoiceBridge, render_panel
-        return render_panel(MultivoiceBridge().fetch_affinity(), gold=LUXORA_GOLD)
+        def _load() -> str:
+            from control_plane.multivoice_bridge import MultivoiceBridge, render_panel
+            return render_panel(MultivoiceBridge(timeout_s=_BRIDGE_PROBE_TIMEOUT_S).fetch_affinity(), gold=LUXORA_GOLD)
+        return _cached_fragment("omniroute", _load)
 
     @app.get("/bifrost/metrics/stream")
     async def metrics_stream(frames: int = 0):
-        """SSE telemetry. frames=0 streams until the client disconnects (the
-        StreamingResponse cancels the generator); frames>0 emits a bounded count
-        (used by tests)."""
+        """SSE telemetry. frames=0 streams at 2.0s restraint interval until the client
+        disconnects; frames>0 emits a bounded count at 0.05s (used by tests)."""
+        interval_s = 0.05 if frames > 0 else _SSE_LIVE_INTERVAL_S
         async def gen():
             sent = 0
             while True:
@@ -230,7 +247,7 @@ def create_app():
                 sent += 1
                 if frames and sent >= frames:
                     break
-                await asyncio.sleep(0.05)
+                await asyncio.sleep(interval_s)
         return StreamingResponse(gen(), media_type="text/event-stream")
 
     @app.post("/bifrost/plan", response_class=HTMLResponse)

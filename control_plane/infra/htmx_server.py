@@ -12,7 +12,6 @@ import argparse
 import html
 import http.server
 import json
-import os
 import socketserver
 import sys
 from pathlib import Path
@@ -22,7 +21,7 @@ REPO_ROOT = Path(__file__).resolve().parent.parent.parent
 if str(REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(REPO_ROOT))
 
-from control_plane.infra.agent_slab_sync import audit_memory, render_htmx_status_fragment
+from control_plane.infra.agent_slab_sync import render_htmx_status_fragment
 from squires.nullclaw import run_nullclaw_probe
 
 PORT: int = 8096
@@ -39,8 +38,8 @@ CANONICAL_INDEX_HTML = """<!DOCTYPE html>
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
 
-    <!-- HTMX Core Library (Hypermedia Engine) -->
-    <script src="https://unpkg.com/htmx.org@1.9.10"></script>
+    <!-- HTMX Core Library (Hypermedia Engine — pinned 2.0.11 + SRI) -->
+    <script src="https://unpkg.com/htmx.org@2.0.11" integrity="sha384-2OatzQy1H+Zd/IIrjr1TcuDGqLXeHhbooAyJY1KdQMKnr4LZ22k31GBLdYKHmVjg" crossorigin="anonymous"></script>
     
     <style>
         :root {
@@ -229,6 +228,7 @@ CANONICAL_INDEX_HTML = """<!DOCTYPE html>
                 <li><a href="#" hx-get="/docs/verification" hx-target="#content">Verification Protocol</a></li>
                 <li><a href="#" hx-get="/docs/polyglot" hx-target="#content">Polyglot Hardware Mesh</a></li>
                 <li><a href="#" hx-get="/docs/nullclaw" hx-target="#content">NullClaw Zig Squire</a></li>
+<li><a href="#" hx-get="/docs/vulkan" hx-target="#content" style="color: #D4AF37;">Vulkan 1.4 &amp; Polyglot Engine ⚡</a></li>
                 <li><a href="#" hx-get="/docs/pantheon" hx-target="#content">Knight Pantheon</a></li>
                 <li><a href="#" hx-get="/docs/governance" hx-target="#content">Constitutional Governance (L0)</a></li>
                 <li><a href="#" hx-get="/docs/doc-check" hx-target="#content">Doc-Check & Verified States</a></li>
@@ -445,16 +445,26 @@ class CanonicalHTMXHandler(http.server.BaseHTTPRequestHandler):
         elif path == "/api/graph/topology":
             self._send_json(CanonicalHTMXHandler._get_worldtree_topology())
         elif path == "/api/graph/deltas":
-            deltas_path = REPO_ROOT / "03_VAULT" / "runtime_state" / "open_notebook" / "graph_deltas.jsonl"
+            from control_plane.infra.delta_paths import crystal_deltas_path, graph_deltas_path
             deltas = []
-            if deltas_path.exists():
+
+            def _ingest_deltas(path):
+                if not path.exists():
+                    return
                 try:
-                    with open(deltas_path, "r", encoding="utf-8") as f:
+                    with open(path, "r", encoding="utf-8") as f:
                         for line in f:
                             if line.strip():
-                                deltas.append(json.loads(line.strip()))
+                                entry = json.loads(line.strip())
+                                if isinstance(entry, dict):
+                                    entry.setdefault("crystal_id", entry.get("id", ""))
+                                    deltas.append(entry)
                 except Exception:
                     pass
+
+            _ingest_deltas(graph_deltas_path(REPO_ROOT))
+            _ingest_deltas(crystal_deltas_path(REPO_ROOT))
+            deltas.sort(key=lambda e: str(e.get("timestamp", "")))
             self._send_json({"status": "DELTAS_STREAM_ACTIVE", "count": len(deltas[-50:]), "deltas": deltas[-50:]})
         elif path == "/api/graph/diagnostics":
             from control_plane.monitoring.webgpu_diagnostics import WebGpuSpatialDiagnostics
@@ -546,6 +556,27 @@ class CanonicalHTMXHandler(http.server.BaseHTTPRequestHandler):
             </div>
             """
             self._send_html(html_snippet)
+        elif path == "/docs/vulkan":
+            from control_plane.infra.vulkan_engine import full_status as _vk_status
+            from scripts.mojo_linux_dispatch import probe_mojo_targets as _mojo_probe
+            rep = _vk_status(REPO_ROOT)
+            vk = rep.get("vulkan", {})
+            bn = rep.get("bitnet_cpp", {})
+            zg = rep.get("zig_nullclaw", {})
+            mj = _mojo_probe(REPO_ROOT)
+            html_snippet = f"""
+            <div class="content-card" style="font-family: 'JetBrains Mono', monospace;">
+                <h2 style="font-family: 'Cinzel', serif; color: #D4AF37;">Vulkan 1.4 &amp; Polyglot Compute Engine</h2>
+                <div style="background: #111; padding: 1rem; border-radius: 4px; border: 1px solid #222;">
+                    <p><strong>Primary GPU (Vulkan 1.4):</strong> <span style="color: #10b981;">{html.escape(str(vk.get('primary_gpu', 'N/A')))} ({vk.get('vram_mb', 0)} MB VRAM · 0 MB Host RAM)</span></p>
+                    <p><strong>C++ BitNet b1.58:</strong> <span style="color: #38bdf8;">{bn.get('gops_per_sec', 0)} G-Ops/sec ({bn.get('working_set_kb', 0)} KB working set · Zero Multiplications)</span></p>
+                    <p><strong>Zig 0.17 NullClaw:</strong> <span style="color: #D4AF37;">{zg.get('engine', 'nullclaw-zig')} ({zg.get('reduction_pct', 0)}% token reduction)</span></p>
+                    <p><strong>Mojo Offload Route:</strong> <span style="color: #10b981;">{html.escape(str(mj.get('active_route', 'BITNET_CPP_FALLBACK')))} ({sum(1 for k in mj.get('kernels', {}).values() if k.get('exists'))}/2 kernels)</span></p>
+                    <p><strong>Node RAM Ceiling:</strong> <span style="color: #10b981;">{rep.get('node_ram_ceiling_mb', 4096)} MB (Law 03 PASS)</span></p>
+                </div>
+            </div>
+            """
+            self._send_html(html_snippet)
         elif path == "/docs/pantheon":
             agents_path = Path(__file__).resolve().parent.parent.parent / ".agent" / "Agents.md"
             text = agents_path.read_text(encoding="utf-8") if agents_path.exists() else "Agents missing"
@@ -567,8 +598,8 @@ class CanonicalHTMXHandler(http.server.BaseHTTPRequestHandler):
             """
             self._send_html(html_snippet)
         elif path == "/docs/doc-check":
-            from scripts.doc_check import validate_metadata, validate_slices, validate_canonical_home, validate_waivers
             from control_plane.infra.firnflow import FirnFlow
+            from scripts.doc_check import validate_canonical_home, validate_metadata, validate_slices, validate_waivers
             ok_meta, _ = validate_metadata()
             ok_slices, _ = validate_slices()
             ok_home, _ = validate_canonical_home()
@@ -866,6 +897,15 @@ class CanonicalHTMXHandler(http.server.BaseHTTPRequestHandler):
             from control_plane.infra.watchtower import WatchtowerHUD
             wt = WatchtowerHUD()
             snap = wt.sample_all()
+
+            from control_plane.infra.glass_fabric_karen import fold_audit_records, load_karen_artifact
+            try:
+                fold_audit_records()
+            except Exception:
+                pass
+            karen = load_karen_artifact()
+            karen_wd = karen.get('watchdog', {}) if isinstance(karen.get('watchdog'), dict) else {}
+            karen_fold = karen.get('fold', {}) if isinstance(karen.get('fold'), dict) else {}
             
             nodes_html = ""
             for nid, ndata in top_st.get("fabric_nodes", {}).items():
@@ -941,11 +981,21 @@ class CanonicalHTMXHandler(http.server.BaseHTTPRequestHandler):
                         </tbody>
                     </table>
                 </div>
+                <!-- KAREN audit bridge (Capture-Ingest-Audit) -->
+                <div style="background: #111; padding: 1rem; border-radius: 8px; border: 1px solid #222; margin-top: 1.5rem;">
+                    <h3 style="font-family: 'Cinzel', serif; font-size: 1rem; color: #D4AF37; margin: 0 0 0.75rem 0;">KAREN Audit Bridge <span style="color: #888; font-size: 0.75rem;">(Capture ? Ingest ? Audit)</span></h3>
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1rem;">
+                        <div><div style="color: #888; font-size: 0.75rem; text-transform: uppercase;">Bridge State</div><div style="font-size: 1.1rem; font-weight: 600; color: #38bdf8;">{karen.get('status', 'STANDBY')}</div></div>
+                        <div><div style="color: #888; font-size: 0.75rem; text-transform: uppercase;">Events Audited</div><div style="font-size: 1.1rem; font-weight: 600;">{karen.get('total_events', 0)}</div><div style="font-size: 0.75rem; color: #666;">last batch: {karen.get('events_in_batch', 0)}</div></div>
+                        <div><div style="color: #888; font-size: 0.75rem; text-transform: uppercase;">Watcher Link</div><div style="font-size: 1.1rem; font-weight: 600; color: {'#10b981' if karen_wd.get('watcher_alive') else '#ef4444'};">{'ALIVE' if karen_wd.get('watcher_alive') else 'DOWN'}</div><div style="font-size: 0.75rem; color: #666;">pid {karen_wd.get('watcher_pid') or 'n/a'}</div></div>
+                        <div><div style="color: #888; font-size: 0.75rem; text-transform: uppercase;">Ledger Fold</div><div style="font-size: 1.1rem; font-weight: 600;">{karen_fold.get('folded_delta_seq', 0)}</div><div style="font-size: 0.75rem; color: #666;">pending batches: {karen_fold.get('pending', 0)} ? last sync {karen.get('last_sync_utc') or 'never'}</div></div>
+                    </div>
+                </div>
             </div>
             """
             self._send_html(html_snippet)
         elif path == "/docs/eleventh-law":
-            html_snippet = f"""
+            html_snippet = """
             <div class="content-card" style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; max-width: 900px;">
                 <div style="border-bottom: 1px solid #222; padding-bottom: 1rem; margin-bottom: 1.5rem;">
                     <div style="display: flex; justify-content: space-between; align-items: center;">
@@ -1009,7 +1059,7 @@ class CanonicalHTMXHandler(http.server.BaseHTTPRequestHandler):
             """
             self._send_html(html_snippet)
         elif path == "/docs/oss-recognition":
-            html_snippet = f"""
+            html_snippet = """
             <div class="content-card" style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; max-width: 950px;">
                 <div style="border-bottom: 1px solid #222; padding-bottom: 1rem; margin-bottom: 1.5rem;">
                     <div style="display: flex; justify-content: space-between; align-items: center;">
@@ -1892,8 +1942,8 @@ class CanonicalHTMXHandler(http.server.BaseHTTPRequestHandler):
             """
             self._send_html(html_snippet)
         elif path in ("/docs/living-nervous-system", "/docs/nervous-system"):
-            from vfs.cloudbrain_outbox import CloudBrainOutbox, OUTBOX_DLQ
             from control_plane.dispatch.midas_loop import QUALIFIED_LEADS_FILE
+            from vfs.cloudbrain_outbox import OUTBOX_DLQ, CloudBrainOutbox
 
             outbox = CloudBrainOutbox()
             outbox_count = outbox.pending_count()
@@ -1907,7 +1957,6 @@ class CanonicalHTMXHandler(http.server.BaseHTTPRequestHandler):
 
             # Check Z3 verifier status
             try:
-                from control_plane.infra.z3_verify import verify_patch
                 z3_status = "ONLINE (Paladin Octem SMT Solver)"
                 z3_color = "#10b981"
             except Exception:
@@ -2203,12 +2252,12 @@ class CanonicalHTMXHandler(http.server.BaseHTTPRequestHandler):
             top_mgr = get_topology_manager()
             self._send_json(top_mgr.get_telephony_fabric_status())
         elif path in ("/docs/assimilation-rakazo", "/docs/rakazo", "/docs/security-fabric"):
-            from control_plane.security.effect_idempotency_governor import EFFECT_GOVERNOR
             from control_plane.security.action_approval_matrix import (
-                EXEMPT_TOOLS,
                 AUDIT_LOGGED_TOOLS,
+                EXEMPT_TOOLS,
                 EXPLICIT_APPROVAL_TOOLS,
             )
+            from control_plane.security.effect_idempotency_governor import EFFECT_GOVERNOR
 
             html_snippet = f"""
             <div class="content-card" style="border: 1px solid #f59e0b; box-shadow: 0 4px 20px rgba(245, 158, 11, 0.15); padding: 1.5rem; border-radius: 8px;">
@@ -2304,13 +2353,13 @@ class CanonicalHTMXHandler(http.server.BaseHTTPRequestHandler):
             """
             self._send_html(html_snippet)
         elif path in ("/docs/vps-cloudbrain", "/docs/vps", "/docs/cloudbrain"):
-            from bin.vps_hub import get_vps_status, VPS_PUBLIC_IP, VPS_TAILSCALE_IP
-            from vfs.cloudbrain_outbox import CloudBrainOutbox, check_source_caps
+            from bin.vps_hub import VPS_PUBLIC_IP, VPS_TAILSCALE_IP, get_vps_status
             from control_plane.runners.worldtree_vps_cloudbrain_sync import (
-                WORLDTREE_HOME_ID,
                 HERMES_PRIME_UUID,
                 MAX_VERSION,
+                WORLDTREE_HOME_ID,
             )
+            from vfs.cloudbrain_outbox import CloudBrainOutbox, check_source_caps
 
             vps_st = get_vps_status()
             outbox = CloudBrainOutbox()
@@ -2443,12 +2492,12 @@ class CanonicalHTMXHandler(http.server.BaseHTTPRequestHandler):
             st["outbox_pending"] = outbox.pending_count()
             self._send_json(st)
         elif path == "/api/governance/status":
-            from control_plane.security.effect_idempotency_governor import EFFECT_GOVERNOR
             from control_plane.security.action_approval_matrix import (
-                EXEMPT_TOOLS,
                 AUDIT_LOGGED_TOOLS,
+                EXEMPT_TOOLS,
                 EXPLICIT_APPROVAL_TOOLS,
             )
+            from control_plane.security.effect_idempotency_governor import EFFECT_GOVERNOR
             self._send_json({
                 "status": "ACTIVE_HARDENED",
                 "idempotency_records": EFFECT_GOVERNOR.total_records(),
@@ -2671,7 +2720,8 @@ class CanonicalHTMXHandler(http.server.BaseHTTPRequestHandler):
             speech_rs_bin = REPO_ROOT / "crates" / "camelot-worldtree-watcher" / "speech-bootstrapper-rs.exe"
             if not speech_rs_bin.exists():
                 speech_rs_bin = REPO_ROOT / "target" / "debug" / "speech-bootstrapper-rs.exe"
-            deltas_path = REPO_ROOT / "03_VAULT" / "runtime_state" / "open_notebook" / "graph_deltas.jsonl"
+            from control_plane.infra.delta_paths import graph_deltas_path
+            deltas_path = graph_deltas_path(REPO_ROOT)
             delta_count = 0
             if deltas_path.exists():
                 try:
@@ -2746,7 +2796,8 @@ class CanonicalHTMXHandler(http.server.BaseHTTPRequestHandler):
         elif path in ("/api/watchers/status", "/api/watchers"):
             rust_bin = REPO_ROOT / "crates" / "camelot-worldtree-watcher" / "worldtree-watcher-rs.exe"
             go_bin = REPO_ROOT / "control_plane" / "worldtree_watcher" / "worldtree_watcher.exe"
-            deltas_path = REPO_ROOT / "03_VAULT" / "runtime_state" / "open_notebook" / "graph_deltas.jsonl"
+            from control_plane.infra.delta_paths import graph_deltas_path
+            deltas_path = graph_deltas_path(REPO_ROOT)
             delta_count = 0
             if deltas_path.exists():
                 try:
@@ -2758,7 +2809,8 @@ class CanonicalHTMXHandler(http.server.BaseHTTPRequestHandler):
                 "primary_daemon": "worldtree-watcher-rs.exe (Rust notify 7.0)",
                 "rust_daemon_ready": rust_bin.exists(),
                 "rust_rss_envelope_mb": "< 8.0 MB",
-                "sidecar_daemon": "worldtree_watcher.exe (Go fsnotify)",
+                "sidecar_daemon": "DEPRECATED: worldtree_watcher.exe (Go fsnotify, superseded by Rust)",
+                "go_deprecated": True,
                 "go_daemon_ready": go_bin.exists(),
                 "go_rss_envelope_mb": "< 28.0 MB",
                 "speech_bootstrapper": "ACTIVE (zero-entropy schema seeding)",

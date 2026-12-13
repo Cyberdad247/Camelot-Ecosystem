@@ -20,13 +20,12 @@ from __future__ import annotations
 
 import argparse
 import hashlib
-import json
 import os
 import sys
 import time
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Dict, List, Optional
 
 # Import LMCache Affinity components
 try:
@@ -41,7 +40,6 @@ except ImportError:
     from control_plane.infra.lmcache_affinity_adapter import (
         CacheEngineKey,
         LMCacheAffinityAdapter,
-        WorkerAffinityNode,
     )
 
 

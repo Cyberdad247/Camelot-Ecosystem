@@ -1,36 +1,15 @@
-import express from 'express';
 import path from 'path';
-import { createServer as createViteServer } from 'vite';
-import { registryRouter } from './src/server/registry';
-import { telemetryRouter } from './src/server/telemetry';
-import { authRouter } from './src/server/auth';
-import { vpsVoiceBridgeRouter } from './src/server/vpsVoiceBridge';
+import express from 'express';
+import { createExcaliburApiApp } from './src/server/apiApp';
 
 async function startServer() {
-  const app = express();
+  const app = createExcaliburApiApp();
   const PORT = Number(process.env.EXCALIBUR_CMD_PORT || process.env.PORT || 3000);
-
-  app.use(express.json());
-
-  // Security headers compatible with AI Studio iframe preview
-  app.use((req, res, next) => {
-    res.setHeader('X-Content-Type-Options', 'nosniff');
-    next();
-  });
-
-  // API Routes
-  app.use('/api/auth', authRouter);
-  app.use('/api/v1', authRouter);
-  app.use('/api/nodes', registryRouter);
-  app.use('/api/telemetry', telemetryRouter);
-  app.use('/api', vpsVoiceBridgeRouter);
-
-  app.get('/api/health', (req, res) => {
-    res.json({ status: 'ok', time: new Date().toISOString() });
-  });
 
   // Vite middleware for development
   if (process.env.NODE_ENV !== 'production') {
+    // Dev-only dependency: imported lazily so production bundles (--omit=dev) never require it
+    const { createServer: createViteServer } = await import('vite');
     const vite = await createViteServer({
       server: { middlewareMode: true },
       appType: 'spa',
@@ -39,14 +18,25 @@ async function startServer() {
   } else {
     // Production static serving
     const distPath = path.join(process.cwd(), 'dist');
+    app.use('/hybrid', (_req, res, next) => {
+      res.setHeader('Cross-Origin-Opener-Policy', 'same-origin');
+      res.setHeader('Cross-Origin-Embedder-Policy', 'credentialless');
+      next();
+    });
+    app.get(['/hybrid', '/hybrid/', '/htmx'], (_req, res) => {
+      res.sendFile(path.join(distPath, 'hybrid', 'index.html'));
+    });
     app.use(express.static(distPath));
-    app.use((req, res) => {
+    app.use((_req, res) => {
       res.sendFile(path.join(distPath, 'index.html'));
     });
   }
 
-  app.listen(PORT, '0.0.0.0', () => {
-    console.log(`Camelot-OS Control Plane running on http://0.0.0.0:${PORT}`);
+  // Bind address is configurable: behind Tailscale Serve the proxy owns :3010 on the
+  // tailnet IP, so the app must stay on loopback (`EXCALIBUR_BIND_HOST=127.0.0.1`).
+  const HOST = process.env.EXCALIBUR_BIND_HOST || '0.0.0.0';
+  app.listen(PORT, HOST, () => {
+    console.log(`Camelot-OS Control Plane running on http://${HOST}:${PORT}`);
   });
 }
 

@@ -10,18 +10,13 @@ from __future__ import annotations
 
 import argparse
 import gc
-import hashlib
 import json
 import logging
-import os
-import shutil
 import signal
-import subprocess
 import sys
 import time
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any, Dict, List, Optional
 
 # Optional fcntl import for POSIX (Linux/VPS/Termux) single-instance locking
 try:

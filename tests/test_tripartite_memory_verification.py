@@ -29,7 +29,11 @@ def test_cloudbrain_worldtree_main_access():
         manifest = json.load(f)
 
     assert manifest.get("worldtree_root_uuid") == WORLDTREE_ROOT_UUID
-    assert len(manifest.get("notebooks", {})) == 294, "Must index full NotebookLM fleet (294 nodes)"
+    # Structural, not exact-count: the live fleet grows (321 at last regen);
+    # an exact assert rots monthly. Regen: scripts/regen_notebook_manifest.py
+    notebooks = manifest.get("notebooks", {})
+    assert WORLDTREE_ROOT_UUID in notebooks, "WorldTree root must be indexed"
+    assert len(notebooks) >= 250, "Must index the live NotebookLM fleet (>=250 nodes)"
     assert manifest.get("version") == "2.0.0-SINGULARITY"
 
     # 2. Check worldtree_manifest.json
@@ -43,18 +47,23 @@ def test_cloudbrain_worldtree_main_access():
         if n.get("knight_id") == "WORLD_TREE" and n.get("notebook_id") == WORLDTREE_ROOT_UUID
     ]
     assert len(worldtree_nodes) == 1, "WORLD_TREE root node must be present with notebook_id = a0a4bfb9-e847-4c38-be39-7aee398f0795"
-    assert len(vfs_manifest.get("nodes", [])) == 44
+    assert len(vfs_manifest.get("nodes", [])) >= 44
 
     # 3. Check cloudbrain_connector.py KNIGHT_NOTEBOOKS
     from memory.cloudbrain_connector import KNIGHT_NOTEBOOKS
     assert KNIGHT_NOTEBOOKS.get("WORLD_TREE") == WORLDTREE_ROOT_UUID
     assert KNIGHT_NOTEBOOKS.get("HERMES_PRIME") == "28f89cb6-5048-4b5d-9e94-376082d24744"
+    # Every connector UUID must be indexed in the manifest (drift guard).
+    assert set(KNIGHT_NOTEBOOKS.values()) <= set(notebooks.keys()), (
+        "NOTEBOOK_MANIFEST missing connector notebooks; "
+        "run: .venv\\Scripts\\python.exe scripts/regen_notebook_manifest.py"
+    )
 
 
 def test_open_notebook_dynamically_twinned_ltm():
     """Verify Open-Notebook is dynamically twinned to NotebookLM as Longterm Memory."""
     from open_notebook_bridge import OpenNotebookBridge, audit_all_knight_tethers
-    from worldtree_vkg_sync import worldtree_vkg_sync, WORLDTREE_UUID
+    from worldtree_vkg_sync import WORLDTREE_UUID, worldtree_vkg_sync
 
     assert WORLDTREE_UUID == WORLDTREE_ROOT_UUID
 
@@ -75,7 +84,10 @@ def test_open_notebook_dynamically_twinned_ltm():
     assert len(crystals) >= 30, "Open-Notebook must store finalized machine-actionable VKG crystals"
 
     # Verify long_term_cloudbrain module imports and recognises Open-Notebook
-    from agora.cloud_orchestrator_shim.long_term_cloudbrain import OPEN_NOTEBOOK_ROOT, configure_open_notebook_environment
+    from agora.cloud_orchestrator_shim.long_term_cloudbrain import (
+        OPEN_NOTEBOOK_ROOT,
+        configure_open_notebook_environment,
+    )
     assert OPEN_NOTEBOOK_ROOT.exists()
     cfg = configure_open_notebook_environment()
     assert cfg is not None

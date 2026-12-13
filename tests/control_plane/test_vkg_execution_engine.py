@@ -6,15 +6,13 @@ Unit tests verifying the implementation of the Full-Spectrum Compression Equatio
 """
 
 import pytest
+
 from control_plane.runners.vkg_execution_engine import (
     ConstraintIntersectionError,
     GovernanceVetoError,
-    L5_Reflection,
     V0_Governance,
     V1_Intent,
     V2_Structure,
-    V3_Shield,
-    V4_Foundation,
     VKGFullSpectrumEngine,
 )
 

@@ -4,6 +4,7 @@
 
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import type { StreamingTelemetrySnapshot } from '../lib/streamingTelemetry';
+import { CAMELOT_HUB_WS_URL, checkHubHealth } from '../lib/camelotHub';
 
 // Mirrors the Bifrost gateway's unified state payload.
 export interface SovereignState {
@@ -82,6 +83,7 @@ function buildPlan(raw: string): PendingPlan | null {
 
 interface BifrostContextValue {
   connected: boolean;
+  hubHealthy: boolean;
   isReconnecting: boolean;
   reconnectAttempts: number;
   lastAttemptTime: number | null;
@@ -98,25 +100,15 @@ interface BifrostContextValue {
 
 const BifrostContext = createContext<BifrostContextValue | null>(null);
 
-const getWsUrl = () => {
-  if (typeof window !== 'undefined') {
-    const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
-    return `${protocol}//${window.location.host}/bifrost-ws`;
-  }
-  return 'ws://localhost:3001';
-};
-
-const getBifrostUrl = () => {
-  if (typeof process !== 'undefined' && process.env && process.env.NEXT_PUBLIC_BIFROST_URL) {
-    return process.env.NEXT_PUBLIC_BIFROST_URL;
-  }
-  return getWsUrl();
-};
-
-const BIFROST_URL = getBifrostUrl();
+// Hub WS endpoint (camelotHub is the SSOT for host/port); explicit env wins.
+const BIFROST_URL =
+  typeof process !== 'undefined' && process.env?.NEXT_PUBLIC_BIFROST_URL
+    ? process.env.NEXT_PUBLIC_BIFROST_URL
+    : CAMELOT_HUB_WS_URL;
 
 export function BifrostProvider({ children }: { children: React.ReactNode }) {
   const [connected, setConnected] = useState(false);
+  const [hubHealthy, setHubHealthy] = useState(false);
   const [isReconnecting, setIsReconnecting] = useState(false);
   const [reconnectAttempts, setReconnectAttempts] = useState(0);
   const [lastAttemptTime, setLastAttemptTime] = useState<number | null>(null);
@@ -133,7 +125,10 @@ export function BifrostProvider({ children }: { children: React.ReactNode }) {
 
   const reconnect = useCallback(() => setReconnectNonce((n) => n + 1), []);
 
-  const connect = useCallback(() => {
+  // Ticket-authenticated connect (phase-1 zero-login hardening): mint a
+  // short-lived upgrade ticket via /api/bifrost/ws-ticket, then open the hub
+  // socket with the camelot.v1 + camelot-ticket.<ticket> subprotocols.
+  const connect = useCallback(async () => {
     if (wsRef.current && wsRef.current.readyState === WebSocket.OPEN) {
       return;
     }
@@ -142,8 +137,26 @@ export function BifrostProvider({ children }: { children: React.ReactNode }) {
     setLastAttemptTime(Date.now());
     setReconnectAttempts((prev) => prev + 1);
 
+    let ticket: string;
     try {
-      const ws = new WebSocket(BIFROST_URL);
+      const response = await fetch('/api/bifrost/ws-ticket', { method: 'POST', cache: 'no-store' });
+      if (!response.ok) throw new Error('Operator session unavailable');
+      const body = await response.json();
+      if (typeof body.ticket !== 'string') throw new Error('Invalid upgrade ticket');
+      ticket = body.ticket;
+    } catch {
+      setDispatchError('Bifrost mesh unreachable. Retrying...');
+      if (!closedRef.current) {
+        reconnectTimerRef.current = setTimeout(() => void connect(), 5000);
+      } else {
+        setIsReconnecting(false);
+      }
+      return;
+    }
+    if (closedRef.current) return;
+
+    try {
+      const ws = new WebSocket(BIFROST_URL, ['camelot.v1', `camelot-ticket.${ticket}`]);
       wsRef.current = ws;
 
       ws.onopen = () => {
@@ -157,7 +170,7 @@ export function BifrostProvider({ children }: { children: React.ReactNode }) {
         setConnected(false);
         if (!closedRef.current) {
           setIsReconnecting(true);
-          reconnectTimerRef.current = setTimeout(connect, 3000);
+          reconnectTimerRef.current = setTimeout(() => void connect(), 3000);
         } else {
           setIsReconnecting(false);
         }
@@ -182,12 +195,15 @@ export function BifrostProvider({ children }: { children: React.ReactNode }) {
       };
     } catch {
       setIsReconnecting(false);
+      if (!closedRef.current) {
+        reconnectTimerRef.current = setTimeout(() => void connect(), 3000);
+      }
     }
   }, []);
 
   useEffect(() => {
     closedRef.current = false;
-    connect();
+    void connect();
 
     return () => {
       closedRef.current = true;
@@ -197,6 +213,21 @@ export function BifrostProvider({ children }: { children: React.ReactNode }) {
       wsRef.current?.close();
     };
   }, [connect, reconnectNonce]);
+
+  // Periodic Hub health probe (30s) — surfaces reachability beyond WS state.
+  useEffect(() => {
+    let active = true;
+    const probe = async () => {
+      const ok = await checkHubHealth();
+      if (active) setHubHealthy(ok);
+    };
+    void probe();
+    const id = setInterval(probe, 30000);
+    return () => {
+      active = false;
+      clearInterval(id);
+    };
+  }, []);
 
   const reconnectNow = useCallback(() => {
     if (reconnectTimerRef.current) {
@@ -251,6 +282,7 @@ export function BifrostProvider({ children }: { children: React.ReactNode }) {
     <BifrostContext.Provider
       value={{
         connected,
+        hubHealthy,
         isReconnecting,
         reconnectAttempts,
         lastAttemptTime,

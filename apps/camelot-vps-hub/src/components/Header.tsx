@@ -1,32 +1,33 @@
-import React, { useState } from 'react';
 import {
-  ShieldCheck,
-  Terminal,
-  Cpu,
   Activity,
-  Copy,
-  Play,
-  Send,
-  CheckCircle2,
-  Server,
-  Layers,
-  Lock,
-  ScrollText,
-  FileCode,
-  Flame,
-  Sparkles,
-  TreeDeciduous,
-  Radio,
-  Minus,
-  Plus,
-  Crown,
-  Eye,
-  Key,
-  HardDrive,
   BookOpen,
   Bot,
+  CheckCircle2,
+  Copy,
+  Cpu,
+  Crown,
+  Eye,
+  FileCode,
+  Flame,
+  HardDrive,
+  Key,
+  Layers,
+  Lock,
+  Minus,
+  Play,
+  Plus,
+  Radio,
+  ScrollText,
+  Send,
+  Server,
+  ShieldCheck,
+  Sparkles,
+  Terminal,
+  TreeDeciduous,
 } from 'lucide-react';
-import { SystemVitals } from '../types';
+import type React from 'react';
+import { useState } from 'react';
+import type { SystemVitals } from '../types';
 
 interface HeaderProps {
   activeTab: string;
@@ -58,6 +59,7 @@ export const Header: React.FC<HeaderProps> = ({
 
   const tabs = [
     { id: 'deck', label: 'World Tree UI (2D ➔ 3D Continuity)', icon: TreeDeciduous },
+    { id: 'worldtree', label: 'World Tree (v2 Package)', icon: TreeDeciduous },
     { id: 'hermes', label: 'Hermes Agent Dashboard', icon: Bot },
     { id: 'vps_init', label: 'VPS Hub Initiation (vps3573819)', icon: Server },
     { id: 'docs', label: 'Docs Forge (νKG-Crystal)', icon: BookOpen },

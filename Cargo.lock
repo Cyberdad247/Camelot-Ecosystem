@@ -351,11 +351,19 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "8ae3f5d315924270530207e2a68396c3cc547f6dca3fbdca317cfb1a51edb593"
 
 [[package]]
+name = "camelot-arthur-ia"
+version = "0.1.0"
+
+[[package]]
 name = "camelot-audio-dsp"
 version = "1.0.0"
 dependencies = [
  "wasm-bindgen",
 ]
+
+[[package]]
+name = "camelot-cmd-guard"
+version = "0.1.0"
 
 [[package]]
 name = "camelot-crawler"
@@ -382,6 +390,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "camelot-edge-mcp"
+version = "0.1.0"
+dependencies = [
+ "serde_json",
+]
+
+[[package]]
+name = "camelot-grimoire-dag"
+version = "0.1.0"
+
+[[package]]
 name = "camelot-harness-forge"
 version = "0.1.0"
 dependencies = [
@@ -390,6 +409,22 @@ dependencies = [
  "sha2",
  "thiserror 1.0.69",
  "tokio",
+]
+
+[[package]]
+name = "camelot-journal"
+version = "0.1.0"
+
+[[package]]
+name = "camelot-karen"
+version = "1.0.0"
+dependencies = [
+ "camelot-journal",
+ "chrono",
+ "serde",
+ "serde_json",
+ "tempfile",
+ "windows-sys 0.52.0",
 ]
 
 [[package]]
@@ -412,6 +447,10 @@ dependencies = [
 ]
 
 [[package]]
+name = "camelot-lang-gate"
+version = "0.1.0"
+
+[[package]]
 name = "camelot-layerfs"
 version = "1.0.0"
 dependencies = [
@@ -424,6 +463,34 @@ dependencies = [
 ]
 
 [[package]]
+name = "camelot-merlin-harness"
+version = "0.1.0"
+
+[[package]]
+name = "camelot-mnemosyne-sort"
+version = "0.1.0"
+dependencies = [
+ "camelot-web-sanitize",
+ "serde_json",
+]
+
+[[package]]
+name = "camelot-mnemosyne-squires"
+version = "0.1.0"
+dependencies = [
+ "camelot-web-sanitize",
+ "serde_json",
+]
+
+[[package]]
+name = "camelot-node-diagnostic"
+version = "0.1.0"
+dependencies = [
+ "serde_json",
+ "sha2",
+]
+
+[[package]]
 name = "camelot-pqcrypto"
 version = "400.1.0"
 dependencies = [
@@ -433,6 +500,22 @@ dependencies = [
  "ml-dsa",
  "ml-kem",
  "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "camelot-reforge"
+version = "0.1.0"
+dependencies = [
+ "serde_json",
+ "sha2",
+]
+
+[[package]]
+name = "camelot-research-agency"
+version = "0.1.0"
+dependencies = [
+ "camelot-web-sanitize",
  "serde_json",
 ]
 
@@ -472,6 +555,18 @@ dependencies = [
 ]
 
 [[package]]
+name = "camelot-supervisor"
+version = "0.1.0"
+
+[[package]]
+name = "camelot-tinyfish"
+version = "0.1.0"
+dependencies = [
+ "camelot-web-sanitize",
+ "serde_json",
+]
+
+[[package]]
 name = "camelot-transport"
 version = "10001.0.0"
 dependencies = [
@@ -500,6 +595,10 @@ dependencies = [
  "sha2",
  "tokio",
 ]
+
+[[package]]
+name = "camelot-web-sanitize"
+version = "0.1.0"
 
 [[package]]
 name = "camelot-webmcp"

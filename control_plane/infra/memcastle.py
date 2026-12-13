@@ -26,6 +26,7 @@ import struct
 import time
 from pathlib import Path
 from typing import Optional
+
 from control_plane._paths import REPO_ROOT
 
 try:

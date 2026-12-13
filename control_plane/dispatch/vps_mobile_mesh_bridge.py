@@ -1,13 +1,17 @@
 # SPDX-License-Identifier: MIT
 import base64
 import hmac
+import importlib.util
 import json
 import logging
 import os
+import socket
 import time
 from datetime import datetime, timezone
-from http.server import BaseHTTPRequestHandler, HTTPServer
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
 from typing import Any, Optional
+from urllib.parse import parse_qs, urlparse
 
 from control_plane.dispatch.edge_protocol import EdgeProtocol, ValidationResult, issue_snapshot
 from control_plane.dispatch.vps_hermes_links import attach_vps_hermes_links
@@ -227,6 +231,25 @@ def load_mesh_topology() -> dict:
     }
     return attach_vps_hermes_links(topology)
 
+def _mesh_tokens() -> tuple[str, ...]:
+    """Tokens the mesh bridge accepts.
+
+    `MESH_BRIDGE_TOKEN` is the shared secret every caller has historically used.
+    `MESH_BRIDGE_NODE_TOKENS` adds per-node tokens (`name=<token>,name=<token>`) so
+    one node can be rotated or revoked without disturbing the others or the shared
+    token. Malformed entries are ignored rather than rejecting the whole list.
+    """
+    tokens: list[str] = []
+    legacy = os.getenv("MESH_BRIDGE_TOKEN", "").strip()
+    if legacy:
+        tokens.append(legacy)
+    for entry in os.getenv("MESH_BRIDGE_NODE_TOKENS", "").split(","):
+        name, separator, value = entry.partition("=")
+        if separator and name.strip() and value.strip():
+            tokens.append(value.strip())
+    return tuple(tokens)
+
+
 def is_mesh_request_authorized(headers: dict, client_addr: str = "127.0.0.1") -> bool:
     """Require runtime mesh token OR valid Warp Gate Forever Keypass (Lady Alexandria / Heimdall)."""
     # 1. Warp Gate Forever Keypass check
@@ -241,12 +264,14 @@ def is_mesh_request_authorized(headers: dict, client_addr: str = "127.0.0.1") ->
         except Exception:
             pass
 
-    # 2. Legacy mesh token check
-    expected = os.getenv("MESH_BRIDGE_TOKEN", "").strip()
+    # 2. Mesh token check: the shared token plus any per-node token
     provided = headers.get("x-camelot-token", "").strip()
-    if expected and provided and hmac.compare_digest(provided, expected):
-        return True
-    return False
+    if not provided:
+        return False
+    # Compared as bytes: compare_digest raises TypeError on non-ASCII str, so a
+    # request carrying a non-ASCII header would fault instead of returning 401.
+    candidate = provided.encode("utf-8")
+    return any(hmac.compare_digest(candidate, token.encode("utf-8")) for token in _mesh_tokens())
 
 
 def is_tailnet_bind_host(host: str) -> bool:
@@ -288,6 +313,116 @@ def edge_request_authorized(headers: dict, *, now: int | None = None) -> Validat
     except (TypeError, ValueError, json.JSONDecodeError):
         return ValidationResult(False, "malformed-edge-envelope")
     return protocol.validate_envelope(envelope, now=int(time.time()) if now is None else now)
+
+
+MAX_OUTBOX_INGEST_BYTES = 256 * 1024  # 256 KB per event
+
+
+def _hub_home() -> Path:
+    env_home = os.getenv("CAMELOT_OS_HOME", "").strip()
+    if env_home:
+        return Path(env_home).resolve()
+    return Path(__file__).resolve().parents[2]
+
+
+def _load_or_build_bootstrap_manifest(home: Path) -> Optional[dict[str, Any]]:
+    manifest_path = home / "03_VAULT" / "runtime_state" / "vmax_hub_manifest.json"
+    if manifest_path.is_file():
+        try:
+            return json.loads(manifest_path.read_text(encoding="utf-8"))
+        except Exception as exc:
+            LOG.warning(f"vmax_hub_manifest.json unreadable: {exc}")
+            return None
+    script_path = home / "scripts" / "stage_offline_bootstrap.py"
+    if not script_path.is_file():
+        return None
+    try:
+        spec = importlib.util.spec_from_file_location("stage_offline_bootstrap", script_path)
+        if spec is None or spec.loader is None:
+            return None
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        mod.export_hub_manifest(home)
+        if manifest_path.is_file():
+            return json.loads(manifest_path.read_text(encoding="utf-8"))
+    except Exception as exc:
+        LOG.warning(f"failed to export vmax_hub_manifest.json: {exc}")
+    return None
+
+
+def _bootstrap_roots(home: Path) -> tuple[Path, ...]:
+    """Real paths a manifest-listed bootstrap file is allowed to resolve into.
+
+    `scripts/ops/deploy-hub.sh` carries mutable state into `$STATE` (default
+    `/opt/camelot-state`) and symlinks it under the immutable release:
+    `03_VAULT/runtime_state` and `logs` both point outside `home`. Containing the
+    resolved target to `home` alone therefore rejected most of the Hub's own
+    manifest — 16 of 17 files 403'd, so a Cybertronia delta could never be pulled.
+    The state root is a declared deployment value, never inferred from the tree.
+    """
+    roots = {home.resolve()}
+    state = os.getenv("CAMELOT_STATE", "/opt/camelot-state").strip()
+    if state:
+        state_path = Path(state)
+        if state_path.is_dir():
+            roots.add(state_path.resolve())
+    # Discovered from the tree too, so the contract holds even when the service is
+    # not given CAMELOT_STATE: these are exactly the links deploy-hub.sh creates.
+    for rel in ("03_VAULT/runtime_state", "logs"):
+        linked = home / rel
+        if linked.is_symlink():
+            roots.add(linked.resolve())
+    return tuple(roots)
+
+
+def _resolve_bootstrap_file(home: Path, rel_path: str, manifest: dict[str, Any]) -> Optional[Path]:
+    norm = rel_path.replace("\\", "/").strip()
+    if not norm or norm.startswith("/") or ":" in norm or ".." in Path(norm).parts:
+        return None
+    allowed = manifest.get("files")
+    if not isinstance(allowed, dict) or norm not in allowed:
+        return None
+    target = (home / norm).resolve()
+    if not target.is_file():
+        return None
+    return target if any(target.is_relative_to(root) for root in _bootstrap_roots(home)) else None
+
+
+def _aggregate_fleet_heartbeats(home: Path, max_lines: int = 500) -> dict[str, Any]:
+    outbox_log = home / "03_VAULT" / "runtime_state" / "hub_ingested_outbox.jsonl"
+    latest: dict[str, dict[str, Any]] = {}
+    if outbox_log.is_file():
+        lines = outbox_log.read_text(encoding="utf-8", errors="replace").splitlines()[-max_lines:]
+        for raw in lines:
+            if not raw.strip():
+                continue
+            try:
+                rec = json.loads(raw)
+                ev = rec.get("event") if isinstance(rec, dict) else None
+                if not isinstance(ev, dict):
+                    continue
+                node = str(ev.get("node") or ev.get("device_id") or "").strip()
+                if not node:
+                    continue
+                latest[node] = {
+                    "node": node,
+                    "kind": ev.get("kind", "event"),
+                    "received_utc": rec.get("received_utc"),
+                    "battery": ev.get("battery"),
+                }
+            except Exception:
+                continue
+    return {
+        "status": "ok",
+        "node_count": len(latest),
+        "nodes": latest,
+        "timestamp_utc": datetime.now(timezone.utc).isoformat(),
+    }
+
+
+class CamelotThreadingHTTPServer(ThreadingHTTPServer):
+    daemon_threads = True
+    allow_reuse_address = True
 
 
 class MeshBridgeHandler(BaseHTTPRequestHandler):
@@ -463,11 +598,181 @@ class MeshBridgeHandler(BaseHTTPRequestHandler):
                 },
                 "timestamp": datetime.now(timezone.utc).isoformat(),
             })
+        elif self.path == '/health':
+            self._send_json({
+                "status": "ok",
+                "service": "vps_mobile_mesh_bridge",
+                "port": BRIDGE_PORT,
+                "timestamp": datetime.now(timezone.utc).isoformat(),
+            })
+        elif self.path == '/api/v1/fleet/status':
+            self._send_json(_aggregate_fleet_heartbeats(_hub_home()))
+        elif self.path == '/api/v1/bifrost/routers':
+            matrix_file = _hub_home() / "03_VAULT" / "runtime_state" / "bifrost_router_matrix.json"
+            matrix = {
+                "contract_version": "v11.0-BIFROST-UNIFIED",
+                "co_governors": ["SIR_HELIOS", "SIR_HEIMDALL", "HERMES_PRIME", "SIR_SONUS", "SIR_GHOST"],
+                "failover_chains": {
+                    "core": ["LOCAL_GO_SIDECAR_8011", "VPS_HUB_GATEWAY_3001", "OFFLINE_ISLAND_MODE"],
+                    "llm": ["STRATA_LOCAL_MOE_8085", "VLLM_SOVEREIGN_8000", "ATLAS_INFERENCE_8090", "CLIPROXY_8080", "OFFLINE_ISLAND_MODE"],
+                    "voice": ["HARU_4B_FULL_DUPLEX_8998", "SIR_SONUS_FALLBACK_7680", "OMNIVOICE_VAD_3002"],
+                },
+                "routers": [],
+            }
+            if matrix_file.exists():
+                try:
+                    loaded = json.loads(matrix_file.read_text(encoding="utf-8"))
+                    if isinstance(loaded, dict):
+                        matrix.update(loaded)
+                except Exception:
+                    pass
+            routers = matrix.get("routers", [])
+            legs = []
+            up_count = 0
+            for r in routers:
+                port = int(r.get("port", 0))
+                host = VPS_TAILSCALE_IP if r.get("id") == "vps_bifrost_gateway" else "127.0.0.1"
+                ok_port = False
+                try:
+                    with socket.create_connection((host, port), timeout=0.4):
+                        ok_port = True
+                except Exception:
+                    ok_port = False
+                if ok_port:
+                    up_count += 1
+                legs.append({
+                    "name": f"{r.get('name')} (:{port})",
+                    "url": f"http://{host}:{port}{r.get('health_path', '/health')}",
+                    "reachable": ok_port,
+                    "http_status": 200 if ok_port else 0,
+                    "rtt_ms": None,
+                })
+            self._send_json({
+                "ok": True,
+                "contract_version": matrix.get("contract_version", "v11.0-BIFROST-UNIFIED"),
+                "surface": "KVM563_VPS_HUB_8095",
+                "co_governors": matrix.get("co_governors", []),
+                "active_routes": {
+                    "core": "VPS_HUB_GATEWAY_3001",
+                    "llm": "CLIPROXY_8080",
+                    "voice": "SIR_SONUS_FALLBACK_7680",
+                },
+                "failover_chains": matrix.get("failover_chains", {}),
+                "routers": routers,
+                "up_count": up_count,
+                "total_legs": len(legs),
+                "legs": legs,
+                "checked_utc": datetime.now(timezone.utc).isoformat(),
+            })
+        elif self.path == '/api/v1/bootstrap/manifest':
+            manifest = _load_or_build_bootstrap_manifest(_hub_home())
+            if manifest is None:
+                self._send_json({"error": "bootstrap manifest unavailable"}, code=503)
+                return
+            self._send_json(manifest)
+        elif self.path.startswith('/api/v1/bootstrap/file'):
+            parsed = urlparse(self.path)
+            qs = parse_qs(parsed.query)
+            rel_path = (qs.get("path") or [""])[0]
+            home = _hub_home()
+            manifest = _load_or_build_bootstrap_manifest(home)
+            if manifest is None:
+                self._send_json({"error": "bootstrap manifest unavailable"}, code=503)
+                return
+            target = _resolve_bootstrap_file(home, rel_path, manifest)
+            if target is None:
+                self._send_json({"error": "bootstrap file forbidden or not in manifest"}, code=403)
+                return
+            data = target.read_bytes()
+            self.send_response(200)
+            self.send_header('Content-Type', 'application/octet-stream')
+            self.send_header('Content-Length', str(len(data)))
+            self.end_headers()
+            self.wfile.write(data)
         else:
             self.send_response(404)
             self.end_headers()
 
     def do_POST(self):
+        if self.path == "/api/v1/outbox/ingest":
+            if not is_mesh_request_authorized(self.headers):
+                self._send_json({"error": "mesh bridge authentication failed"}, code=401)
+                return
+            try:
+                content_len = int(self.headers.get("Content-Length", "0"))
+            except ValueError:
+                self._send_json({"error": "invalid content-length"}, code=400)
+                return
+            if content_len <= 0 or content_len > MAX_OUTBOX_INGEST_BYTES:
+                self._send_json({"error": "payload size out of bounds"}, code=413)
+                return
+            raw_body = self.rfile.read(content_len)
+            try:
+                event = json.loads(raw_body.decode("utf-8"))
+                if not isinstance(event, dict):
+                    raise ValueError("event must be a JSON object")
+            except Exception:
+                self._send_json({"error": "invalid JSON object"}, code=400)
+                return
+            received_utc = datetime.now(timezone.utc).isoformat()
+            outbox_log = _hub_home() / "03_VAULT" / "runtime_state" / "hub_ingested_outbox.jsonl"
+            outbox_log.parent.mkdir(parents=True, exist_ok=True)
+            record = {"received_utc": received_utc, "event": event}
+            with outbox_log.open("a", encoding="utf-8") as fh:
+                fh.write(json.dumps(record, sort_keys=True) + "\n")
+            self._send_json({"status": "ingested", "received_utc": received_utc}, code=200)
+            return
+        if self.path == "/api/v1/webhooks/tinymonitor":
+            try:
+                content_len = int(self.headers.get("Content-Length", "0"))
+            except ValueError:
+                self._send_json({"error": "invalid content-length"}, code=400)
+                return
+            if content_len <= 0 or content_len > MAX_OUTBOX_INGEST_BYTES:
+                self._send_json({"error": "payload size out of bounds"}, code=413)
+                return
+            raw_body = self.rfile.read(content_len)
+            sig_hdr = self.headers.get("X-TinyFish-Signature") or self.headers.get("X-Camelot-Signature")
+            ok_sig, code_sig, msg_sig = verify_tinymonitor_hmac(raw_body, sig_hdr)
+            if not ok_sig:
+                self._send_json({"error": msg_sig}, code=code_sig)
+                return
+            try:
+                payload = json.loads(raw_body.decode("utf-8"))
+                if not isinstance(payload, dict):
+                    raise ValueError("webhook payload must be a JSON object")
+            except Exception:
+                self._send_json({"error": "invalid JSON object"}, code=400)
+                return
+
+            received_utc = datetime.now(timezone.utc).isoformat()
+            title = str(payload.get("title") or payload.get("monitor_name") or payload.get("url") or "TinyMonitor Alert")
+            content = str(payload.get("summary") or payload.get("diff") or payload.get("content") or json.dumps(payload))
+            tags = payload.get("tags") if isinstance(payload.get("tags"), list) else None
+
+            routing: dict = {"ok": False, "skipped": True}
+            try:
+                from squires.mnemosyne_squires import MnemosyneSquireGuild
+
+                routing = MnemosyneSquireGuild().ingest_and_route(title=title, content=content, explicit_tags=tags)
+            except Exception as exc:
+                routing = {"ok": False, "error": f"{type(exc).__name__}: {exc}"}
+
+            wh_log = _hub_home() / "03_VAULT" / "runtime_state" / "hub_tinymonitor_webhooks.jsonl"
+            wh_log.parent.mkdir(parents=True, exist_ok=True)
+            with wh_log.open("a", encoding="utf-8") as fh:
+                fh.write(json.dumps({"received_utc": received_utc, "title": title, "routing_ok": routing.get("ok")}, sort_keys=True) + "\n")
+
+            self._send_json(
+                {
+                    "status": "accepted",
+                    "received_utc": received_utc,
+                    "title": title,
+                    "delivered_count": routing.get("delivered_count", 0),
+                },
+                code=200,
+            )
+            return
         if self.path not in {"/v1/edge/receipts", "/v1/edge/outbox"}:
             self.send_response(404)
             self.end_headers()
@@ -486,12 +791,28 @@ class MeshBridgeHandler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(json.dumps(data, indent=2).encode('utf-8'))
 
+def verify_tinymonitor_hmac(raw_body: bytes, signature_header: str | None) -> tuple[bool, int, str]:
+    """Fail-closed constant-time HMAC-SHA256 verification for TinyMonitor webhooks."""
+    secret = (os.getenv("TINYFISH_WEBHOOK_SECRET") or os.getenv("CAMELOT_DASHBOARD_OPERATOR_TOKEN") or "").strip()
+    if not secret:
+        return False, 503, "tinymonitor webhook secret not configured"
+    sig = (signature_header or "").strip()
+    if sig.lower().startswith("sha256="):
+        sig = sig.split("=", 1)[1].strip()
+    if not sig:
+        return False, 401, "missing webhook HMAC signature"
+    expected = hmac.new(secret.encode("utf-8"), raw_body, "sha256").hexdigest()
+    if not hmac.compare_digest(expected.lower(), sig.lower()):
+        return False, 401, "invalid webhook HMAC signature"
+    return True, 200, "ok"
+
+
 def run_server():
     bind_host = os.getenv("VPS_BRIDGE_BIND_HOST", VPS_TAILSCALE_IP)
     if not is_tailnet_bind_host(bind_host):
         raise RuntimeError("VPS_BRIDGE_BIND_HOST must be a Tailnet 100.64.0.0/10 address")
-    server = HTTPServer((bind_host, BRIDGE_PORT), MeshBridgeHandler)
-    LOG.info(f'Full Mesh Bridge active on {bind_host}:{BRIDGE_PORT}')
+    server = CamelotThreadingHTTPServer((bind_host, BRIDGE_PORT), MeshBridgeHandler)
+    LOG.info(f'Full Mesh Bridge (Threaded) active on {bind_host}:{BRIDGE_PORT}')
     try:
         server.serve_forever()
     except KeyboardInterrupt:
