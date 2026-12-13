@@ -1,0 +1,24 @@
+{
+  "id": "newstrings-text-evaluation",
+  "status": "evaluation_only",
+  "enabled": false,
+  "runtime_class": "R3",
+  "source": {
+    "repository": "https://github.com/Ibavaresco/NewStrings",
+    "commit": "96945ef2141eaf51dff9d74c45c1925ec42d7cb3"
+  },
+  "proposed_capabilities": [
+    "text.scan",
+    "text.transform"
+  ],
+  "production_authority": false,
+  "network_required": false,
+  "promotion_requirements": [
+    "license_review",
+    "sanitizer_tests",
+    "fuzz_tests",
+    "differential_tests",
+    "resource_benchmark",
+    "governed_promotion"
+  ]
+}
