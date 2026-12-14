@@ -1,6 +1,6 @@
 {
   "version": "2.0.0-SINGULARITY",
-  "total_notebooks": 321,
+  "total_notebooks": 322,
   "worldtree_root_uuid": "a0a4bfb9-e847-4c38-be39-7aee398f0795",
   "categories": [
     "SOVEREIGN_ROUND_TABLE",
@@ -40,7 +40,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 3,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "39299131-0ade-4f48-8ad4-a68878a6d3d9": {
       "id": "39299131-0ade-4f48-8ad4-a68878a6d3d9",
@@ -74,7 +74,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 62,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "75c7862e-c0d2-40cb-8b20-ed6dcfadd049": {
       "id": "75c7862e-c0d2-40cb-8b20-ed6dcfadd049",
@@ -104,7 +104,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 3,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "2f67e6a5-dd6c-4f01-88a1-69f436b6402f": {
       "id": "2f67e6a5-dd6c-4f01-88a1-69f436b6402f",
@@ -171,7 +171,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 226,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "0ff87c17-85d2-4d70-b094-fa028bfdd7d3": {
       "id": "0ff87c17-85d2-4d70-b094-fa028bfdd7d3",
@@ -202,7 +202,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 68,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "e4fbff10-9241-480e-9d2c-1f9dac50c51a": {
       "id": "e4fbff10-9241-480e-9d2c-1f9dac50c51a",
@@ -232,7 +232,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 3,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "781ad058-8418-4bbb-8459-73af3ed38184": {
       "id": "781ad058-8418-4bbb-8459-73af3ed38184",
@@ -262,7 +262,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 3,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "422a184b-93e7-4dfd-8a12-75d2268b6c60": {
       "id": "422a184b-93e7-4dfd-8a12-75d2268b6c60",
@@ -292,7 +292,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 4,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "f5f2179c-3320-48f1-ace4-4f9bdd71f9b7": {
       "id": "f5f2179c-3320-48f1-ace4-4f9bdd71f9b7",
@@ -322,7 +322,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 2,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "8dca4a86-2bb6-4332-96b6-79899c0a9ccf": {
       "id": "8dca4a86-2bb6-4332-96b6-79899c0a9ccf",
@@ -353,7 +353,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 2,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "d8dd1669-aef4-4c34-8c44-d9cc5e51e0c9": {
       "id": "d8dd1669-aef4-4c34-8c44-d9cc5e51e0c9",
@@ -383,7 +383,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 3,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "b2026b11-41c3-44eb-8e0a-5bf249e6d7c7": {
       "id": "b2026b11-41c3-44eb-8e0a-5bf249e6d7c7",
@@ -419,7 +419,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 60,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "6ea37f76-c2cc-4564-893a-1f555a7da559": {
       "id": "6ea37f76-c2cc-4564-893a-1f555a7da559",
@@ -451,7 +451,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 1,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "2b3b6ec3-e020-484d-914d-92241a97ea55": {
       "id": "2b3b6ec3-e020-484d-914d-92241a97ea55",
@@ -482,7 +482,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 3,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "28f89cb6-5048-4b5d-9e94-376082d24744": {
       "id": "28f89cb6-5048-4b5d-9e94-376082d24744",
@@ -511,7 +511,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 23,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "a0a4bfb9-e847-4c38-be39-7aee398f0795": {
       "id": "a0a4bfb9-e847-4c38-be39-7aee398f0795",
@@ -546,7 +546,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 205,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "74895628-d98d-4d93-a789-dde10e7f27ff": {
       "id": "74895628-d98d-4d93-a789-dde10e7f27ff",
@@ -577,8 +577,8 @@
       "notebooklm_pro_capacity": 300,
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
-      "sources_live": 44,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "sources_live": 46,
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "f48a2cb9-1922-422f-bb13-5eabf28efda2": {
       "id": "f48a2cb9-1922-422f-bb13-5eabf28efda2",
@@ -609,7 +609,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 194,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "2d2b9214-2207-4892-a131-e98e18fc8d3e": {
       "id": "2d2b9214-2207-4892-a131-e98e18fc8d3e",
@@ -673,7 +673,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 2,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "8bf3f24e-da2e-45b9-8719-162fcd02a80d": {
       "id": "8bf3f24e-da2e-45b9-8719-162fcd02a80d",
@@ -703,7 +703,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 3,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "26ee454c-66a8-44b6-a730-2455d602465c": {
       "id": "26ee454c-66a8-44b6-a730-2455d602465c",
@@ -800,7 +800,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 2,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "6272aa35-c285-4edc-81bc-2824ab519edf": {
       "id": "6272aa35-c285-4edc-81bc-2824ab519edf",
@@ -830,7 +830,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 3,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "da5f74b8-d948-4c37-b7da-7eec1fa18e5f": {
       "id": "da5f74b8-d948-4c37-b7da-7eec1fa18e5f",
@@ -860,7 +860,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 2,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "05f1985d-e356-45d9-85b8-d101013a90b8": {
       "id": "05f1985d-e356-45d9-85b8-d101013a90b8",
@@ -934,7 +934,7 @@
         }
       ],
       "sources_live": 2,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "c0314b33-d75b-47d8-a7e9-a7174e65869c": {
       "id": "c0314b33-d75b-47d8-a7e9-a7174e65869c",
@@ -966,7 +966,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 1,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "d46ebc2f-8681-4919-8815-4e3f41f37ad7": {
       "id": "d46ebc2f-8681-4919-8815-4e3f41f37ad7",
@@ -996,7 +996,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 3,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "cc426848-2130-437b-aed9-ed1e6515f38d": {
       "id": "cc426848-2130-437b-aed9-ed1e6515f38d",
@@ -1025,7 +1025,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 16,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "71be7c3c-e1d0-46cf-b352-3c71006fecc7": {
       "id": "71be7c3c-e1d0-46cf-b352-3c71006fecc7",
@@ -1059,7 +1059,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 290,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "a95efc87-bef2-4f74-a1c3-bf25bff14d59": {
       "id": "a95efc87-bef2-4f74-a1c3-bf25bff14d59",
@@ -1092,7 +1092,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 42,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "ab8aa359-2b3b-4bc1-b41f-34979cdc184e": {
       "id": "ab8aa359-2b3b-4bc1-b41f-34979cdc184e",
@@ -1551,7 +1551,7 @@
         }
       ],
       "sources_live": 56,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "ec6fe6e0-a47c-422e-a747-7d1d321c24a4": {
       "id": "ec6fe6e0-a47c-422e-a747-7d1d321c24a4",
@@ -1613,7 +1613,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 4,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "104a6e2f-892a-42a7-b9ea-3b92f95abedd": {
       "id": "104a6e2f-892a-42a7-b9ea-3b92f95abedd",
@@ -1643,7 +1643,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 3,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "6b49cc67-ea71-4bdb-9955-bc12d05d35cf": {
       "id": "6b49cc67-ea71-4bdb-9955-bc12d05d35cf",
@@ -1676,7 +1676,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 3,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "e0110853-14ef-403f-8def-bf3a5123986f": {
       "id": "e0110853-14ef-403f-8def-bf3a5123986f",
@@ -1706,7 +1706,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 3,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "81d24caa-9dc7-484f-ba57-c4173cb8babc": {
       "id": "81d24caa-9dc7-484f-ba57-c4173cb8babc",
@@ -1829,7 +1829,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 3,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "e41c0c29-a7ba-4bd8-94df-30eb9224f7f8": {
       "id": "e41c0c29-a7ba-4bd8-94df-30eb9224f7f8",
@@ -1859,7 +1859,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 2,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "07cbb441-f008-424c-820a-85676210be39": {
       "id": "07cbb441-f008-424c-820a-85676210be39",
@@ -1890,7 +1890,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 5,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "56820318-bb91-451f-aac4-4b46424898cf": {
       "id": "56820318-bb91-451f-aac4-4b46424898cf",
@@ -1943,7 +1943,7 @@
         }
       ],
       "sources_live": 18,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "91c5da8b-e2de-4a56-b7fd-c8b76c00afc7": {
       "id": "91c5da8b-e2de-4a56-b7fd-c8b76c00afc7",
@@ -1974,7 +1974,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 4,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "24f4a450-6456-49fe-bfab-8cfcf7c2a33b": {
       "id": "24f4a450-6456-49fe-bfab-8cfcf7c2a33b",
@@ -2007,7 +2007,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 59,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "cbbb0c32-3919-4b77-9158-1d9f9ebf359f": {
       "id": "cbbb0c32-3919-4b77-9158-1d9f9ebf359f",
@@ -2041,7 +2041,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 47,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "4b382f7d-f662-4daa-9438-082b025624dc": {
       "id": "4b382f7d-f662-4daa-9438-082b025624dc",
@@ -2071,7 +2071,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 3,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "face97b5-cbaa-4cc9-98a8-d16dfcaf0f18": {
       "id": "face97b5-cbaa-4cc9-98a8-d16dfcaf0f18",
@@ -2104,7 +2104,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 300,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "da2e51db-780a-48cf-a40a-4f0f65ff9295": {
       "id": "da2e51db-780a-48cf-a40a-4f0f65ff9295",
@@ -2168,7 +2168,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 138,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "263ea864-9b73-4069-b9ce-1dde656dd24e": {
       "id": "263ea864-9b73-4069-b9ce-1dde656dd24e",
@@ -2201,7 +2201,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 16,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "96f9233b-6efa-46a3-8242-98f0c463680c": {
       "id": "96f9233b-6efa-46a3-8242-98f0c463680c",
@@ -2260,7 +2260,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 2,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "954281c7-04b4-440a-947c-1d26bf6d98a9": {
       "id": "954281c7-04b4-440a-947c-1d26bf6d98a9",
@@ -2321,7 +2321,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 17,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "378d6049-ffc3-4ed3-a9e7-47ffc5c0ac3f": {
       "id": "378d6049-ffc3-4ed3-a9e7-47ffc5c0ac3f",
@@ -2352,7 +2352,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 9,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "f7707daa-2d10-4db8-8fda-be4661a27793": {
       "id": "f7707daa-2d10-4db8-8fda-be4661a27793",
@@ -2411,7 +2411,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 3,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "cbb310bd-987e-4b84-bf45-12d37d090bec": {
       "id": "cbb310bd-987e-4b84-bf45-12d37d090bec",
@@ -2443,7 +2443,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 4,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "31147ef8-473c-45a4-b28b-91ba64ed930e": {
       "id": "31147ef8-473c-45a4-b28b-91ba64ed930e",
@@ -2476,7 +2476,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 2,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "4255d63e-b881-4efd-bd1d-dbbd649f96a4": {
       "id": "4255d63e-b881-4efd-bd1d-dbbd649f96a4",
@@ -2506,7 +2506,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 3,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "cab403c0-bb66-454d-a529-84f7e8ac5cff": {
       "id": "cab403c0-bb66-454d-a529-84f7e8ac5cff",
@@ -2541,7 +2541,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 79,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "0054dafc-a151-4b22-8504-4c4bba8f850f": {
       "id": "0054dafc-a151-4b22-8504-4c4bba8f850f",
@@ -2576,7 +2576,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 60,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "8531e6d4-6fc4-428f-a754-b9e9592ac7ff": {
       "id": "8531e6d4-6fc4-428f-a754-b9e9592ac7ff",
@@ -2610,7 +2610,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 62,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "3a09997b-3d65-46c9-b9aa-fb8ebce927a9": {
       "id": "3a09997b-3d65-46c9-b9aa-fb8ebce927a9",
@@ -2678,7 +2678,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 209,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "c1ca3e6c-0c3b-4b5f-845c-49dc39c8fd3e": {
       "id": "c1ca3e6c-0c3b-4b5f-845c-49dc39c8fd3e",
@@ -2713,7 +2713,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 101,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "f8779e7a-c545-43ee-8f08-87c69cb8c68c": {
       "id": "f8779e7a-c545-43ee-8f08-87c69cb8c68c",
@@ -2747,7 +2747,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 7,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "cadfe67e-7187-472e-8bf4-8a2aded84e4e": {
       "id": "cadfe67e-7187-472e-8bf4-8a2aded84e4e",
@@ -2780,8 +2780,8 @@
       "notebooklm_pro_capacity": 300,
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
-      "sources_live": 274,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "sources_live": 275,
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "c5544902-cfb4-4864-b28e-1838b69b9814": {
       "id": "c5544902-cfb4-4864-b28e-1838b69b9814",
@@ -2813,7 +2813,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 5,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "0fdccdc1-a1d2-48c2-8948-187398bfbeb5": {
       "id": "0fdccdc1-a1d2-48c2-8948-187398bfbeb5",
@@ -2843,7 +2843,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 3,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "0d2af08b-f85b-4dc0-ae3a-5cf5aaf5e08a": {
       "id": "0d2af08b-f85b-4dc0-ae3a-5cf5aaf5e08a",
@@ -2873,7 +2873,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 5,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "3205f189-91da-4272-96a9-3641fd642763": {
       "id": "3205f189-91da-4272-96a9-3641fd642763",
@@ -2903,7 +2903,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 4,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "736104e5-274f-41cf-b94e-765ae3ecb061": {
       "id": "736104e5-274f-41cf-b94e-765ae3ecb061",
@@ -2936,7 +2936,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 1,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "3d6e1ef4-a37a-4475-8cc1-b62aa6b148fc": {
       "id": "3d6e1ef4-a37a-4475-8cc1-b62aa6b148fc",
@@ -2966,7 +2966,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 3,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "3e61cfb1-b62d-4e9b-893e-4735d1a55426": {
       "id": "3e61cfb1-b62d-4e9b-893e-4735d1a55426",
@@ -2996,7 +2996,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 3,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "28d49148-28db-438d-a299-61456fdfdefc": {
       "id": "28d49148-28db-438d-a299-61456fdfdefc",
@@ -3030,7 +3030,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 94,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "eaff9959-4d7b-4761-8850-c0b2e25a2b45": {
       "id": "eaff9959-4d7b-4761-8850-c0b2e25a2b45",
@@ -3062,7 +3062,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 81,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "a9cf586e-1971-4959-bb97-cdcd37257ebb": {
       "id": "a9cf586e-1971-4959-bb97-cdcd37257ebb",
@@ -3129,7 +3129,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 117,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "6c0984cc-56fb-48e4-b1a1-44c2f5fea6df": {
       "id": "6c0984cc-56fb-48e4-b1a1-44c2f5fea6df",
@@ -3162,7 +3162,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 1,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "bf271a62-c88f-417f-b3d8-7c94e9e309e6": {
       "id": "bf271a62-c88f-417f-b3d8-7c94e9e309e6",
@@ -3195,7 +3195,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 6,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "4cd5173a-07c4-45ed-bd23-b3747650b63b": {
       "id": "4cd5173a-07c4-45ed-bd23-b3747650b63b",
@@ -3227,7 +3227,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 94,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "140101e0-bc2a-41c8-87c0-cd512f130387": {
       "id": "140101e0-bc2a-41c8-87c0-cd512f130387",
@@ -3263,7 +3263,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 302,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "3a667556-fbba-4722-871d-a9e9889a3f08": {
       "id": "3a667556-fbba-4722-871d-a9e9889a3f08",
@@ -3297,7 +3297,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 1,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "c940302e-2817-4b43-a472-9f3c87848a7f": {
       "id": "c940302e-2817-4b43-a472-9f3c87848a7f",
@@ -3346,7 +3346,7 @@
         }
       ],
       "sources_live": 6,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "aa46259a-87e0-4b32-b6bc-2552a2ffdcf4": {
       "id": "aa46259a-87e0-4b32-b6bc-2552a2ffdcf4",
@@ -3377,7 +3377,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 17,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "d5fcae04-e3ae-4c29-9326-df8aacd4fdc8": {
       "id": "d5fcae04-e3ae-4c29-9326-df8aacd4fdc8",
@@ -3442,7 +3442,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 61,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "71399d4d-fabd-4897-a877-bf7e26cb9e96": {
       "id": "71399d4d-fabd-4897-a877-bf7e26cb9e96",
@@ -3472,7 +3472,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 3,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "8c656cfa-a189-409e-a72d-07692a47f17e": {
       "id": "8c656cfa-a189-409e-a72d-07692a47f17e",
@@ -4124,7 +4124,7 @@
         }
       ],
       "sources_live": 315,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "3106b73d-223c-4882-abfe-97eaeff601b5": {
       "id": "3106b73d-223c-4882-abfe-97eaeff601b5",
@@ -4160,7 +4160,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 107,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "2536aefb-937f-4a04-9142-d1a2f029d8a7": {
       "id": "2536aefb-937f-4a04-9142-d1a2f029d8a7",
@@ -4191,7 +4191,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 32,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "b4cfc5af-1555-4f23-a131-1ec6d03c2787": {
       "id": "b4cfc5af-1555-4f23-a131-1ec6d03c2787",
@@ -4250,7 +4250,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 3,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "87b33102-3a06-4020-9d9f-17baac61c076": {
       "id": "87b33102-3a06-4020-9d9f-17baac61c076",
@@ -4283,7 +4283,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 13,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "052fee28-9137-4c65-884c-9cab6a55e4be": {
       "id": "052fee28-9137-4c65-884c-9cab6a55e4be",
@@ -4311,8 +4311,8 @@
       "notebooklm_pro_capacity": 300,
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
-      "sources_live": 86,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "sources_live": 90,
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "c330e90e-74de-4f1c-b578-9431f219273e": {
       "title": "Living Camelot-OS [NB_00]: Master Compendium & Supreme Sovereign Architecture",
@@ -4320,7 +4320,7 @@
       "vfs_path": "vfs://worldtree/cartridges/nb_00_compendium/",
       "status": "LIVING_CARTRIDGE_ACTIVE",
       "sources_live": 43,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "7a750a58-0ab5-4250-a231-26bc84dd0759": {
       "title": "Living Camelot-OS [NB_01]: Systems Architecture & Process Topology",
@@ -4328,7 +4328,7 @@
       "vfs_path": "vfs://worldtree/cartridges/nb_01_sysarch/",
       "status": "LIVING_CARTRIDGE_ACTIVE",
       "sources_live": 8,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "a3ab668d-671c-4c4e-9e2f-f15e7bb52f4a": {
       "title": "Living Camelot-OS [NB_02]: AI Architecture, CMUX & Ouroboros SSM",
@@ -4336,7 +4336,7 @@
       "vfs_path": "vfs://worldtree/cartridges/nb_02_aiarch/",
       "status": "LIVING_CARTRIDGE_ACTIVE",
       "sources_live": 7,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "e8f397e0-c25f-4d81-b9ab-a7b537030eb1": {
       "title": "Living Camelot-OS [NB_03]: Foundational Rust, Go HotPath & WASM Micro-Pills",
@@ -4344,7 +4344,7 @@
       "vfs_path": "vfs://worldtree/cartridges/nb_03_founddev/",
       "status": "LIVING_CARTRIDGE_ACTIVE",
       "sources_live": 13,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "6677d4c9-fda4-4153-8865-9f56372d57e4": {
       "title": "Living Camelot-OS [NB_04]: W3C DIDs, Ed25519 Cryptographic Custody",
@@ -4352,7 +4352,7 @@
       "vfs_path": "vfs://worldtree/cartridges/nb_04_didspec/",
       "status": "LIVING_CARTRIDGE_ACTIVE",
       "sources_live": 7,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "a5ffec73-237e-4f73-b155-50a16cc93d6f": {
       "title": "Living Camelot-OS [NB_05]: Decentralized Web Nodes, CRDT Sync & Encrypted Store",
@@ -4360,7 +4360,7 @@
       "vfs_path": "vfs://worldtree/cartridges/nb_05_dwnarch/",
       "status": "LIVING_CARTRIDGE_ACTIVE",
       "sources_live": 7,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "2d2d07b0-3330-47a0-abc9-7917987baaf7": {
       "title": "Living Camelot-OS [NB_06]: Trust Officer, AgentArmor v2.0 & Cloudflare WAF",
@@ -4368,7 +4368,7 @@
       "vfs_path": "vfs://worldtree/cartridges/nb_06_trustoff/",
       "status": "LIVING_CARTRIDGE_ACTIVE",
       "sources_live": 8,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "788ef406-ccbf-493c-844b-a836497ae5f9": {
       "title": "Living Camelot-OS [NB_07]: Smart Contracts, Deterministic Edge Execution",
@@ -4376,7 +4376,7 @@
       "vfs_path": "vfs://worldtree/cartridges/nb_07_scdev/",
       "status": "LIVING_CARTRIDGE_ACTIVE",
       "sources_live": 4,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "4315da9d-a9a6-412d-98f0-912a58578735": {
       "title": "Living Camelot-OS [NB_08]: Sovereign Consulting & Institutional Governance",
@@ -4384,7 +4384,7 @@
       "vfs_path": "vfs://worldtree/cartridges/nb_08_sovcons/",
       "status": "LIVING_CARTRIDGE_ACTIVE",
       "sources_live": 4,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "cf358ecd-2cc6-457b-b344-88d003c39541": {
       "title": "Living Camelot-OS [NB_09]: Bifrost Bridge, Excalibur S26 Ultra Cockpit",
@@ -4392,7 +4392,7 @@
       "vfs_path": "vfs://worldtree/cartridges/nb_09_bridgeeng/",
       "status": "LIVING_CARTRIDGE_ACTIVE",
       "sources_live": 11,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "77a7f880-3f20-4be7-99fe-1233bbd3bdfc": {
       "title": "Living Camelot-OS [NB_10]: Computational Arch, 24D Leech Lattice Lambda24",
@@ -4400,7 +4400,7 @@
       "vfs_path": "vfs://worldtree/cartridges/nb_10_comparch/",
       "status": "LIVING_CARTRIDGE_ACTIVE",
       "sources_live": 10,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "cbca130f-f487-4eea-b11e-b2e03efd38d4": {
       "title": "Living Camelot-OS [NB_11]: Bio-Kinetic Swarm, NullClaw & BASHR Foraging",
@@ -4408,7 +4408,7 @@
       "vfs_path": "vfs://worldtree/cartridges/nb_11_rdlab/",
       "status": "LIVING_CARTRIDGE_ACTIVE",
       "sources_live": 6,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "daeca530-45aa-4c5f-8156-c58d91bb1960": {
       "title": "Living Camelot-OS [NB_12]: Verification Bureau, Z3 SMT-LIB & Lean 4 Proofs",
@@ -4416,7 +4416,7 @@
       "vfs_path": "vfs://worldtree/cartridges/nb_12_verbureau/",
       "status": "LIVING_CARTRIDGE_ACTIVE",
       "sources_live": 10,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "3d214462-d2b8-44a7-a8c7-88d3a6a6b3ba": {
       "title": "Living Camelot-OS [NB_13]: Economic Orchestration, WebMCP Commerce, Zero-CLS",
@@ -4424,7 +4424,7 @@
       "vfs_path": "vfs://worldtree/cartridges/nb_13_ecoorc/",
       "status": "LIVING_CARTRIDGE_ACTIVE",
       "sources_live": 5,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "81a6c9f1-eb88-46bf-8324-9a8372ffda16": {
       "title": "Living Camelot-OS [NB_14]: Enterprise Legacy Migration & AST Transformation",
@@ -4432,7 +4432,7 @@
       "vfs_path": "vfs://worldtree/cartridges/nb_14_migdept/",
       "status": "LIVING_CARTRIDGE_ACTIVE",
       "sources_live": 6,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "d49b4455-5e51-4ba6-af57-f9161fd6a139": {
       "title": "Living Camelot-OS [NB_15]: Sovereign Treasury, Proprius-Omega Real Estate Reserves",
@@ -4440,7 +4440,7 @@
       "vfs_path": "vfs://worldtree/cartridges/nb_15_tres/",
       "status": "LIVING_CARTRIDGE_ACTIVE",
       "sources_live": 6,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "2082eb6d-00a6-45d6-9205-1710b8da0f4c": {
       "title": "Living Camelot-OS [NB_16]: Invisioned Marketing Inc., Luxora Gold Luxury Brutalism",
@@ -4448,7 +4448,7 @@
       "vfs_path": "vfs://worldtree/cartridges/nb_16_brand/",
       "status": "LIVING_CARTRIDGE_ACTIVE",
       "sources_live": 6,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "18ef4da2-0a2a-473c-a337-0a9e6770f371": {
       "id": "18ef4da2-0a2a-473c-a337-0a9e6770f371",
@@ -4462,7 +4462,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 2,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "6e140ca1-c7bd-4dcc-ac77-a273038455e5": {
       "id": "6e140ca1-c7bd-4dcc-ac77-a273038455e5",
@@ -4476,7 +4476,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 2,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "61e7e60b-af76-48ab-a8cf-72ccac4cc0ac": {
       "id": "61e7e60b-af76-48ab-a8cf-72ccac4cc0ac",
@@ -4489,8 +4489,8 @@
       "domain_tags": [],
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
-      "sources_live": 18,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "sources_live": 20,
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "712d94cf-87bd-47a5-9f63-7d2073bbd35f": {
       "id": "712d94cf-87bd-47a5-9f63-7d2073bbd35f",
@@ -4504,7 +4504,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 5,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "6c06d6c9-d1b2-475b-841b-44aa2e0892cf": {
       "id": "6c06d6c9-d1b2-475b-841b-44aa2e0892cf",
@@ -4518,7 +4518,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 5,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "ed83ffc0-e0e0-412e-9aea-e1f3c4649c03": {
       "id": "ed83ffc0-e0e0-412e-9aea-e1f3c4649c03",
@@ -4532,7 +4532,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 12,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "82a55f52-fc46-4de3-a64d-52814cca1646": {
       "id": "82a55f52-fc46-4de3-a64d-52814cca1646",
@@ -4546,7 +4546,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 33,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "876f30c4-efce-415d-8098-cad500de159c": {
       "id": "876f30c4-efce-415d-8098-cad500de159c",
@@ -4560,7 +4560,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 45,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "b40c070b-9d9b-44f5-9986-a42a15ec9bf1": {
       "id": "b40c070b-9d9b-44f5-9986-a42a15ec9bf1",
@@ -4574,7 +4574,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 17,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "3e13187c-f232-40e4-aa43-2faaab06ac25": {
       "id": "3e13187c-f232-40e4-aa43-2faaab06ac25",
@@ -4588,7 +4588,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 4,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "c5478caa-5ffb-4f52-8ba0-82fe50ec109a": {
       "id": "c5478caa-5ffb-4f52-8ba0-82fe50ec109a",
@@ -4602,7 +4602,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 12,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "7bd26060-a019-4647-b9c1-e785a44f3fb4": {
       "id": "7bd26060-a019-4647-b9c1-e785a44f3fb4",
@@ -4616,7 +4616,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 0,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "17e08fe2-5db4-4d93-b34c-f4f6c61f1fce": {
       "id": "17e08fe2-5db4-4d93-b34c-f4f6c61f1fce",
@@ -4630,7 +4630,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 16,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "b3b9f907-a256-4351-a0a4-31f6ddd82c4a": {
       "id": "b3b9f907-a256-4351-a0a4-31f6ddd82c4a",
@@ -4644,7 +4644,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 8,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "cb5cdd23-ecc2-4d1f-afe4-8d9128106d4c": {
       "id": "cb5cdd23-ecc2-4d1f-afe4-8d9128106d4c",
@@ -4657,8 +4657,8 @@
       "domain_tags": [],
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
-      "sources_live": 155,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "sources_live": 187,
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "230e2acf-a35e-4575-83e3-e8e713967fdb": {
       "id": "230e2acf-a35e-4575-83e3-e8e713967fdb",
@@ -4672,7 +4672,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 2,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "4ebf7115-1aa8-4ec5-9cd2-53893e561b92": {
       "id": "4ebf7115-1aa8-4ec5-9cd2-53893e561b92",
@@ -4686,7 +4686,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 9,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "cf1fc238-e722-483a-bceb-10d4a3adac61": {
       "id": "cf1fc238-e722-483a-bceb-10d4a3adac61",
@@ -4700,7 +4700,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 35,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "8678d7f1-f713-4cbc-a687-934764b233d8": {
       "id": "8678d7f1-f713-4cbc-a687-934764b233d8",
@@ -4714,7 +4714,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 2,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "848c64b5-eb43-400e-b3a7-57b0afd65125": {
       "id": "848c64b5-eb43-400e-b3a7-57b0afd65125",
@@ -4728,7 +4728,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 8,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "b0781259-e1f4-41d4-8945-b550efdfe85e": {
       "id": "b0781259-e1f4-41d4-8945-b550efdfe85e",
@@ -4742,7 +4742,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 10,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "0b028fba-1afe-4f3d-b870-af7ea6f01465": {
       "id": "0b028fba-1afe-4f3d-b870-af7ea6f01465",
@@ -4756,7 +4756,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 4,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "53a81b85-5eed-4c05-8160-1d301b457894": {
       "id": "53a81b85-5eed-4c05-8160-1d301b457894",
@@ -4770,7 +4770,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 22,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "0bcc0fa9-6d02-4097-823b-b2a1cf395a84": {
       "id": "0bcc0fa9-6d02-4097-823b-b2a1cf395a84",
@@ -4784,7 +4784,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 2,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "af680369-825c-4b50-9ed9-c9c3b29af0b9": {
       "id": "af680369-825c-4b50-9ed9-c9c3b29af0b9",
@@ -4798,7 +4798,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 27,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "7af95ce7-696a-4d79-b792-65df7927f6a2": {
       "id": "7af95ce7-696a-4d79-b792-65df7927f6a2",
@@ -4812,7 +4812,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 1,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "49c906c4-d679-49f7-9954-614b7fc2212c": {
       "id": "49c906c4-d679-49f7-9954-614b7fc2212c",
@@ -4826,7 +4826,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 14,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "cc5f6c4f-efb6-4b69-99bb-66f705d385fd": {
       "id": "cc5f6c4f-efb6-4b69-99bb-66f705d385fd",
@@ -4840,7 +4840,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 6,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "fc8ec0c3-8511-4b00-931e-412881ec7b0b": {
       "id": "fc8ec0c3-8511-4b00-931e-412881ec7b0b",
@@ -4854,7 +4854,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 37,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "018e22df-7839-4628-9c48-dd690e97963b": {
       "id": "018e22df-7839-4628-9c48-dd690e97963b",
@@ -4868,7 +4868,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 1,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "b5bb2abd-0178-4c2e-9c3d-a25148fe229b": {
       "id": "b5bb2abd-0178-4c2e-9c3d-a25148fe229b",
@@ -4882,7 +4882,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 11,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "a53f146b-6def-4643-870a-5c2bbf543b2c": {
       "id": "a53f146b-6def-4643-870a-5c2bbf543b2c",
@@ -4896,7 +4896,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 54,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "653ffda0-f1ff-4aa9-b5bd-939663d15185": {
       "id": "653ffda0-f1ff-4aa9-b5bd-939663d15185",
@@ -4910,7 +4910,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 1,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "9b3195a4-395c-4abf-8664-af7b80b48bcf": {
       "id": "9b3195a4-395c-4abf-8664-af7b80b48bcf",
@@ -4924,7 +4924,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 10,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "52e057cd-d48b-4b75-954e-8a114cbee470": {
       "id": "52e057cd-d48b-4b75-954e-8a114cbee470",
@@ -4938,7 +4938,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 2,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "e9b338bd-9b17-4b66-a25f-508cb94c23b5": {
       "id": "e9b338bd-9b17-4b66-a25f-508cb94c23b5",
@@ -4952,7 +4952,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 17,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "9d4921fe-f053-41a8-b431-0c6f2c1953f8": {
       "id": "9d4921fe-f053-41a8-b431-0c6f2c1953f8",
@@ -4966,7 +4966,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 1,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "e985b3c1-7121-403d-b5bd-087409bc9ff6": {
       "id": "e985b3c1-7121-403d-b5bd-087409bc9ff6",
@@ -4980,7 +4980,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 25,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "69c81bd9-06b2-4216-a22c-6b4cd0a0ddb9": {
       "id": "69c81bd9-06b2-4216-a22c-6b4cd0a0ddb9",
@@ -4994,7 +4994,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 67,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "36041926-8a08-416f-9c4c-d33f3a4e957c": {
       "id": "36041926-8a08-416f-9c4c-d33f3a4e957c",
@@ -5008,7 +5008,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 5,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "c4846ad3-5b55-4e27-a430-5dd1655d189e": {
       "id": "c4846ad3-5b55-4e27-a430-5dd1655d189e",
@@ -5022,7 +5022,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 1,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "9cc957e7-89a0-44c0-8e91-be52e836df08": {
       "id": "9cc957e7-89a0-44c0-8e91-be52e836df08",
@@ -5036,7 +5036,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 4,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "5246cbb6-f7e4-417a-a73c-5618ba9b4e4c": {
       "id": "5246cbb6-f7e4-417a-a73c-5618ba9b4e4c",
@@ -5050,7 +5050,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 17,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "06c093d4-5e00-456e-bc8b-83110b4f410f": {
       "id": "06c093d4-5e00-456e-bc8b-83110b4f410f",
@@ -5064,7 +5064,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 14,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "fe87c2d5-8e0e-4885-a510-05d2fa97cd6a": {
       "id": "fe87c2d5-8e0e-4885-a510-05d2fa97cd6a",
@@ -5078,7 +5078,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 10,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "dfbbceac-ecb6-49af-a298-53d070ad2bc1": {
       "id": "dfbbceac-ecb6-49af-a298-53d070ad2bc1",
@@ -5092,7 +5092,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 6,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "19c2cffa-805e-402d-811e-5952f2eaf235": {
       "id": "19c2cffa-805e-402d-811e-5952f2eaf235",
@@ -5106,7 +5106,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 1,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "fda12458-4196-47ab-9cb6-2a489c7063b5": {
       "id": "fda12458-4196-47ab-9cb6-2a489c7063b5",
@@ -5120,7 +5120,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 4,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "33561481-900f-4b2e-b4e0-c1461230500a": {
       "id": "33561481-900f-4b2e-b4e0-c1461230500a",
@@ -5134,7 +5134,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 3,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "c582c4d4-5b2a-489c-8099-658c4b2826b7": {
       "id": "c582c4d4-5b2a-489c-8099-658c4b2826b7",
@@ -5148,7 +5148,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 1,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "9ad4a888-9442-4225-bc6f-c7809b6b3796": {
       "id": "9ad4a888-9442-4225-bc6f-c7809b6b3796",
@@ -5162,7 +5162,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 33,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "d5dc71e2-b16e-4e55-8897-1d4ef0b0d4a8": {
       "id": "d5dc71e2-b16e-4e55-8897-1d4ef0b0d4a8",
@@ -5176,7 +5176,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 1,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "b8b47040-7945-4570-bfbf-d4073274f9a5": {
       "id": "b8b47040-7945-4570-bfbf-d4073274f9a5",
@@ -5190,7 +5190,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 19,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "2ac1b3cf-ad5b-47d6-b0f7-a8691cdf75b5": {
       "id": "2ac1b3cf-ad5b-47d6-b0f7-a8691cdf75b5",
@@ -5204,7 +5204,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 12,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "fd043b4f-3dd9-4aaa-b6dc-08af3743604d": {
       "id": "fd043b4f-3dd9-4aaa-b6dc-08af3743604d",
@@ -5218,7 +5218,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 62,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "16950cde-7caa-453a-bc6f-ec070e888ea6": {
       "id": "16950cde-7caa-453a-bc6f-ec070e888ea6",
@@ -5232,7 +5232,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 10,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "f463c8f3-3413-493a-afcb-9bb08f10eb56": {
       "id": "f463c8f3-3413-493a-afcb-9bb08f10eb56",
@@ -5246,7 +5246,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 2,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "5eafc708-f0e6-4e11-bee2-6cf467d276b7": {
       "id": "5eafc708-f0e6-4e11-bee2-6cf467d276b7",
@@ -5260,7 +5260,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 4,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "9d298f8c-ecf1-4d19-9596-b0c530e7c755": {
       "id": "9d298f8c-ecf1-4d19-9596-b0c530e7c755",
@@ -5274,7 +5274,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 20,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "6fbf92ed-c3d4-428e-861e-59d767a91d8d": {
       "id": "6fbf92ed-c3d4-428e-861e-59d767a91d8d",
@@ -5288,7 +5288,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 1,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "8283ba70-cbba-4bf7-9b28-1c8cfccc4d16": {
       "id": "8283ba70-cbba-4bf7-9b28-1c8cfccc4d16",
@@ -5302,7 +5302,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 0,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "b55270dd-4e49-4da0-8044-668143c3e120": {
       "id": "b55270dd-4e49-4da0-8044-668143c3e120",
@@ -5316,7 +5316,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 10,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "1c16dc36-857f-4ded-affc-1eb940bc7b80": {
       "id": "1c16dc36-857f-4ded-affc-1eb940bc7b80",
@@ -5330,7 +5330,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 27,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "963ec614-a993-480f-a7d7-3fe94e35b05b": {
       "id": "963ec614-a993-480f-a7d7-3fe94e35b05b",
@@ -5344,7 +5344,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 13,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "c76f974c-e260-4c33-a713-9a55986bffd6": {
       "id": "c76f974c-e260-4c33-a713-9a55986bffd6",
@@ -5358,7 +5358,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 1,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "13d2fbee-01e7-4b94-994b-8bdad53c9305": {
       "id": "13d2fbee-01e7-4b94-994b-8bdad53c9305",
@@ -5372,7 +5372,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 43,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "c45d9fb3-e362-4a6f-a77e-5fe274e6061d": {
       "id": "c45d9fb3-e362-4a6f-a77e-5fe274e6061d",
@@ -5386,7 +5386,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 4,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "eb31af00-6aaa-4440-905f-d490ce094cae": {
       "id": "eb31af00-6aaa-4440-905f-d490ce094cae",
@@ -5400,7 +5400,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 11,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "883188cd-eede-429c-be07-2afbc7444fac": {
       "id": "883188cd-eede-429c-be07-2afbc7444fac",
@@ -5414,7 +5414,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 3,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "59a102b9-632d-41aa-90cd-cfca7030184f": {
       "id": "59a102b9-632d-41aa-90cd-cfca7030184f",
@@ -5428,7 +5428,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 54,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "5ffaf13c-4db5-4619-9d6d-4bb1f660e91a": {
       "id": "5ffaf13c-4db5-4619-9d6d-4bb1f660e91a",
@@ -5442,7 +5442,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 24,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "636487dd-e6e6-4b25-bece-0c754d27ba89": {
       "id": "636487dd-e6e6-4b25-bece-0c754d27ba89",
@@ -5456,7 +5456,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 33,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "0223660d-cae6-4bee-b2d1-6ac5177985b7": {
       "id": "0223660d-cae6-4bee-b2d1-6ac5177985b7",
@@ -5470,7 +5470,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 2,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "fb13f751-e8ab-45a6-8c53-d7ce93b36c6e": {
       "id": "fb13f751-e8ab-45a6-8c53-d7ce93b36c6e",
@@ -5484,7 +5484,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 1,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "ff8854de-56bd-4b4f-8dc5-021ce313f12a": {
       "id": "ff8854de-56bd-4b4f-8dc5-021ce313f12a",
@@ -5498,7 +5498,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 1,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "bb803921-9b2e-43f8-8067-a978f1078238": {
       "id": "bb803921-9b2e-43f8-8067-a978f1078238",
@@ -5512,7 +5512,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 1,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "03650443-8e3d-4e2d-9ffd-fa1ea54a83d4": {
       "id": "03650443-8e3d-4e2d-9ffd-fa1ea54a83d4",
@@ -5526,7 +5526,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 1,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "dec66d76-902b-4eb6-ae06-9c37a9959299": {
       "id": "dec66d76-902b-4eb6-ae06-9c37a9959299",
@@ -5540,7 +5540,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 1,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "5529b390-a670-44ac-8f9f-8e4f03d96dce": {
       "id": "5529b390-a670-44ac-8f9f-8e4f03d96dce",
@@ -5554,7 +5554,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 1,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "9b7a6c0e-fe8f-4928-955f-34985a6895ac": {
       "id": "9b7a6c0e-fe8f-4928-955f-34985a6895ac",
@@ -5568,7 +5568,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 3,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "dea7c44d-dce6-4d12-9bc0-675e6978fd90": {
       "id": "dea7c44d-dce6-4d12-9bc0-675e6978fd90",
@@ -5582,7 +5582,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 3,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "fa3a6a54-b9b7-41db-a3a4-930560420f1e": {
       "id": "fa3a6a54-b9b7-41db-a3a4-930560420f1e",
@@ -5596,7 +5596,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 2,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "6ff77394-4a41-4d1b-a8b6-298224326037": {
       "id": "6ff77394-4a41-4d1b-a8b6-298224326037",
@@ -5610,7 +5610,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 2,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "128f0c0d-0587-4ba4-abf9-2a8b22f4b0e5": {
       "id": "128f0c0d-0587-4ba4-abf9-2a8b22f4b0e5",
@@ -5624,7 +5624,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 2,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "50441f43-2673-42d2-8e57-69bcd8b70930": {
       "id": "50441f43-2673-42d2-8e57-69bcd8b70930",
@@ -5638,7 +5638,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 3,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "e1ee0134-1a3a-47d7-b1d4-d06fc2db9c7f": {
       "id": "e1ee0134-1a3a-47d7-b1d4-d06fc2db9c7f",
@@ -5652,7 +5652,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 1,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "0996aea9-58e6-45c7-84ba-d5009ad7cd95": {
       "id": "0996aea9-58e6-45c7-84ba-d5009ad7cd95",
@@ -5666,7 +5666,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 2,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "074b94b3-d4c3-44d8-8ef4-e83a456b6b0c": {
       "id": "074b94b3-d4c3-44d8-8ef4-e83a456b6b0c",
@@ -5680,7 +5680,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 2,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "183fdb73-df84-4a8a-8aa7-aecc1ed17d87": {
       "id": "183fdb73-df84-4a8a-8aa7-aecc1ed17d87",
@@ -5694,7 +5694,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 2,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "58130cac-8415-4ab9-918e-fa76b1ad66cd": {
       "id": "58130cac-8415-4ab9-918e-fa76b1ad66cd",
@@ -5708,7 +5708,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 16,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "7431a550-ade8-4f54-8670-e85a00758083": {
       "id": "7431a550-ade8-4f54-8670-e85a00758083",
@@ -5722,7 +5722,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 2,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "24305459-51ec-4bae-8290-f3475c4f4533": {
       "id": "24305459-51ec-4bae-8290-f3475c4f4533",
@@ -5736,7 +5736,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 47,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "bd21baa5-acea-4000-bff2-013f67a8b279": {
       "id": "bd21baa5-acea-4000-bff2-013f67a8b279",
@@ -5750,7 +5750,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 3,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "0c8d31b7-ada8-47e2-a6ab-eaeffdcdf907": {
       "id": "0c8d31b7-ada8-47e2-a6ab-eaeffdcdf907",
@@ -5764,7 +5764,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 2,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "df6f65a1-1157-4cee-ace2-2ef26984dc83": {
       "id": "df6f65a1-1157-4cee-ace2-2ef26984dc83",
@@ -5778,7 +5778,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 3,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "3c380f6d-204a-4b25-a254-1c80dcad2393": {
       "id": "3c380f6d-204a-4b25-a254-1c80dcad2393",
@@ -5792,7 +5792,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 3,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "a06916c4-8a2f-4de7-80fe-7f39b81d7e28": {
       "id": "a06916c4-8a2f-4de7-80fe-7f39b81d7e28",
@@ -5806,7 +5806,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 1,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "148dff66-8b61-4866-9f38-1bf4a8d54d4a": {
       "id": "148dff66-8b61-4866-9f38-1bf4a8d54d4a",
@@ -5820,7 +5820,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 3,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "bf6c4ea0-1637-4f5b-a0e8-9534a27ec965": {
       "id": "bf6c4ea0-1637-4f5b-a0e8-9534a27ec965",
@@ -5834,7 +5834,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 1,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "259b796f-fdd0-48c0-a68e-607dd2053d22": {
       "id": "259b796f-fdd0-48c0-a68e-607dd2053d22",
@@ -5848,7 +5848,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 10,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "6fd09912-c216-44c7-a3b2-d5357d185ab6": {
       "id": "6fd09912-c216-44c7-a3b2-d5357d185ab6",
@@ -5862,7 +5862,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 2,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "4dae2ae2-b881-45f3-b9d8-9bbecd83b29c": {
       "id": "4dae2ae2-b881-45f3-b9d8-9bbecd83b29c",
@@ -5876,7 +5876,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 6,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "a9109641-116a-4589-a867-2e0d27ee5536": {
       "id": "a9109641-116a-4589-a867-2e0d27ee5536",
@@ -5890,7 +5890,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 6,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "3d90aabc-065a-4c48-beaf-692445aba107": {
       "id": "3d90aabc-065a-4c48-beaf-692445aba107",
@@ -5904,7 +5904,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 2,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "4b4f5c67-733e-484e-be5f-9eb008fd6927": {
       "id": "4b4f5c67-733e-484e-be5f-9eb008fd6927",
@@ -5918,7 +5918,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 22,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "d8c07571-1351-4b74-8ffb-9b8313cb7fac": {
       "id": "d8c07571-1351-4b74-8ffb-9b8313cb7fac",
@@ -5932,7 +5932,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 17,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "19f90acf-6731-4ba3-bf87-1310b1c97564": {
       "id": "19f90acf-6731-4ba3-bf87-1310b1c97564",
@@ -5946,7 +5946,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 19,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "feb0933e-7d77-4f03-82ff-3e9070541a13": {
       "id": "feb0933e-7d77-4f03-82ff-3e9070541a13",
@@ -5960,7 +5960,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 3,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "efd05be8-ac3b-4616-9433-eb5c2f886679": {
       "id": "efd05be8-ac3b-4616-9433-eb5c2f886679",
@@ -5974,7 +5974,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 3,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "b90d1d33-09f6-4ed3-891b-47adba94e199": {
       "id": "b90d1d33-09f6-4ed3-891b-47adba94e199",
@@ -5988,7 +5988,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 0,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "2043b878-0f13-40c3-be1d-e08d022b5832": {
       "id": "2043b878-0f13-40c3-be1d-e08d022b5832",
@@ -6002,7 +6002,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 1,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "810cfc82-48b6-4501-a638-4b7eb906157e": {
       "id": "810cfc82-48b6-4501-a638-4b7eb906157e",
@@ -6016,7 +6016,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 11,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "87a16724-7465-4a6c-b4cd-927110dfa752": {
       "id": "87a16724-7465-4a6c-b4cd-927110dfa752",
@@ -6030,7 +6030,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 5,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "6033c195-0d31-42ca-b85a-269e399cc384": {
       "id": "6033c195-0d31-42ca-b85a-269e399cc384",
@@ -6044,7 +6044,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 10,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "af9c6bc4-8bb2-4d97-bf85-6e59b71f325c": {
       "id": "af9c6bc4-8bb2-4d97-bf85-6e59b71f325c",
@@ -6058,7 +6058,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 20,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "61301b87-1b24-4b05-9fff-19b9726525cf": {
       "id": "61301b87-1b24-4b05-9fff-19b9726525cf",
@@ -6072,7 +6072,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 7,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "7fe041c4-873b-4839-8bf6-9f1216f7c97f": {
       "id": "7fe041c4-873b-4839-8bf6-9f1216f7c97f",
@@ -6086,7 +6086,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 1,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "6198c9ca-825a-4e57-b4a7-1e02b0f59bc6": {
       "id": "6198c9ca-825a-4e57-b4a7-1e02b0f59bc6",
@@ -6100,7 +6100,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 1,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "57e7fc11-637b-4976-a89c-cc097e380553": {
       "id": "57e7fc11-637b-4976-a89c-cc097e380553",
@@ -6114,7 +6114,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 4,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "4f1a957e-8900-48a8-a133-d5f0b3002bcc": {
       "id": "4f1a957e-8900-48a8-a133-d5f0b3002bcc",
@@ -6128,7 +6128,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 17,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "fb366456-e405-4b6a-ab33-78c9672cdf8a": {
       "id": "fb366456-e405-4b6a-ab33-78c9672cdf8a",
@@ -6142,7 +6142,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 3,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "d6d13a48-5b25-4e15-83bd-27585a6cedd8": {
       "id": "d6d13a48-5b25-4e15-83bd-27585a6cedd8",
@@ -6156,7 +6156,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 1,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "a236cbc6-72ef-43ee-8747-df4c4fac1bee": {
       "id": "a236cbc6-72ef-43ee-8747-df4c4fac1bee",
@@ -6170,7 +6170,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 8,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "b66df0b5-ac6a-4e06-a577-b195720762cc": {
       "id": "b66df0b5-ac6a-4e06-a577-b195720762cc",
@@ -6184,7 +6184,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 9,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "37d61e41-f336-4489-8d57-616928630bcb": {
       "id": "37d61e41-f336-4489-8d57-616928630bcb",
@@ -6198,7 +6198,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 1,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "d7a5d560-a601-40e9-952d-810ecc966a0d": {
       "id": "d7a5d560-a601-40e9-952d-810ecc966a0d",
@@ -6212,7 +6212,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 15,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "a739f2be-27b6-454f-a479-37e792fd437a": {
       "id": "a739f2be-27b6-454f-a479-37e792fd437a",
@@ -6226,7 +6226,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 4,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "3eec016e-5795-4aec-98d9-6973f5e38a6a": {
       "id": "3eec016e-5795-4aec-98d9-6973f5e38a6a",
@@ -6240,7 +6240,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 8,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "69ab6126-bc7d-4c3f-8739-f1861e03e184": {
       "id": "69ab6126-bc7d-4c3f-8739-f1861e03e184",
@@ -6254,7 +6254,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 1,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "3ba2d7f2-5bfd-4024-a97a-e7bac691b794": {
       "id": "3ba2d7f2-5bfd-4024-a97a-e7bac691b794",
@@ -6268,7 +6268,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 7,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "900b3431-6c7e-4758-b996-44dae540776b": {
       "id": "900b3431-6c7e-4758-b996-44dae540776b",
@@ -6282,7 +6282,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 2,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "5abc4b41-280b-4ab5-8d2e-ad43087d4ef4": {
       "id": "5abc4b41-280b-4ab5-8d2e-ad43087d4ef4",
@@ -6296,7 +6296,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 50,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "c2d02f87-c807-497e-82db-7a188e6609f3": {
       "id": "c2d02f87-c807-497e-82db-7a188e6609f3",
@@ -6310,7 +6310,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 1,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "06e2137c-9b7d-435d-9d83-d5daa1677ccc": {
       "id": "06e2137c-9b7d-435d-9d83-d5daa1677ccc",
@@ -6324,7 +6324,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 5,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "9beb897d-8da3-4270-88dc-6f58d4b31179": {
       "id": "9beb897d-8da3-4270-88dc-6f58d4b31179",
@@ -6338,7 +6338,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 15,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "a9a65081-80cf-4481-938b-1e00060f93f1": {
       "id": "a9a65081-80cf-4481-938b-1e00060f93f1",
@@ -6352,7 +6352,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 5,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "bc5e8416-28e1-459f-b0bb-bc6ae55e4d0d": {
       "id": "bc5e8416-28e1-459f-b0bb-bc6ae55e4d0d",
@@ -6366,7 +6366,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 2,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "48fe69c2-35c7-4337-9af5-6dafd83ac881": {
       "id": "48fe69c2-35c7-4337-9af5-6dafd83ac881",
@@ -6380,7 +6380,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 5,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "6115bbc2-cea2-46f2-89b9-9440699ea658": {
       "id": "6115bbc2-cea2-46f2-89b9-9440699ea658",
@@ -6394,7 +6394,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 1,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "a36a9ee5-51b4-4841-b9aa-3a45faaff87a": {
       "id": "a36a9ee5-51b4-4841-b9aa-3a45faaff87a",
@@ -6408,7 +6408,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 3,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "a3f44cc7-7f07-4555-9bc7-2cabb35959d5": {
       "id": "a3f44cc7-7f07-4555-9bc7-2cabb35959d5",
@@ -6422,7 +6422,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 1,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "7b3afc93-f4d8-42cb-a212-e33fad9145ab": {
       "id": "7b3afc93-f4d8-42cb-a212-e33fad9145ab",
@@ -6436,7 +6436,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 1,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "a602b569-16aa-444b-8c88-9e86d8e24a9e": {
       "id": "a602b569-16aa-444b-8c88-9e86d8e24a9e",
@@ -6450,7 +6450,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 12,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "4b7c6c48-92cf-407f-b8be-2afa4a654c2a": {
       "id": "4b7c6c48-92cf-407f-b8be-2afa4a654c2a",
@@ -6464,7 +6464,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 40,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "85376165-6f16-4444-908a-243e920608c0": {
       "id": "85376165-6f16-4444-908a-243e920608c0",
@@ -6478,7 +6478,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 6,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "f7b1fc66-94f0-4c2d-a798-08e0b4f2ce58": {
       "id": "f7b1fc66-94f0-4c2d-a798-08e0b4f2ce58",
@@ -6492,7 +6492,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 5,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "81f74080-19e9-4de6-8f5c-2cb5ad06b443": {
       "id": "81f74080-19e9-4de6-8f5c-2cb5ad06b443",
@@ -6506,7 +6506,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 12,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "4e5cf6df-f216-4029-82b5-669f941d969d": {
       "id": "4e5cf6df-f216-4029-82b5-669f941d969d",
@@ -6520,7 +6520,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 11,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "2071e838-dab6-4611-8b7d-4b068902f092": {
       "id": "2071e838-dab6-4611-8b7d-4b068902f092",
@@ -6534,7 +6534,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 2,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "bafb451c-3efb-4a99-8904-34e9df780876": {
       "id": "bafb451c-3efb-4a99-8904-34e9df780876",
@@ -6548,7 +6548,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 1,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "95ecc265-5b98-41d6-a24d-d8a92146379e": {
       "id": "95ecc265-5b98-41d6-a24d-d8a92146379e",
@@ -6562,7 +6562,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 1,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "3f3022e9-a98e-4ab4-8e7c-0c3be8a1d0ad": {
       "id": "3f3022e9-a98e-4ab4-8e7c-0c3be8a1d0ad",
@@ -6576,7 +6576,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 6,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "37106afc-2020-49a3-8b2a-f2e63fdfade3": {
       "id": "37106afc-2020-49a3-8b2a-f2e63fdfade3",
@@ -6590,7 +6590,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 3,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "4e2830a4-464a-4521-a3b1-1b201e5e68ae": {
       "id": "4e2830a4-464a-4521-a3b1-1b201e5e68ae",
@@ -6604,7 +6604,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 1,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "ba124b29-11d0-4119-9f4f-f5b49d3ae828": {
       "id": "ba124b29-11d0-4119-9f4f-f5b49d3ae828",
@@ -6618,7 +6618,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 11,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "1e4e3216-bbfe-47dc-8b53-1a95cc7539d0": {
       "id": "1e4e3216-bbfe-47dc-8b53-1a95cc7539d0",
@@ -6632,7 +6632,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 1,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "e699156b-f280-4ac6-8ae0-23a236d7130e": {
       "id": "e699156b-f280-4ac6-8ae0-23a236d7130e",
@@ -6646,7 +6646,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 8,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "2c4b898c-44a4-46b1-8f6b-49173d0aef92": {
       "id": "2c4b898c-44a4-46b1-8f6b-49173d0aef92",
@@ -6660,7 +6660,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 2,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "17c4a2ee-b177-4d36-a06d-1cdf86f3ec51": {
       "id": "17c4a2ee-b177-4d36-a06d-1cdf86f3ec51",
@@ -6674,7 +6674,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 21,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "14815272-1722-4ba1-89d9-d43f173eba60": {
       "id": "14815272-1722-4ba1-89d9-d43f173eba60",
@@ -6688,7 +6688,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 10,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "b2ef1f3b-8f14-47c6-bf27-8d8c5f76d1b8": {
       "id": "b2ef1f3b-8f14-47c6-bf27-8d8c5f76d1b8",
@@ -6702,7 +6702,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 14,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "29fad830-ce19-4703-9592-981809e40559": {
       "id": "29fad830-ce19-4703-9592-981809e40559",
@@ -6716,7 +6716,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 5,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "01d4b690-9e71-4c3f-b8f9-2c803ea3e2cd": {
       "id": "01d4b690-9e71-4c3f-b8f9-2c803ea3e2cd",
@@ -6730,7 +6730,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 9,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "51aa88ab-5c04-43c5-ba45-d1f3900eb65b": {
       "id": "51aa88ab-5c04-43c5-ba45-d1f3900eb65b",
@@ -6744,7 +6744,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 35,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "31ad9f6c-f222-4c89-bc27-0bf5293ed6b0": {
       "id": "31ad9f6c-f222-4c89-bc27-0bf5293ed6b0",
@@ -6758,7 +6758,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 18,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "e0dcaf8c-b29f-4454-933b-8e339b5ef622": {
       "id": "e0dcaf8c-b29f-4454-933b-8e339b5ef622",
@@ -6772,7 +6772,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 2,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "15e13ba0-4b28-4eed-85a6-c3d48a4d8705": {
       "id": "15e13ba0-4b28-4eed-85a6-c3d48a4d8705",
@@ -6786,7 +6786,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 1,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "59eee01c-ed0f-4885-a2fe-bfed9cb1620e": {
       "id": "59eee01c-ed0f-4885-a2fe-bfed9cb1620e",
@@ -6800,7 +6800,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 1,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "29c134e8-033f-4c69-ab46-660a313a2af3": {
       "id": "29c134e8-033f-4c69-ab46-660a313a2af3",
@@ -6814,7 +6814,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 2,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "f0c170b3-48e5-4503-9793-829c4a1b917b": {
       "id": "f0c170b3-48e5-4503-9793-829c4a1b917b",
@@ -6828,7 +6828,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 1,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "589bd8ca-2a81-49c9-9a73-c69f84f1303a": {
       "id": "589bd8ca-2a81-49c9-9a73-c69f84f1303a",
@@ -6842,7 +6842,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 2,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "00e7df0e-2ddc-4ba2-9ab7-b81a24e21be5": {
       "id": "00e7df0e-2ddc-4ba2-9ab7-b81a24e21be5",
@@ -6856,7 +6856,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 4,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "e32a909b-3bad-4ee0-a8f1-10f86d700333": {
       "id": "e32a909b-3bad-4ee0-a8f1-10f86d700333",
@@ -6870,7 +6870,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 1,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "815a437f-70b1-4f81-aaa2-dd94e5389aae": {
       "id": "815a437f-70b1-4f81-aaa2-dd94e5389aae",
@@ -6884,7 +6884,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 12,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "c34389bd-87c0-4ed5-bf81-a3b7b0c52d74": {
       "id": "c34389bd-87c0-4ed5-bf81-a3b7b0c52d74",
@@ -6898,7 +6898,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 14,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "e2fab19a-b7e1-4bf7-8672-5162a54ffcf4": {
       "id": "e2fab19a-b7e1-4bf7-8672-5162a54ffcf4",
@@ -6912,7 +6912,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 6,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "979e20d4-e9d7-4edf-b356-2647fa138009": {
       "id": "979e20d4-e9d7-4edf-b356-2647fa138009",
@@ -6926,7 +6926,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 33,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "d201f199-306f-4ff4-9e47-83f4b498fc52": {
       "id": "d201f199-306f-4ff4-9e47-83f4b498fc52",
@@ -6940,7 +6940,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 7,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "44cb5dd0-bd66-4a03-a5a9-8578f849a0d7": {
       "id": "44cb5dd0-bd66-4a03-a5a9-8578f849a0d7",
@@ -6954,7 +6954,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 11,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "f396756b-f3bc-490a-8172-bdd0568b94fa": {
       "id": "f396756b-f3bc-490a-8172-bdd0568b94fa",
@@ -6968,7 +6968,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 11,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "6159e6e3-abb6-445f-a2b3-ab4b8feb82cf": {
       "id": "6159e6e3-abb6-445f-a2b3-ab4b8feb82cf",
@@ -6982,7 +6982,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 9,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "95321102-3ace-4b62-9c06-c15c42ccd4f0": {
       "id": "95321102-3ace-4b62-9c06-c15c42ccd4f0",
@@ -6996,7 +6996,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 3,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "e5e97929-fe92-42b4-812d-1add79891102": {
       "id": "e5e97929-fe92-42b4-812d-1add79891102",
@@ -7010,7 +7010,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 8,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "6e9d37f5-cbd3-4e90-a3e5-c0cf187a4baa": {
       "id": "6e9d37f5-cbd3-4e90-a3e5-c0cf187a4baa",
@@ -7024,7 +7024,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 1,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "83d5db98-9933-4664-9c5a-83ba65342282": {
       "id": "83d5db98-9933-4664-9c5a-83ba65342282",
@@ -7038,7 +7038,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 1,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "c49c4337-5a0e-4f5a-b8df-4c8033e39ca1": {
       "id": "c49c4337-5a0e-4f5a-b8df-4c8033e39ca1",
@@ -7052,7 +7052,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 2,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "e0e963de-858c-4834-860b-26fe6a268b92": {
       "id": "e0e963de-858c-4834-860b-26fe6a268b92",
@@ -7066,7 +7066,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 0,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "517375e3-210d-4690-8a6b-632d06107863": {
       "id": "517375e3-210d-4690-8a6b-632d06107863",
@@ -7080,7 +7080,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 1,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "f7c400ef-542b-4051-a76c-6684d41fc584": {
       "id": "f7c400ef-542b-4051-a76c-6684d41fc584",
@@ -7094,7 +7094,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 5,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "e80432bf-4446-44a6-a5bf-ddf2cf4fe5c9": {
       "id": "e80432bf-4446-44a6-a5bf-ddf2cf4fe5c9",
@@ -7108,7 +7108,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 3,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "e0b3c81c-4544-4047-ba4d-4939bbd29050": {
       "id": "e0b3c81c-4544-4047-ba4d-4939bbd29050",
@@ -7122,7 +7122,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 14,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "cba23363-811a-4204-9bcf-f55bd0b15a9b": {
       "id": "cba23363-811a-4204-9bcf-f55bd0b15a9b",
@@ -7136,7 +7136,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 14,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "b854aa9e-d57f-4a76-9539-f94e10f792c0": {
       "id": "b854aa9e-d57f-4a76-9539-f94e10f792c0",
@@ -7150,7 +7150,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 1,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "dc697315-e126-41b9-9f6c-6f9cc72e3ab1": {
       "id": "dc697315-e126-41b9-9f6c-6f9cc72e3ab1",
@@ -7164,7 +7164,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 1,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "3c040d8b-8723-4957-9c63-31dfb999fd04": {
       "id": "3c040d8b-8723-4957-9c63-31dfb999fd04",
@@ -7178,7 +7178,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 1,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "e7de6cdd-f947-4fc3-bc12-42d9a3c8e42e": {
       "id": "e7de6cdd-f947-4fc3-bc12-42d9a3c8e42e",
@@ -7192,7 +7192,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 3,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "f08d5223-3f8f-42a0-b216-79b611041b3f": {
       "id": "f08d5223-3f8f-42a0-b216-79b611041b3f",
@@ -7206,7 +7206,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 8,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "38096a21-e19d-4f91-b48f-e92c2adbd879": {
       "id": "38096a21-e19d-4f91-b48f-e92c2adbd879",
@@ -7220,7 +7220,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 5,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "18c546ec-978a-4020-b94b-306b9f5595e5": {
       "id": "18c546ec-978a-4020-b94b-306b9f5595e5",
@@ -7234,7 +7234,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 3,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "1624400a-46f8-4ae4-adf3-caab81d5e912": {
       "id": "1624400a-46f8-4ae4-adf3-caab81d5e912",
@@ -7248,7 +7248,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 1,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "d3e34c85-7f71-41b6-b08f-fb2aef81f5de": {
       "id": "d3e34c85-7f71-41b6-b08f-fb2aef81f5de",
@@ -7262,7 +7262,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 2,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "4ec48135-eee7-4d9c-b10c-9fdc90c3bdbd": {
       "id": "4ec48135-eee7-4d9c-b10c-9fdc90c3bdbd",
@@ -7276,7 +7276,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 1,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "3352cb76-ca55-4a2a-9b7f-17b34d52dcd8": {
       "id": "3352cb76-ca55-4a2a-9b7f-17b34d52dcd8",
@@ -7290,7 +7290,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 19,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "469e5d08-3eac-4b37-a728-afd1e574bdf4": {
       "id": "469e5d08-3eac-4b37-a728-afd1e574bdf4",
@@ -7304,7 +7304,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 1,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "f7496b87-968a-4373-88ad-d7bced14c9f8": {
       "id": "f7496b87-968a-4373-88ad-d7bced14c9f8",
@@ -7318,7 +7318,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 2,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "99b7e121-0707-4128-b372-c3c83b95de3a": {
       "id": "99b7e121-0707-4128-b372-c3c83b95de3a",
@@ -7332,7 +7332,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 1,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "26c0c87b-a5df-47da-ab59-8c8363844b35": {
       "id": "26c0c87b-a5df-47da-ab59-8c8363844b35",
@@ -7346,7 +7346,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 6,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "97c4c0a8-24c1-400e-aa5b-33a422acf260": {
       "id": "97c4c0a8-24c1-400e-aa5b-33a422acf260",
@@ -7360,7 +7360,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 1,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "8972c340-fd55-4b56-9112-44c3abe5f57a": {
       "id": "8972c340-fd55-4b56-9112-44c3abe5f57a",
@@ -7374,7 +7374,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 1,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "2acce5b0-c623-4d64-88f1-eda6c0436d83": {
       "id": "2acce5b0-c623-4d64-88f1-eda6c0436d83",
@@ -7388,7 +7388,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 2,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "29e93e30-8564-480e-85f5-46a7f0db25eb": {
       "id": "29e93e30-8564-480e-85f5-46a7f0db25eb",
@@ -7402,7 +7402,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 3,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "2bd77b7a-a376-459f-b401-65e7c1350936": {
       "id": "2bd77b7a-a376-459f-b401-65e7c1350936",
@@ -7416,7 +7416,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 6,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "4f4a7151-80a6-4272-b94d-854962b87a93": {
       "id": "4f4a7151-80a6-4272-b94d-854962b87a93",
@@ -7430,7 +7430,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 2,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "faadeb9d-7521-474e-bab1-57e48c7c8a4c": {
       "id": "faadeb9d-7521-474e-bab1-57e48c7c8a4c",
@@ -7444,7 +7444,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 2,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "feb224df-8dc5-45b8-8be2-01224ad7f4fe": {
       "id": "feb224df-8dc5-45b8-8be2-01224ad7f4fe",
@@ -7458,7 +7458,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 1,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "65174514-c152-4c5b-9b92-b731fbbf68b2": {
       "id": "65174514-c152-4c5b-9b92-b731fbbf68b2",
@@ -7472,7 +7472,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 2,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "1ed589d4-6552-4940-851e-b06cdab3d8cc": {
       "id": "1ed589d4-6552-4940-851e-b06cdab3d8cc",
@@ -7486,7 +7486,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 7,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "cb5a5963-d16b-4f92-8bab-ed25a45a2e0d": {
       "id": "cb5a5963-d16b-4f92-8bab-ed25a45a2e0d",
@@ -7500,7 +7500,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 11,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "8b2850c8-edcb-4ba0-967d-6adcfbbe0a8b": {
       "id": "8b2850c8-edcb-4ba0-967d-6adcfbbe0a8b",
@@ -7514,7 +7514,7 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 3,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     },
     "3998d4b5-b826-43b1-823e-1d4240b349f3": {
       "id": "3998d4b5-b826-43b1-823e-1d4240b349f3",
@@ -7528,15 +7528,29 @@
       "absorbed_notebook_count": 0,
       "absorbed_notebooks": [],
       "sources_live": 1,
-      "last_seen_live": "2026-12-13T18:17:32.892272+00:00"
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
+    },
+    "196552f9-c2fb-44a4-81d5-e1ad047391b4": {
+      "id": "196552f9-c2fb-44a4-81d5-e1ad047391b4",
+      "title": "Viral AI Movies Generated Through Code Only",
+      "category": "LIVE_FLEET_UNCLASSIFIED",
+      "knight_id": null,
+      "canonical_uuid": "196552f9-c2fb-44a4-81d5-e1ad047391b4",
+      "anchor_tether": "a0a4bfb9-e847-4c38-be39-7aee398f0795",
+      "status": "ACTIVE_LIVE",
+      "domain_tags": [],
+      "absorbed_notebook_count": 0,
+      "absorbed_notebooks": [],
+      "sources_live": 1,
+      "last_seen_live": "2026-12-14T19:28:16.449322+00:00"
     }
   },
   "last_purged_at": "2026-11-09T05:54:17.030686+00:00",
   "last_substrate_purge_at": "2026-11-09T06:25:20.796457+00:00",
   "topology_status": "ALPHA_OMEGA_100_HUB_SINGULARITY_LOCKED",
-  "last_distillation": "2026-12-13T18:17:32.892272+00:00",
+  "last_distillation": "2026-12-14T19:28:16.449322+00:00",
   "pro_capacity_ceiling": 30000,
-  "live_notebook_count": 321,
-  "manifest_entry_count": 337,
-  "last_live_sync": "2026-12-13T18:17:32.892272+00:00"
+  "live_notebook_count": 322,
+  "manifest_entry_count": 338,
+  "last_live_sync": "2026-12-14T19:28:16.449322+00:00"
 }
