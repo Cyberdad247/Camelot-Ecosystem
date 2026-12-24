@@ -4,8 +4,10 @@ import type { GraphTransport, VitalsSnapshot } from './data/transport.js';
 import { useChapterObserver } from './hooks/useChapterObserver.js';
 import { useReducedMotion } from './hooks/useReducedMotion.js';
 import { useTransport } from './hooks/useTransport.js';
+import { CapabilityMatrix } from './forge/CapabilityMatrix.js';
 import { ChapterRail } from './rail/ChapterRail.js';
 import { ChapterSentinels } from './stage/ChapterSentinels.js';
+import { Inspector } from './stage/Inspector.js';
 import { TreeStage } from './stage/TreeStage.js';
 
 export interface WorldTreeProps {
@@ -71,6 +73,24 @@ export function WorldTree({ transport, vitals, initialChapterId, className }: Wo
     [reducedMotion],
   );
 
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      const t = e.target as HTMLElement | null;
+      if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable)) return;
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      if (e.key === ']' || e.key === 'ArrowDown') {
+        e.preventDefault();
+        onSelectChapter(Math.min(CHAPTERS.length - 1, activeChapter + 1));
+      } else if (e.key === '[' || e.key === 'ArrowUp') {
+        e.preventDefault();
+        onSelectChapter(Math.max(0, activeChapter - 1));
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [activeChapter, onSelectChapter]);
+
   const rootClass = ['wt-root', reducedMotion ? 'is-reduced-motion' : '', className ?? '']
     .filter(Boolean)
     .join(' ');
@@ -117,6 +137,9 @@ export function WorldTree({ transport, vitals, initialChapterId, className }: Wo
           onSelectChapter={onSelectChapter}
         />
       </div>
+
+      <Inspector activeChapter={activeChapter} graph={graph} />
+      <CapabilityMatrix />
 
       <footer className="wt-footer" aria-label="Receipt ticker">
         <span className="wt-footer-left">NOT WIRED · no receipt stream</span>
