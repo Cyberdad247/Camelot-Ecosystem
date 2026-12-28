@@ -12,7 +12,14 @@ export type InferenceIntentClass =
 
 export type RiskTier = 'low' | 'medium' | 'high';
 export type DataClassification = 'public' | 'internal' | 'confidential' | 'restricted';
-export type ProviderId = 'llama_cpp' | 'openrouter' | 'vllm' | 'claude' | 'openai' | (string & {});
+export type ProviderId =
+  | 'llama_cpp'
+  | '9router'
+  | 'openrouter'
+  | 'vllm'
+  | 'claude'
+  | 'openai'
+  | (string & {});
 export type ModelStatus = 'admitted' | 'shadow' | 'canary' | 'active' | 'revoked';
 export type NodeHealthStatus = 'healthy' | 'degraded' | 'unhealthy' | 'unknown';
 export type FinishReason = 'stop' | 'length' | 'error';

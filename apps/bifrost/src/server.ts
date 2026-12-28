@@ -12,6 +12,7 @@ import { SovereignDB } from './db/SovereignDB';
 import { createFrontierMuseRouter } from './frontier_muse';
 import { SWARM_EVENTS, publishHermes } from './hermes';
 import htmxRouter from './htmx_router';
+import { createEnvironmentNineRouterAdapter } from './inference/nine-router-adapter';
 import { issueSignedAction } from './issuance';
 import { MicrocubicMatrix } from './microcubic';
 import { createMultiVoicePersonaRouter } from './multivoice_persona_router';
@@ -280,9 +281,21 @@ for (const meshNode of TAILSCALE_MESH_NODES) {
   }
 }
 
+const nineRouterAdapter = createEnvironmentNineRouterAdapter();
+
 // ── Health check (graceful deploys / load balancers) ──
 app.get('/health', (_req, res) => {
   res.status(200).json({ status: 'ok', clients: wss.clients.size, helios: ENABLE_HELIOS });
+});
+
+app.get(['/api/bifrost/9router/health', '/v1/9router/health'], async (_req, res) => {
+  const health = await nineRouterAdapter.health();
+  const status = health.status === 'healthy' ? 200 : 503;
+  res.status(status).json({
+    endpoint: nineRouterAdapter.baseUrl,
+    keyConfigured: Boolean(process.env.NINE_ROUTER_API_KEY),
+    health,
+  });
 });
 
 // ── Mesh Topology Endpoints ──

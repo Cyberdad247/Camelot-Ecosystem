@@ -6,6 +6,7 @@ import type { ModelManifest } from './contracts';
 export * from './contracts';
 export * from './bifrost-bridge';
 export * from './model-registry';
+export * from './nine-router-adapter';
 export * from './omni-router';
 export * from './sentinel-policy';
 

@@ -173,4 +173,19 @@ describe('Bifrost WebSocket gateway', () => {
     expect(ack.payload.realm).toBe('headartworks-test');
     expect(ack.payload.topics).toContain('tenant:headartworks-test:vfs://storefront');
   });
+
+  it('exposes the 9router health probe contract at /api/bifrost/9router/health', async () => {
+    const base = url.replace(/^ws/, 'http');
+    const res = await fetch(`${base}/api/bifrost/9router/health`);
+    expect([200, 503]).toContain(res.status);
+    const body = (await res.json()) as {
+      endpoint: string;
+      keyConfigured: boolean;
+      health: { provider: string; nodeId: string; status: string };
+    };
+    expect(body.endpoint).toMatch(/^https?:\/\//);
+    expect(typeof body.keyConfigured).toBe('boolean');
+    expect(body.health.provider).toBe('9router');
+    expect(body.health.nodeId).toBe('nine-router-20128');
+  });
 });
