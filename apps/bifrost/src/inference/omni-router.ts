@@ -6,6 +6,8 @@ import type {
   ProviderId,
   SelectedRoute,
 } from './contracts';
+
+type AdapterHealthReport = Awaited<ReturnType<ProviderAdapter['health']>>;
 import type { ModelRegistry } from './model-registry';
 import {
   type SentinelPolicyBundle,
@@ -13,10 +15,16 @@ import {
   evaluateSentinelPolicy,
 } from './sentinel-policy';
 
+export const DEFAULT_HEALTH_CACHE_TTL_MS = 15_000;
+
 export interface OmniRouterOptions {
   registry: ModelRegistry;
   adapters: ProviderAdapter[];
   policy?: SentinelPolicyBundle;
+  /** TTL in ms for cached healthy adapter probes (avoids serial hot-path RTTs). */
+  healthCacheTtlMs?: number;
+  /** Clock override for deterministic testing. */
+  now?: () => number;
 }
 
 export interface RouteExecutionReport {
@@ -33,6 +41,12 @@ export class OmniRouter {
   private readonly registry: ModelRegistry;
   private readonly adapters: Map<string, ProviderAdapter>;
   private readonly policy: SentinelPolicyBundle;
+  private readonly healthCacheTtlMs: number;
+  private readonly now: () => number;
+  private readonly healthCache = new Map<
+    string,
+    { report: AdapterHealthReport; cachedAt: number }
+  >();
 
   constructor(options: OmniRouterOptions) {
     this.registry = options.registry;
@@ -40,6 +54,41 @@ export class OmniRouter {
       options.adapters.map((adapter) => [`${adapter.provider}:${adapter.nodeId}`, adapter]),
     );
     this.policy = options.policy || createDefaultPolicyBundle();
+    this.healthCacheTtlMs = options.healthCacheTtlMs ?? DEFAULT_HEALTH_CACHE_TTL_MS;
+    this.now = options.now ?? Date.now;
+  }
+
+  /** Clear cached health for one adapter (e.g., on failover) or all adapters. */
+  invalidateHealth(adapterKey?: string): void {
+    if (adapterKey) {
+      this.healthCache.delete(adapterKey);
+    } else {
+      this.healthCache.clear();
+    }
+  }
+
+  private async getHealth(
+    adapterKey: string,
+    adapter: ProviderAdapter,
+  ): Promise<AdapterHealthReport> {
+    const cached = this.healthCache.get(adapterKey);
+    const now = this.now();
+    if (cached && now - cached.cachedAt < this.healthCacheTtlMs) {
+      return cached.report;
+    }
+    const report = await adapter.health();
+    this.registry.updateNodeHealth(adapter.nodeId, {
+      status: report.status,
+      api: report.api,
+      checkedAt: report.checkedAt,
+      queueDepth: report.queueDepth,
+    });
+    if (report.api === 'pass' && report.status !== 'unhealthy') {
+      this.healthCache.set(adapterKey, { report, cachedAt: now });
+    } else {
+      this.healthCache.delete(adapterKey);
+    }
+    return report;
   }
 
   async execute(request: InferenceExecutionRequest): Promise<RouteExecutionReport> {
@@ -73,16 +122,11 @@ export class OmniRouter {
         if (attemptedRoutes.has(routeKey)) continue;
         attemptedRoutes.add(routeKey);
 
-        const adapter = this.adapters.get(`${route.provider}:${route.nodeId}`);
+        const adapterKey = `${route.provider}:${route.nodeId}`;
+        const adapter = this.adapters.get(adapterKey);
         if (!adapter) continue;
 
-        const health = await adapter.health();
-        this.registry.updateNodeHealth(route.nodeId, {
-          status: health.status,
-          api: health.api,
-          checkedAt: health.checkedAt,
-          queueDepth: health.queueDepth,
-        });
+        const health = await this.getHealth(adapterKey, adapter);
         if (health.api !== 'pass' || health.status === 'unhealthy') {
           attempts.push({
             provider: route.provider,
@@ -103,6 +147,8 @@ export class OmniRouter {
           });
           return { result, attempts };
         } catch {
+          // Immediately evict cached health so subsequent calls re-probe or fail over.
+          this.invalidateHealth(adapterKey);
           attempts.push({
             provider: route.provider,
             nodeId: route.nodeId,

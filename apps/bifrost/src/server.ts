@@ -7,32 +7,45 @@ import path from 'node:path';
 import express, { type Request } from 'express';
 import rateLimit from 'express-rate-limit';
 import { WebSocket, WebSocketServer } from 'ws';
-import { SovereignDB } from './db/SovereignDB';
-import { SWARM_EVENTS, publishHermes } from './hermes';
-import { type Command, parseCommand } from './nlp';
-import { MicrocubicMatrix } from './microcubic';
-import { type RouteOutcome, route } from './router';
-import { routeOmniVoice } from './omniVoice';
 import { z } from 'zod';
-import { SignatureError, verifyActionSignature, verifyWebhookSignature } from './security';
-import { applyCommand, setOmniVoiceTelemetry, setRouteTelemetry, snapshot, state } from './state';
+import { SovereignDB } from './db/SovereignDB';
+import { createFrontierMuseRouter } from './frontier_muse';
+import { SWARM_EVENTS, publishHermes } from './hermes';
+import htmxRouter from './htmx_router';
 import { issueSignedAction } from './issuance';
+import { MicrocubicMatrix } from './microcubic';
+import { createMultiVoicePersonaRouter } from './multivoice_persona_router';
+import { type Command, parseCommand } from './nlp';
+import { createOasisRouter } from './oasis_holon_adapter';
+import { routeOmniVoice } from './omniVoice';
+import { OperatorAccess } from './operator-auth';
 import { createOperatorBff } from './operator/bff';
 import { InMemoryEventStore } from './operator/receipts';
-import { verifyManifest, issueLease } from './operator/sentinel';
-import htmxRouter from './htmx_router';
-import { createOasisRouter } from './oasis_holon_adapter';
+import { issueLease, verifyManifest } from './operator/sentinel';
+import { type RouteOutcome, route } from './router';
+import { SignatureError, verifyActionSignature, verifyWebhookSignature } from './security';
 import { createSmsGatewayRouter } from './sms_gateway_adapter';
-import { createFrontierMuseRouter } from './frontier_muse';
-import { createMultiVoicePersonaRouter } from './multivoice_persona_router';
-import { createVpsMaxHubRouter } from './vpsmax_hub';
-import { OperatorAccess } from './operator-auth';
+import { applyCommand, setOmniVoiceTelemetry, setRouteTelemetry, snapshot, state } from './state';
+import {
+  TenantRegistry,
+  createPrismaTenantAdapter,
+  createTenantRouter,
+  namespaceTopic,
+  normalizeRealm,
+} from './tenants';
 import { runEcosystemTriage } from './triage';
+import { createVpsMaxHubRouter } from './vpsmax_hub';
 
-// WebSocket carrying the heartbeat flag used by the reaper loop below.
+// WebSocket carrying the heartbeat flag and HiveIDE/VFS topic subscriptions.
 interface LiveSocket extends WebSocket {
   isAlive?: boolean;
+  topics?: Set<string>;
 }
+
+// Backpressure ceiling per WS client (256 KiB): skip slow/stalled sockets
+// instead of letting outbound frames bloat Node heap under Global Law 3.
+const MAX_WS_BUFFERED_BYTES = 256 * 1024;
+const MAX_TOPICS_PER_CLIENT = 32;
 
 // Capture the raw body so the webhook route can verify its HMAC signature.
 interface RawBodyRequest extends Request {
@@ -56,20 +69,27 @@ const app = express();
 const server = http.createServer(app);
 const access = new OperatorAccess(
   process.env.OPERATOR_SESSION_TOKEN ?? '',
-  (process.env.BIFROST_ALLOWED_ORIGINS ?? '').split(',').map((origin) => origin.trim()).filter(Boolean),
+  (process.env.BIFROST_ALLOWED_ORIGINS ?? '')
+    .split(',')
+    .map((origin) => origin.trim())
+    .filter(Boolean),
 );
 const wss = new WebSocketServer({
   noServer: true,
   maxPayload: MAX_WS_PAYLOAD,
-  handleProtocols: (protocols) => protocols.has('camelot.v1') ? 'camelot.v1' : false,
+  handleProtocols: (protocols) => (protocols.has('camelot.v1') ? 'camelot.v1' : false),
 });
 server.on('upgrade', (req, socket, head) => {
   const origin = req.headers.origin;
-  const protocols = (req.headers['sec-websocket-protocol'] ?? '').split(',').map((value) => value.trim());
+  const protocols = (req.headers['sec-websocket-protocol'] ?? '')
+    .split(',')
+    .map((value) => value.trim());
   const ticket = protocols.find((value) => value.startsWith('camelot-ticket.'))?.slice(15);
   const header = req.headers['x-operator-token'];
   const authorized = origin
-    ? protocols.includes('camelot.v1') && Boolean(ticket) && access.consumeTicket(ticket ?? '', origin)
+    ? protocols.includes('camelot.v1') &&
+      Boolean(ticket) &&
+      access.consumeTicket(ticket ?? '', origin)
     : access.authorized(typeof header === 'string' ? header : undefined);
   if (!authorized) {
     socket.write('HTTP/1.1 401 Unauthorized\r\nConnection: close\r\n\r\n');
@@ -140,6 +160,13 @@ app.use('/v1/oasis', createOasisRouter());
 app.use('/v1/sms', createSmsGatewayRouter());
 app.use('/v1/muse', createFrontierMuseRouter());
 app.use('/v1/multivoice', createMultiVoicePersonaRouter(requireOperator));
+const tenantRegistry = new TenantRegistry();
+if ((process.env.DATABASE_URL ?? '').startsWith('file:')) {
+  void tenantRegistry.hydrate(createPrismaTenantAdapter()).catch((err) => {
+    console.error('[Bifrost] tenant hydration skipped:', err);
+  });
+}
+app.use('/v1/tenants', createTenantRouter(tenantRegistry, requireOperator));
 app.use(
   '/v1/vpsmax',
   createVpsMaxHubRouter({
@@ -157,11 +184,29 @@ if (fs.existsSync(path.join(VMAX_SHELL_DIST, 'index.html'))) {
   app.use(express.static(VMAX_SHELL_DIST, { index: 'index.html', maxAge: '1h' }));
 }
 
+// ── Embedded Bifrost Empire Control Plane UI (/board) ──
+// Serves the Vite-built apps/bifrost-board bundle on the same origin (:3001/board)
+// with zero extra server processes or idle SSR RAM overhead.
+const BIFROST_BOARD_DIST = path.resolve(__dirname, '../../bifrost-board/dist');
+if (fs.existsSync(path.join(BIFROST_BOARD_DIST, 'index.html'))) {
+  app.use('/board', express.static(BIFROST_BOARD_DIST, { index: 'index.html', maxAge: '1h' }));
+}
+
 // ── Canonical Tailscale Mesh Node Inventory ──
 // Must agree with control_plane/infra/mesh_topology.py. `camelot-relay-modal`
 // and `kba-services` were listed here and are absent from the tailnet entirely;
 // the hub was missing. tests/test_mesh_topology_single_source.py guards this set.
-export const TAILSCALE_MESH_NODES = [
+export interface TailscaleMeshNode {
+  id: string;
+  name: string;
+  aliases?: string[];
+  ip: string;
+  role: string;
+  status: string;
+  governingKnight?: string;
+}
+
+export const TAILSCALE_MESH_NODES: TailscaleMeshNode[] = [
   {
     id: 'cybertronia',
     name: 'cybertronia',
@@ -224,6 +269,17 @@ export const TAILSCALE_MESH_NODES = [
   },
 ];
 
+// O(1) lookup index for mesh nodes by canonical ID or alias.
+const MESH_NODE_INDEX = new Map<string, TailscaleMeshNode>();
+for (const meshNode of TAILSCALE_MESH_NODES) {
+  MESH_NODE_INDEX.set(meshNode.id, meshNode);
+  if (meshNode.aliases) {
+    for (const alias of meshNode.aliases) {
+      MESH_NODE_INDEX.set(alias, meshNode);
+    }
+  }
+}
+
 // ── Health check (graceful deploys / load balancers) ──
 app.get('/health', (_req, res) => {
   res.status(200).json({ status: 'ok', clients: wss.clients.size, helios: ENABLE_HELIOS });
@@ -259,12 +315,8 @@ app.get(
 );
 
 app.get(['/api/mesh/node/:id', '/api/mesh/nodes/:id'], requireMeshTelemetryAuth, (req, res) => {
-  const queryId = req.params.id;
-  const node = TAILSCALE_MESH_NODES.find(
-    (n) =>
-      n.id === queryId ||
-      (Array.isArray((n as any).aliases) && (n as any).aliases.includes(queryId)),
-  );
+  const queryId = String(req.params.id ?? '');
+  const node = MESH_NODE_INDEX.get(queryId);
   if (!node) {
     res.status(404).json({ error: 'Node not found' });
     return;
@@ -308,13 +360,19 @@ function requireMeshTelemetryAuth(
   next();
 }
 
+function broadcastTopic(topic: string, msg: string): void {
+  for (const client of wss.clients) {
+    const ws = client as LiveSocket;
+    if (ws.readyState !== WebSocket.OPEN) continue;
+    if (ws.bufferedAmount > MAX_WS_BUFFERED_BYTES) continue;
+    if (ws.topics && !ws.topics.has(topic) && !ws.topics.has('*')) continue;
+    ws.send(msg);
+  }
+}
+
 function broadcastState(): void {
   const msg = JSON.stringify({ type: 'STATE_UPDATE', payload: snapshot() });
-  for (const client of wss.clients) {
-    if (client.readyState === WebSocket.OPEN) {
-      client.send(msg);
-    }
-  }
+  broadcastTopic('state', msg);
 }
 
 // Persist a command's side effects via SovereignDB (best-effort; broadcast
@@ -604,9 +662,10 @@ app.post('/webhook/sms', webhookLimiter, async (req: RawBodyRequest, res) => {
   });
 });
 
-// ── WebSocket: command intake + heartbeat ──
+// ── WebSocket: command intake + heartbeat + HiveIDE/VFS topic pub/sub ──
 wss.on('connection', (ws: LiveSocket) => {
   ws.isAlive = true;
+  ws.topics = new Set(['state']);
   ws.on('pong', () => {
     ws.isAlive = true;
   });
@@ -617,15 +676,65 @@ wss.on('connection', (ws: LiveSocket) => {
   ws.on('message', async (data) => {
     const raw = data.toString();
     let frameType: string | undefined;
+    let parsedFrame: Record<string, unknown> | undefined;
     let payloadText = raw;
     try {
       const parsed = JSON.parse(raw);
-      frameType = parsed?.type;
-      if (typeof parsed?.payload === 'string') {
-        payloadText = parsed.payload;
+      if (parsed && typeof parsed === 'object') {
+        parsedFrame = parsed as Record<string, unknown>;
+        frameType = typeof parsedFrame.type === 'string' ? parsedFrame.type : undefined;
+        if (typeof parsedFrame.payload === 'string') {
+          payloadText = parsedFrame.payload;
+        }
       }
     } catch {
       // Plain-text command frame — treat the whole payload as the command.
+    }
+
+    // ── Signed multi-tenant envelope verification gate ────────────────────
+    if (frameType === 'SIGNED_ENVELOPE' && parsedFrame?.envelope) {
+      const env = parsedFrame.envelope as { header?: { realm?: string } };
+      const realm = typeof env?.header?.realm === 'string' ? env.header.realm : '';
+      const check = tenantRegistry.verifyTenantEnvelope(realm, env as never);
+      ws.send(
+        JSON.stringify({
+          type: check.valid ? 'ENVELOPE_ACCEPTED' : 'ENVELOPE_REJECTED',
+          payload: {
+            realm,
+            valid: check.valid,
+            reasons: check.reasons,
+            trust_band: check.trust_band,
+          },
+        }),
+      );
+      return;
+    }
+
+    // ── HiveIDE / Spatial VFS topic subscription control frames ────────────
+    if (frameType === 'SUBSCRIBE' || frameType === 'UNSUBSCRIBE') {
+      const rawTopics = Array.isArray(parsedFrame?.topics) ? parsedFrame.topics : [];
+      const rawRealm =
+        typeof parsedFrame?.realm === 'string' ? normalizeRealm(parsedFrame.realm) : null;
+      const topics = ws.topics ?? new Set(['state']);
+      for (const candidate of rawTopics) {
+        if (typeof candidate !== 'string') continue;
+        const clean = candidate.trim();
+        if (!clean || clean.length > 128) continue;
+        const scoped = rawRealm ? namespaceTopic(rawRealm, clean) : clean;
+        if (frameType === 'SUBSCRIBE' && topics.size < MAX_TOPICS_PER_CLIENT) {
+          topics.add(scoped);
+        } else if (frameType === 'UNSUBSCRIBE') {
+          topics.delete(scoped);
+        }
+      }
+      ws.topics = topics;
+      ws.send(
+        JSON.stringify({
+          type: 'SUBSCRIBED',
+          payload: { realm: rawRealm, topics: Array.from(topics) },
+        }),
+      );
+      return;
     }
 
     // ── Omni-Voice D.A.G. ingress routing ─────────────────────────────────
@@ -643,9 +752,7 @@ wss.on('connection', (ws: LiveSocket) => {
       delegatesRune: omni.delegatesRune ?? null,
     });
     console.log(
-      `omni-voice ${omni.status} path=${omni.path} knight=${omni.knight ?? '-'}` +
-        (omni.tau != null ? ` tau=${omni.tau}` : '') +
-        (omni.delegatesRune ? ` rune=${omni.delegatesRune}` : ''),
+      `omni-voice ${omni.status} path=${omni.path} knight=${omni.knight ?? '-'}${omni.tau != null ? ` tau=${omni.tau}` : ''}${omni.delegatesRune ? ` rune=${omni.delegatesRune}` : ''}`,
     );
 
     if (omni.status === 'ROUTED_BYPASS') {
@@ -728,4 +835,4 @@ async function shutdown(signal: string): Promise<void> {
 process.on('SIGTERM', () => void shutdown('SIGTERM'));
 process.on('SIGINT', () => void shutdown('SIGINT'));
 
-export { app, server, wss };
+export { app, broadcastTopic, server, tenantRegistry, wss };

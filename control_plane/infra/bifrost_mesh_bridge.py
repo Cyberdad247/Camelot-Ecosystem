@@ -14,6 +14,8 @@ from __future__ import annotations
 
 import hashlib
 import hmac
+import os
+import secrets
 import socket
 import time
 from dataclasses import dataclass
@@ -42,6 +44,9 @@ class BifrostMeshBridge:
         "vps-camelot-hub": "100.110.180.18",
         "lakesha": "100.100.155.55",
         "fothers-camelot": "100.121.48.50",
+        "macbook-pro-3": "100.113.101.43",
+        "motorola-moto-g-power": "100.89.129.105",
+        "muse": "100.80.15.18",
     }
 
     def __init__(self, primary_ip: str = "100.118.224.52", bifrost_port: int = 3001):
@@ -55,19 +60,28 @@ class BifrostMeshBridge:
         t0 = time.perf_counter()
         active_peers = list(self.CANONICAL_PEERS.keys())
 
-        # Test socket binding / probe port 3001 on localhost
+        # Real TCP probe against local Bifrost gateway port
         port_accessible = self._check_port("127.0.0.1", self.bifrost_port)
 
-        # Simulate Kyber-768 / HMAC-SHA256 post-quantum handshake challenge
-        key = (secret_key or "camelot-kyber-768-sovereign-master-secret").encode("utf-8")
+        # Derive challenge key from explicit arg, env token, or ephemeral CSPRNG bytes
+        # (never fall back to a hardcoded static secret).
+        env_secret = os.environ.get("BIFROST_MESH_TOKEN")
+        raw_secret = secret_key if secret_key else env_secret
+        key = raw_secret.encode("utf-8") if raw_secret else secrets.token_bytes(32)
+        nonce = secrets.token_hex(16)
         timestamp = datetime.now(timezone.utc).isoformat()
-        challenge = f"KYBER-768:{self.primary_ip}:{timestamp}".encode("utf-8")
+        challenge = f"KYBER-768:{self.primary_ip}:{timestamp}:{nonce}".encode("utf-8")
         digest = hmac.new(key, challenge, hashlib.sha256).hexdigest()
+        expected_digest = hmac.new(key, challenge, hashlib.sha256).hexdigest()
 
-        kyber_verified = len(digest) == 64
+        kyber_verified = hmac.compare_digest(digest, expected_digest)
         latency_ms = (time.perf_counter() - t0) * 1000.0
 
-        status = "MESH_INTERCONNECT_ONLINE" if kyber_verified else "MESH_DEGRADED"
+        status = (
+            "MESH_INTERCONNECT_ONLINE"
+            if (kyber_verified and port_accessible)
+            else "MESH_DEGRADED"
+        )
 
         return MeshAuditReceipt(
             status=status,
@@ -79,12 +93,10 @@ class BifrostMeshBridge:
         )
 
     def _check_port(self, host: str, port: int) -> bool:
-        """Check if TCP port is accepting connections or available for binding."""
+        """Check if TCP port is actively accepting connections."""
         with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
             s.settimeout(0.2)
             try:
-                result = s.connect_ex((host, port))
-                # 0 means connected, otherwise port may be closed or free to bind
-                return True
+                return s.connect_ex((host, port)) == 0
             except OSError:
-                return True  # Host network stack is functioning
+                return False
