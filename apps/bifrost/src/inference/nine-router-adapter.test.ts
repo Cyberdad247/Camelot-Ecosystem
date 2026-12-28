@@ -6,6 +6,7 @@ import {
   NineRouterAdapter,
   OmniRouter,
   createDefaultNineRouterManifest,
+  createDefaultOmniRouter,
   createInferenceRequestId,
 } from './index';
 
@@ -105,5 +106,44 @@ describe('NineRouterAdapter & OmniRouter integration', () => {
     expect(report.result.selectedRoute.provider).toBe('9router');
     expect(report.result.usage.outputTokens).toBe(8);
     expect(report.attempts[0].status).toBe('success');
+  });
+
+  it('createDefaultOmniRouter auto-wires 9router for code, review, and chat intents', async () => {
+    const mockFetch: typeof fetch = async (input) => {
+      const url = String(input);
+      if (url.endsWith('/v1/models')) {
+        return new Response(JSON.stringify({ data: [{ id: '9router/auto' }] }), {
+          status: 200,
+          headers: { 'content-type': 'application/json' },
+        });
+      }
+      if (url.endsWith('/v1/chat/completions')) {
+        return new Response(
+          JSON.stringify({
+            choices: [{ message: { content: 'code ok via 9router' }, finish_reason: 'stop' }],
+            usage: { prompt_tokens: 10, completion_tokens: 6 },
+          }),
+          { status: 200, headers: { 'content-type': 'application/json' } },
+        );
+      }
+      return new Response('not found', { status: 404 });
+    };
+
+    const router = createDefaultOmniRouter({
+      nineRouterAdapter: new NineRouterAdapter({ fetchFn: mockFetch }),
+    });
+    const snap = router.snapshot();
+    expect(snap.nodes.some((n) => n.provider === '9router')).toBe(true);
+    expect(snap.aliases.some((a) => a.alias === 'code.primary')).toBe(true);
+
+    const codeReq: InferenceExecutionRequest = {
+      ...makeRequest(),
+      intent: { class: 'code', riskTier: 'medium', dataClassification: 'internal' },
+      modelRequirements: {},
+    };
+    const report = await router.execute(codeReq);
+    expect(report.result.selectedRoute.provider).toBe('9router');
+    expect(report.result.selectedRoute.modelAlias).toBe('code.primary');
+    expect(report.result.result.content).toBe('code ok via 9router');
   });
 });

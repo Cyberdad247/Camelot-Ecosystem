@@ -4,16 +4,22 @@ import type {
   InferenceResult,
   ProviderAdapter,
   ProviderId,
+  RegistrySnapshot,
   SelectedRoute,
 } from './contracts';
-
-type AdapterHealthReport = Awaited<ReturnType<ProviderAdapter['health']>>;
-import type { ModelRegistry } from './model-registry';
+import { ModelRegistry } from './model-registry';
+import {
+  type NineRouterAdapter,
+  createDefaultNineRouterManifest,
+  createEnvironmentNineRouterAdapter,
+} from './nine-router-adapter';
 import {
   type SentinelPolicyBundle,
   createDefaultPolicyBundle,
   evaluateSentinelPolicy,
 } from './sentinel-policy';
+
+type AdapterHealthReport = Awaited<ReturnType<ProviderAdapter['health']>>;
 
 export const DEFAULT_HEALTH_CACHE_TTL_MS = 15_000;
 
@@ -65,6 +71,11 @@ export class OmniRouter {
     } else {
       this.healthCache.clear();
     }
+  }
+
+  /** Export current ModelRegistry snapshot (manifests, aliases, nodes, health). */
+  snapshot(): RegistrySnapshot {
+    return this.registry.snapshot();
   }
 
   private async getHealth(
@@ -190,4 +201,94 @@ export class OmniRouter {
       manifest.limits.maxOutputTokens >= request.modelRequirements.maxOutputTokens;
     return hasCapabilities && dataAllowed && contextAllowed && outputAllowed;
   }
+}
+
+export const DEFAULT_NINE_ROUTER_ALIASES: readonly string[] = [
+  'remote.approved',
+  'remote.low_cost',
+  'remote.structured',
+  'code.primary',
+  'code.review',
+  'local.small.chat',
+  'local.small.classify',
+  'local.small.extract',
+] as const;
+
+/**
+ * Register a 9router ProviderAdapter into a ModelRegistry across all canonical
+ * SentinelPolicy aliases, preserving any existing targets (e.g. local llama_cpp)
+ * as higher-priority entries.
+ */
+export function registerNineRouter(
+  registry: ModelRegistry,
+  adapter: NineRouterAdapter,
+  modelIds: string[] = ['9router/auto', 'hermes-3-llama-3.1-8b'],
+): void {
+  const uniqueModels = Array.from(new Set(modelIds.filter(Boolean)));
+  const primaryModel = uniqueModels[0] ?? '9router/auto';
+
+  for (const modelId of uniqueModels) {
+    if (!registry.getManifest(modelId)) {
+      registry.registerManifest(createDefaultNineRouterManifest(modelId));
+    }
+  }
+
+  registry.registerNode({
+    nodeId: adapter.nodeId,
+    provider: adapter.provider,
+    endpoint: adapter.baseUrl,
+    modelIds: uniqueModels,
+    role: 'inference',
+    status: 'active',
+    health: { status: 'unknown', api: 'unknown' },
+  });
+
+  for (const aliasName of DEFAULT_NINE_ROUTER_ALIASES) {
+    let existingTargets: Array<{ modelId: string; weight: number; provider?: ProviderId }> = [];
+    try {
+      existingTargets = registry.resolveAlias(aliasName).targets;
+    } catch {
+      existingTargets = [];
+    }
+    const alreadyWired = existingTargets.some(
+      (t) => t.provider === adapter.provider && t.modelId === primaryModel,
+    );
+    if (!alreadyWired) {
+      registry.registerAlias({
+        alias: aliasName,
+        targets: [
+          ...existingTargets,
+          { modelId: primaryModel, weight: 1, provider: adapter.provider },
+        ],
+      });
+    }
+  }
+}
+
+export interface DefaultOmniRouterOptions {
+  registry?: ModelRegistry;
+  nineRouterAdapter?: NineRouterAdapter;
+  extraAdapters?: ProviderAdapter[];
+  policy?: SentinelPolicyBundle;
+  healthCacheTtlMs?: number;
+  now?: () => number;
+}
+
+/**
+ * Construct a production-ready OmniRouter with 9router natively registered
+ * across all SentinelPolicy intent aliases (chat, classify, extract, summarize,
+ * plan, code, review).
+ */
+export function createDefaultOmniRouter(options: DefaultOmniRouterOptions = {}): OmniRouter {
+  const registry = options.registry ?? new ModelRegistry();
+  const nineRouter = options.nineRouterAdapter ?? createEnvironmentNineRouterAdapter();
+  registerNineRouter(registry, nineRouter);
+
+  return new OmniRouter({
+    registry,
+    adapters: [nineRouter, ...(options.extraAdapters ?? [])],
+    policy: options.policy,
+    healthCacheTtlMs: options.healthCacheTtlMs,
+    now: options.now,
+  });
 }

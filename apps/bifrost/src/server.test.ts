@@ -188,4 +188,19 @@ describe('Bifrost WebSocket gateway', () => {
     expect(body.health.provider).toBe('9router');
     expect(body.health.nodeId).toBe('nine-router-20128');
   });
+
+  it('exposes the OmniRouter registry with 9router wired at /v1/inference/registry', async () => {
+    const base = url.replace(/^ws/, 'http');
+    const res = await fetch(`${base}/v1/inference/registry`, {
+      headers: { 'x-operator-token': 'gateway-test-token' },
+    });
+    expect(res.status).toBe(200);
+    const snap = (await res.json()) as {
+      nodes: Array<{ provider: string; nodeId: string }>;
+      aliases: Array<{ alias: string }>;
+    };
+    expect(snap.nodes.some((n) => n.provider === '9router')).toBe(true);
+    expect(snap.aliases.some((a) => a.alias === 'code.primary')).toBe(true);
+    expect(snap.aliases.some((a) => a.alias === 'local.small.chat')).toBe(true);
+  });
 });

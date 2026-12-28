@@ -12,7 +12,12 @@ import { SovereignDB } from './db/SovereignDB';
 import { createFrontierMuseRouter } from './frontier_muse';
 import { SWARM_EVENTS, publishHermes } from './hermes';
 import htmxRouter from './htmx_router';
-import { createEnvironmentNineRouterAdapter } from './inference/nine-router-adapter';
+import {
+  type InferenceExecutionRequest,
+  createDefaultOmniRouter,
+  createEnvironmentNineRouterAdapter,
+  createInferenceRequestId,
+} from './inference';
 import { issueSignedAction } from './issuance';
 import { MicrocubicMatrix } from './microcubic';
 import { createMultiVoicePersonaRouter } from './multivoice_persona_router';
@@ -282,6 +287,7 @@ for (const meshNode of TAILSCALE_MESH_NODES) {
 }
 
 const nineRouterAdapter = createEnvironmentNineRouterAdapter();
+const omniRouter = createDefaultOmniRouter({ nineRouterAdapter });
 
 // ── Health check (graceful deploys / load balancers) ──
 app.get('/health', (_req, res) => {
@@ -296,6 +302,46 @@ app.get(['/api/bifrost/9router/health', '/v1/9router/health'], async (_req, res)
     keyConfigured: Boolean(process.env.NINE_ROUTER_API_KEY),
     health,
   });
+});
+
+app.get('/v1/inference/registry', requireOperator, (_req, res) => {
+  res.status(200).json(omniRouter.snapshot());
+});
+
+app.post('/v1/inference/execute', requireOperator, async (req, res) => {
+  const body = (req.body ?? {}) as Partial<InferenceExecutionRequest>;
+  if (!body.compiledPrompt || typeof body.compiledPrompt !== 'string') {
+    res.status(400).json({ error: 'INVALID_REQUEST', message: 'compiledPrompt is required' });
+    return;
+  }
+  const realm = typeof body.tenantId === 'string' ? body.tenantId : 'sovereign-root';
+  const estimatedTokens =
+    Math.ceil(body.compiledPrompt.length / 4) + (body.modelRequirements?.maxOutputTokens ?? 512);
+  const quota = tenantRegistry.consumeTokenQuota(realm, estimatedTokens);
+  if (!quota.allowed) {
+    res.status(429).json({ error: 'TENANT_QUOTA_EXCEEDED', realm, remaining: quota.remaining });
+    return;
+  }
+
+  const request: InferenceExecutionRequest = {
+    schemaVersion: 'camelot.inference-request/1',
+    requestId: body.requestId ?? createInferenceRequestId('bifrost'),
+    tenantId: realm,
+    intent: body.intent ?? { class: 'chat', riskTier: 'low', dataClassification: 'internal' },
+    modelRequirements: body.modelRequirements ?? {},
+    context: body.context ?? { packetRef: 'pkt://bifrost-http', promptHash: 'sha256:http' },
+    execution: body.execution ?? { retryPolicy: 'one_alternate_endpoint' },
+    compiledPrompt: body.compiledPrompt,
+  };
+
+  try {
+    const report = await omniRouter.execute(request);
+    res.status(200).json(report);
+  } catch (err) {
+    const message = err instanceof Error ? err.message : 'inference execution failed';
+    const status = message.startsWith('SENTINEL_BLOCKED') ? 403 : 503;
+    res.status(status).json({ error: message });
+  }
 });
 
 // ── Mesh Topology Endpoints ──
@@ -848,4 +894,4 @@ async function shutdown(signal: string): Promise<void> {
 process.on('SIGTERM', () => void shutdown('SIGTERM'));
 process.on('SIGINT', () => void shutdown('SIGINT'));
 
-export { app, broadcastTopic, server, tenantRegistry, wss };
+export { app, broadcastTopic, omniRouter, server, tenantRegistry, wss };
