@@ -588,4 +588,51 @@ describe('Bifrost HATEOAS / HTMX Router', () => {
     expect(res.text).toContain('MERLIN_OMEGA');
     expect(res.text).toContain('CHAMELEON_TITAN_BRIDGE');
   });
+
+  it('renders Living CloudBrain (50/150-Src Alpha-Omega Distiller) HTMX island & JSON status', async () => {
+    const res = await new Promise<{ status: number; text: string; json: Record<string, unknown> }>(
+      (resolve) => {
+        const server = app.listen(0, async () => {
+          const addr = server.address();
+          const port = typeof addr === 'object' && addr ? addr.port : 0;
+          const htmlResp = await fetch(`http://127.0.0.1:${port}/htmx/living-cloudbrain`);
+          const text = await htmlResp.text();
+          const apiResp = await fetch(`http://127.0.0.1:${port}/htmx/api/living-cloudbrain/status`);
+          const json = (await apiResp.json()) as Record<string, unknown>;
+          server.close(() => resolve({ status: htmlResp.status, text, json }));
+        });
+      },
+    );
+
+    expect(res.status).toBe(200);
+    expect(res.text).toContain('living-cloudbrain-island');
+    expect(res.text).toContain('VKG_42D9316FD5454396');
+    expect(res.text).toContain('//alpha-omega distiller');
+    expect(res.json.status).toBe('LIVING_CLOUDBRAIN_OPERATIONAL');
+    expect(res.json.cleanThreshold).toBe(50);
+    expect(res.json.alphaOmegaDistillThreshold).toBe(150);
+  });
+
+  it('renders White-Label VMAX Enterprise Generator HTMX island & JSON status', async () => {
+    const res = await new Promise<{ status: number; text: string; json: Record<string, unknown> }>(
+      (resolve) => {
+        const server = app.listen(0, async () => {
+          const addr = server.address();
+          const port = typeof addr === 'object' && addr ? addr.port : 0;
+          const htmlResp = await fetch(`http://127.0.0.1:${port}/htmx/whitelabel`);
+          const text = await htmlResp.text();
+          const apiResp = await fetch(`http://127.0.0.1:${port}/htmx/api/whitelabel/status`);
+          const json = (await apiResp.json()) as Record<string, unknown>;
+          server.close(() => resolve({ status: htmlResp.status, text, json }));
+        });
+      },
+    );
+
+    expect(res.status).toBe(200);
+    expect(res.text).toContain('whitelabel-vmax-island');
+    expect(res.text).toContain('VMAX Sovereign Decentralized Enterprise');
+    expect(res.text).toContain('POST /v1/whitelabel/generate');
+    expect(res.json.status).toBe('WHITELABEL_VMAX_GENERATOR_READY');
+    expect(res.json.blueprintsCount).toBe(3);
+  });
 });
