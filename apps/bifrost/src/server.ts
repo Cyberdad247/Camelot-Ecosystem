@@ -41,6 +41,13 @@ import {
 } from './tenants';
 import { runEcosystemTriage } from './triage';
 import { createVpsMaxHubRouter } from './vpsmax_hub';
+import { WhiteLabelEnterpriseGenerator, createWhiteLabelRouter } from './whitelabel/generator';
+import {
+  OpenNotebookMemoryCiCd,
+  WorldTreeLivingOptimizer,
+  createEnvironmentWorldTreeCascade,
+  createWorldTreeRouter,
+} from './worldtree';
 
 // WebSocket carrying the heartbeat flag and HiveIDE/VFS topic subscriptions.
 interface LiveSocket extends WebSocket {
@@ -180,6 +187,53 @@ app.use(
     getNodes: () => TAILSCALE_MESH_NODES,
   }),
 );
+const worldTreeCascade = createEnvironmentWorldTreeCascade();
+const sweepIntervalMs = Number.parseInt(process.env.WORLDTREE_SWEEP_INTERVAL_MS ?? '0', 10);
+const worldTreeOptimizer = new WorldTreeLivingOptimizer(worldTreeCascade, {
+  sweepIntervalMs: Number.isFinite(sweepIntervalMs) && sweepIntervalMs > 0 ? sweepIntervalMs : 0,
+  onEvent: (eventType, payload) => {
+    broadcastTopic('worldtree', JSON.stringify({ type: eventType, payload }));
+  },
+});
+const cicdIntervalMs = Number.parseInt(process.env.WORLDTREE_CICD_INTERVAL_MS ?? '0', 10);
+const worldTreeMemoryCiCd = new OpenNotebookMemoryCiCd(worldTreeCascade, worldTreeOptimizer, {
+  intervalMs: Number.isFinite(cicdIntervalMs) && cicdIntervalMs > 0 ? cicdIntervalMs : 0,
+  onEvent: (eventType, payload) => {
+    broadcastTopic('worldtree', JSON.stringify({ type: eventType, payload }));
+  },
+});
+app.use(
+  '/v1/worldtree',
+  createWorldTreeRouter(worldTreeCascade, {
+    requireOperator,
+    optimizer: worldTreeOptimizer,
+    memoryCiCd: worldTreeMemoryCiCd,
+    onEvent: (eventType, payload) => {
+      broadcastTopic('worldtree', JSON.stringify({ type: eventType, payload }));
+    },
+  }),
+);
+const whiteLabelGenerator = new WhiteLabelEnterpriseGenerator(tenantRegistry, worldTreeCascade);
+app.use(
+  '/v1/whitelabel',
+  createWhiteLabelRouter(whiteLabelGenerator, {
+    requireOperator,
+    onGenerated: (bundle) => {
+      broadcastTopic(
+        'vmax',
+        JSON.stringify({
+          type: 'VMAX_WHITELABEL_GENERATED',
+          payload: {
+            realm: bundle.realm,
+            brandName: bundle.brandName,
+            blueprintId: bundle.blueprintId,
+            alexandriaSeal: bundle.alexandriaSeal,
+          },
+        }),
+      );
+    },
+  }),
+);
 
 // ── Static Camelot-OS VMAX PWA Ecosystem Shell (Hybrid Approach 1+) ──
 // Serves the Vite-built VMAX PWA bundle directly from Bifrost (:3001) on the
@@ -304,12 +358,36 @@ app.get(['/api/bifrost/9router/health', '/v1/9router/health'], async (_req, res)
   });
 });
 
+app.get(['/api/bifrost/worldtree/health'], (_req, res) => {
+  const status = worldTreeCascade.getStatus();
+  res.status(200).json({
+    status: 'ok',
+    worldTreeRootUuid: status.worldTreeRootUuid,
+    tiers: {
+      tier1_flash: status.tiers.tier1_flash.status,
+      tier2_vector: status.tiers.tier2_vector.status,
+      tier3_vfs: status.tiers.tier3_vfs.status,
+      tier4_cloudbrain: status.tiers.tier4_cloudbrain.status,
+    },
+    manifestNotebooks: status.manifest.totalNotebooks,
+    tokenReductionPct: status.metrics.tokenReductionPct,
+  });
+});
+
 app.get('/v1/inference/registry', requireOperator, (_req, res) => {
   res.status(200).json(omniRouter.snapshot());
 });
 
 app.post('/v1/inference/execute', requireOperator, async (req, res) => {
-  const body = (req.body ?? {}) as Partial<InferenceExecutionRequest>;
+  const body = (req.body ?? {}) as Partial<InferenceExecutionRequest> & {
+    worldTreeContext?: {
+      enabled?: boolean;
+      knightId?: string;
+      category?: string;
+      topK?: number;
+      maxTier?: 1 | 2 | 3 | 4;
+    };
+  };
   if (!body.compiledPrompt || typeof body.compiledPrompt !== 'string') {
     res.status(400).json({ error: 'INVALID_REQUEST', message: 'compiledPrompt is required' });
     return;
@@ -323,6 +401,53 @@ app.post('/v1/inference/execute', requireOperator, async (req, res) => {
     return;
   }
 
+  let compiledPrompt = body.compiledPrompt;
+  let worldTreeMeta:
+    | {
+        queryId: string;
+        resolvedTier: string;
+        cacheHit: boolean;
+        airGapped: boolean;
+        hitsCount: number;
+        matchedNotebookUuid?: string;
+      }
+    | undefined;
+
+  const shouldHydrateWorldTree =
+    Boolean(body.worldTreeContext?.enabled) ||
+    Boolean(body.worldTreeContext?.knightId) ||
+    Boolean(body.context?.packetRef?.startsWith('vfs://worldtree/'));
+
+  if (shouldHydrateWorldTree) {
+    const wtResult = await worldTreeCascade.query({
+      query: body.compiledPrompt,
+      knightId: body.worldTreeContext?.knightId,
+      category: body.worldTreeContext?.category,
+      tenantId: realm,
+      dataClassification: body.intent?.dataClassification,
+      maxTier: body.worldTreeContext?.maxTier ?? 3,
+      topK: body.worldTreeContext?.topK ?? 3,
+    });
+    worldTreeMeta = {
+      queryId: wtResult.queryId,
+      resolvedTier: wtResult.resolvedTier,
+      cacheHit: wtResult.cacheHit,
+      airGapped: wtResult.airGapped,
+      hitsCount: wtResult.hits.length,
+      matchedNotebookUuid: wtResult.matchedNotebook?.canonical_uuid ?? wtResult.matchedNotebook?.id,
+    };
+    if (wtResult.hits.length > 0) {
+      const contextBlock = wtResult.hits
+        .map(
+          (h, i) =>
+            `[WT#${i + 1} ${h.tier} ${h.source}] ${h.title ? `${h.title}: ` : ''}${h.content}`,
+        )
+        .join('\n')
+        .slice(0, 3000);
+      compiledPrompt = `[WORLDTREE_CLOUDBRAIN_CONTEXT]\n${contextBlock}\n[/WORLDTREE_CLOUDBRAIN_CONTEXT]\n\n${body.compiledPrompt}`;
+    }
+  }
+
   const request: InferenceExecutionRequest = {
     schemaVersion: 'camelot.inference-request/1',
     requestId: body.requestId ?? createInferenceRequestId('bifrost'),
@@ -331,12 +456,12 @@ app.post('/v1/inference/execute', requireOperator, async (req, res) => {
     modelRequirements: body.modelRequirements ?? {},
     context: body.context ?? { packetRef: 'pkt://bifrost-http', promptHash: 'sha256:http' },
     execution: body.execution ?? { retryPolicy: 'one_alternate_endpoint' },
-    compiledPrompt: body.compiledPrompt,
+    compiledPrompt,
   };
 
   try {
     const report = await omniRouter.execute(request);
-    res.status(200).json(report);
+    res.status(200).json(worldTreeMeta ? { ...report, worldTree: worldTreeMeta } : report);
   } catch (err) {
     const message = err instanceof Error ? err.message : 'inference execution failed';
     const status = message.startsWith('SENTINEL_BLOCKED') ? 403 : 503;
@@ -894,4 +1019,15 @@ async function shutdown(signal: string): Promise<void> {
 process.on('SIGTERM', () => void shutdown('SIGTERM'));
 process.on('SIGINT', () => void shutdown('SIGINT'));
 
-export { app, broadcastTopic, omniRouter, server, tenantRegistry, wss };
+export {
+  app,
+  broadcastTopic,
+  omniRouter,
+  server,
+  tenantRegistry,
+  whiteLabelGenerator,
+  worldTreeCascade,
+  worldTreeMemoryCiCd,
+  worldTreeOptimizer,
+  wss,
+};

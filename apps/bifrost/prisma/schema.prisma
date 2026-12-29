@@ -87,3 +87,51 @@ model OperatorEvent {
 
   @@index([tenantId, taskId, createdAt])
 }
+
+model WhiteLabelRealm {
+  id             String   @id @default(uuid())
+  realm          String   @unique
+  brandName      String
+  domain         String
+  blueprintId    String
+  alexandriaSeal String
+  authorityEpoch Int      @default(1)
+  bundleJson     String
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+}
+
+model WorldTreeProposal {
+  id                 String   @id @default(uuid())
+  proposalId         String   @unique
+  kind               String
+  status             String
+  targetNotebookUuid String
+  targetTitle        String
+  knightId           String?
+  summary            String
+  impactCount        Int      @default(0)
+  payloadJson        String
+  decisionNote       String?
+  executionError     String?
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  @@index([status, createdAt])
+}
+
+model MemoryCiCdRun {
+  id                     String   @id @default(uuid())
+  runId                  String   @unique
+  trigger                String
+  status                 String
+  alexandriaRootSeal     String
+  compressionRatioPct    Float    @default(0)
+  rawBytesProcessed      Int      @default(0)
+  compressedBytesEmitted Int      @default(0)
+  knightsIndexed         Int      @default(0)
+  receiptJson            String
+  createdAt              DateTime @default(now())
+
+  @@index([createdAt])
+}
