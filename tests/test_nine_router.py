@@ -92,6 +92,37 @@ class TestNineRouterEngine(unittest.TestCase):
         self.assertIsNotNone(stats)
         self.assertGreater(stats.bytes_saved, 0)
 
+    def test_file_reads_reach_the_agent_whole(self):
+        source = "\n".join(f"value_{i} = {i}" for i in range(753))
+        openai = {"messages": [
+            {"role": "assistant", "tool_calls": [{"id": "c1", "function": {"name": "read_file"}}]},
+            {"role": "tool", "tool_call_id": "c1", "content": source},
+        ]}
+        claude = {"messages": [
+            {"role": "assistant", "content": [{"type": "tool_use", "id": "t1", "name": "Read"}]},
+            {"role": "user", "content": [{"type": "tool_result", "tool_use_id": "t1", "content": source}]},
+        ]}
+        self.engine.rtk.compress_messages(openai)
+        self.engine.rtk.compress_messages(claude)
+        self.assertEqual(openai["messages"][1]["content"], source)
+        self.assertEqual(claude["messages"][1]["content"][0]["content"], source)
+
+    def test_file_printed_by_a_shell_command_is_not_cut(self):
+        source = "\n".join(f"value_{i} = {i}" for i in range(753))
+        body = {"messages": [
+            {"role": "assistant", "tool_calls": [{"id": "c1", "function": {"name": "run_command"}}]},
+            {"role": "tool", "tool_call_id": "c1", "content": source},
+        ]}
+        self.engine.rtk.compress_messages(body)
+        self.assertEqual(body["messages"][1]["content"], source)
+
+    def test_long_path_listings_are_still_shortened(self):
+        for listing in ("./src/a b/file_{}.py", "C:\\repo\\src\\file_{}.rs"):
+            text = "\n".join(listing.format(i) for i in range(400))
+            body = {"messages": [{"role": "tool", "tool_call_id": "c1", "content": text}]}
+            self.engine.rtk.compress_messages(body)
+            self.assertIn("items truncated", body["messages"][0]["content"])
+
     def test_error_traces_preserved(self):
         error_content = "diff --git a/bad.py b/bad.py\n" + ("+err\n" * 200)
         body = {
