@@ -245,7 +245,7 @@ export function FileDriverExplorer() {
     }
 
     triggerHaptic(10);
-    playSpatialTone(587.33, 'sine', 0.05, 0.08); // D5 high tactical click
+    playSpatialTone(0.5, 587.33, 50, 'sine'); // D5 high tactical click
     setSelectedFile(node);
     setEditedContent(node.content || '');
     setEditMode(false);
@@ -277,7 +277,7 @@ export function FileDriverExplorer() {
 
     setSelectedFile(updatedNode);
     setEditMode(false);
-    playSpatialTone(880, 'sine', 0.1, 0.12); // A5 success chime
+    playSpatialTone(0.5, 880, 100, 'sine'); // A5 success chime
     triggerHaptic(20);
   };
 
