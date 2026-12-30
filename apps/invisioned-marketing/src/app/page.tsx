@@ -2,7 +2,8 @@
 
 export const dynamic = 'force-dynamic';
 
-import React, { useState } from 'react';
+import type React from 'react';
+import { useState } from 'react';
 import { ClientOraclePortal } from '../components/ClientOraclePortal';
 import { HolographicClientOracle } from '../components/HolographicClientOracle';
 import { InteractiveB2BProposal } from '../components/InteractiveB2BProposal';
@@ -39,7 +40,22 @@ const TABS: TabConfig[] = [
 ];
 
 export default function InvisionedMarketingHome() {
-  const [activeTab, setActiveTab] = useState<ModuleTab>('command');
+  const [activeTab, setActiveTab] = useState<ModuleTab>('midas');
+
+  const handleTabKeyDown = (e: React.KeyboardEvent<HTMLButtonElement>, index: number) => {
+    if (e.nativeEvent.isComposing) return;
+    let nextIndex: number | null = null;
+    if (e.key === 'ArrowRight') nextIndex = (index + 1) % TABS.length;
+    else if (e.key === 'ArrowLeft') nextIndex = (index - 1 + TABS.length) % TABS.length;
+    else if (e.key === 'Home') nextIndex = 0;
+    else if (e.key === 'End') nextIndex = TABS.length - 1;
+    if (nextIndex !== null) {
+      e.preventDefault();
+      const nextTab = TABS[nextIndex];
+      setActiveTab(nextTab.id);
+      document.getElementById(`tab-${nextTab.id}`)?.focus();
+    }
+  };
 
   return (
     <div className="min-h-screen bg-[#0B0B0E] text-slate-100 flex flex-col font-mono selection:bg-[#D4AF37]/30 selection:text-[#D4AF37]">
@@ -50,7 +66,7 @@ export default function InvisionedMarketingHome() {
             IM
           </div>
           <div>
-            <div className="text-[10px] text-[#9D4EDD] font-bold tracking-widest uppercase">
+            <div className="text-[10px] text-[#D4AF37]/80 font-bold tracking-widest uppercase">
               CAMELOT-OS // ENTERPRISE SOVEREIGN DEPLOYMENT
             </div>
             <h1 className="text-lg md:text-xl font-black text-slate-100 uppercase tracking-tight">
@@ -71,15 +87,25 @@ export default function InvisionedMarketingHome() {
       </header>
 
       {/* Navigation Tabs */}
-      <nav className="bg-black/80 border-b border-slate-800 px-6 py-2 overflow-x-auto">
-        <div className="flex gap-2 min-w-max">
-          {TABS.map((tab) => {
+      <nav
+        aria-label="Invisioned Marketing Workspaces"
+        className="bg-black/80 border-b border-slate-800 px-6 py-2 overflow-x-auto"
+      >
+        <div role="tablist" aria-label="Module selection" className="flex gap-2 min-w-max">
+          {TABS.map((tab, index) => {
             const isActive = activeTab === tab.id;
             return (
               <button
                 key={tab.id}
+                id={`tab-${tab.id}`}
+                type="button"
+                role="tab"
+                aria-selected={isActive}
+                aria-controls={`panel-${tab.id}`}
+                tabIndex={isActive ? 0 : -1}
                 onClick={() => setActiveTab(tab.id)}
-                className={`px-4 py-2 text-xs font-bold uppercase transition-all flex items-center gap-2 border ${
+                onKeyDown={(e) => handleTabKeyDown(e, index)}
+                className={`px-4 py-2 text-xs font-bold uppercase transition-all flex items-center gap-2 border focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#D4AF37] ${
                   isActive
                     ? 'border-[#D4AF37] bg-[#D4AF37]/10 text-[#D4AF37] shadow-[2px_2px_0px_#D4AF37]'
                     : 'border-slate-800 bg-[#121217] text-slate-400 hover:text-slate-200 hover:border-slate-700'
@@ -100,7 +126,12 @@ export default function InvisionedMarketingHome() {
       </nav>
 
       {/* Main Workspace Mount */}
-      <main className="flex-1 p-6 max-w-7xl w-full mx-auto space-y-6">
+      <main
+        id={`panel-${activeTab}`}
+        role="tabpanel"
+        aria-labelledby={`tab-${activeTab}`}
+        className="flex-1 p-6 max-w-7xl w-full mx-auto space-y-6"
+      >
         <WebGpuNeuralAccelerator />
         {activeTab === 'midas' && <MidasLeadCapture />}
         {activeTab === 'command' && <SovereignCommandDashboard />}

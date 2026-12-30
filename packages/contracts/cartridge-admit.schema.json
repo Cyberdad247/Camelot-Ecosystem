@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://camelot-os/schemas/cartridge-admit.schema.json",
+  "title": "Cartridge Admit Event",
+  "description": "Insert-time verification event. Any failure rejects, emits camelot-cartridge-reject/1, and reroutes to Hopper.",
+  "type": "object",
+  "required": ["schema_version", "doc_ref", "pill_ref", "epoch", "node_id"],
+  "properties": {
+    "schema_version": { "const": "camelot-cartridge-admit/1" },
+    "doc_ref": { "type": "string", "pattern": "^camelot-cartridge-doc/NB_[0-9]{2}$" },
+    "pill_ref": { "type": "string", "pattern": "^camelot-cartridge-pill/NB_[0-9]{2}$" },
+    "epoch": { "type": "integer", "minimum": 0 },
+    "node_id": { "type": "string" },
+    "receipt_hash": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" },
+    "prev_hash": { "type": "string" },
+    "is_genesis": { "type": "boolean" },
+    "tenant_id": { "type": "string" },
+    "issuer": { "type": "string" }
+  },
+  "additionalProperties": false
+}

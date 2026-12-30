@@ -1,0 +1,59 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://camelot-os/schemas/excalibur-approval.schema.json",
+  "title": "Excalibur Human Approval — WebAuthn Bound to Effect Manifest",
+  "description": "Human approval bound to an effect manifest hash via a hardware-backed WebAuthn assertion. The challenge MUST equal base64url(effect_manifest_hash). TTL <= 300s. Any compliant hardware-backed authenticator qualifies; the S26 is a reference implementation, not a requirement.",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "approval_id",
+    "effect_manifest_hash",
+    "webauthn_assertion",
+    "attestation",
+    "approver_subject",
+    "epoch",
+    "issued_at",
+    "expires_at"
+  ],
+  "properties": {
+    "schema_version": { "const": "camelot-excalibur-approval/1" },
+    "approval_id": { "type": "string" },
+    "effect_manifest_hash": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "description": "SHA-256 over RFC-8785-JCS(effect_manifest). MUST equal WebAuthn challenge."
+    },
+    "webauthn_assertion": {
+      "type": "object",
+      "required": ["credential_id", "authenticator_data", "client_data_json", "signature"],
+      "properties": {
+        "credential_id": { "type": "string" },
+        "authenticator_data": { "type": "string" },
+        "client_data_json": {
+          "type": "string",
+          "description": "clientDataJSON.challenge MUST decode to base64url(effect_manifest_hash)."
+        },
+        "signature": { "type": "string" }
+      },
+      "additionalProperties": false
+    },
+    "attestation": {
+      "type": "object",
+      "required": ["format", "aaguid", "hardware_backed", "verified"],
+      "properties": {
+        "format": { "type": "string", "enum": ["packed", "tpm", "android-key"] },
+        "aaguid": { "type": "string" },
+        "hardware_backed": { "type": "boolean" },
+        "verified": { "type": "boolean" }
+      },
+      "additionalProperties": false
+    },
+    "approver_subject": { "type": "string" },
+    "epoch": { "type": "integer" },
+    "issued_at": { "type": "string", "format": "date-time" },
+    "expires_at": { "type": "string", "format": "date-time", "description": "issued_at + <=300s." },
+    "tenant_id": { "type": "string" },
+    "issuer": { "type": "string" }
+  },
+  "additionalProperties": false
+}

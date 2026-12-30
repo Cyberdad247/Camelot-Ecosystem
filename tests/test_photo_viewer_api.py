@@ -10,13 +10,25 @@ from __future__ import annotations
 
 import base64
 import io
+import sys
 from pathlib import Path
 
-import bcrypt
-import gradio_photo_viewer as spv
 import pytest
-from fastapi.testclient import TestClient
-from PIL import Image as PILImage
+
+# The app under test lives in tools/secret-photo-viewer/ (not on sys.path
+# by default) and pulls optional heavy deps; skip cleanly at collection
+# instead of raising ModuleNotFoundError for the whole session.
+_VIEWER_DIR = Path(__file__).resolve().parent.parent / "tools" / "secret-photo-viewer"
+if _VIEWER_DIR.is_dir() and str(_VIEWER_DIR) not in sys.path:
+    sys.path.insert(0, str(_VIEWER_DIR))
+
+try:
+    import bcrypt
+    import gradio_photo_viewer as spv
+    from fastapi.testclient import TestClient
+    from PIL import Image as PILImage
+except ImportError as _exc:  # pragma: no cover - environment-dependent
+    pytest.skip(f"photo-viewer dependencies unavailable: {_exc}", allow_module_level=True)
 
 
 def _sized_image_bytes(size: tuple[int, int] = (400, 400)) -> bytes:

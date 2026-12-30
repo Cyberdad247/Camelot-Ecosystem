@@ -129,3 +129,96 @@ func writeTempToonEvidence(t *testing.T) string {
 	}
 	return path
 }
+
+func TestLoadToonEvidenceCachesByModTimeAndRefreshesOnUpdate(t *testing.T) {
+	path := writeTempToonEvidence(t)
+	first, err := loadToonEvidence(path)
+	if err != nil || first == nil {
+		t.Fatalf("first load failed: %v", err)
+	}
+	second, err := loadToonEvidence(path)
+	if err != nil || second != first {
+		t.Fatalf("expected cached pointer reuse on unchanged file")
+	}
+
+	// Update file with a new size & modtime to verify cache invalidation.
+	updated := toonEvidence{
+		Status:        "COMPILED",
+		Spec:          "v3.3",
+		EvidenceClass: "confirmed",
+		BytesToon:     2048,
+		ReductionPct:  61.5,
+		SHA256:        "def456-updated",
+	}
+	data, err := json.Marshal(updated)
+	if err != nil {
+		t.Fatalf("marshal updated evidence failed: %v", err)
+	}
+	if err := os.WriteFile(path, data, 0o600); err != nil {
+		t.Fatalf("write updated evidence failed: %v", err)
+	}
+	future := time.Now().Add(2 * time.Second)
+	_ = os.Chtimes(path, future, future)
+
+	third, err := loadToonEvidence(path)
+	if err != nil || third == nil {
+		t.Fatalf("third load failed: %v", err)
+	}
+	if third.SHA256 != "def456-updated" {
+		t.Fatalf("expected updated sha, got %q", third.SHA256)
+	}
+}
+
+func TestProxyRequestRejectsOversizedBodyWith413(t *testing.T) {
+	upstream := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		w.WriteHeader(http.StatusOK)
+	}))
+	defer upstream.Close()
+
+	cfg := config{
+		UpstreamURL:    upstream.URL,
+		RequestTimeout: time.Second,
+	}
+	client := &http.Client{Timeout: cfg.RequestTimeout}
+	oversized := strings.Repeat("a", int(maxProxyBodyBytes)+128)
+	req := httptest.NewRequest(http.MethodPost, "/v1/agent/dispatch", strings.NewReader(oversized))
+	req.Header.Set("Authorization", "Bearer inbound")
+	rec := httptest.NewRecorder()
+
+	proxyRequest(rec, req, client, cfg, "/agent/dispatch")
+
+	if rec.Code != http.StatusRequestEntityTooLarge {
+		t.Fatalf("expected 413 RequestEntityTooLarge, got %d: %s", rec.Code, rec.Body.String())
+	}
+}
+
+func TestCloudBrainResolverHotReload(t *testing.T) {
+	root := t.TempDir()
+	tissueDir := filepath.Join(root, "03_VAULT", "runtime_state", "open_notebook")
+	if err := os.MkdirAll(tissueDir, 0o755); err != nil {
+		t.Fatalf("mkdir failed: %v", err)
+	}
+
+	resolver := NewCloudBrainResolver(root)
+	if binding := resolver.Resolve("GEOMETRA_OMEGA"); !binding.FallbackToWorldTree {
+		t.Fatalf("expected fallback before tissue exists")
+	}
+
+	tissuePath := filepath.Join(tissueDir, "geometra_omega_tissue.json")
+	tissue := `[{"knight_id":"GEOMETRA_OMEGA","cloudbrain_uuid":"61e7e60b-af76-48ab-a8cf-72ccac4cc0ac"}]`
+	if err := os.WriteFile(tissuePath, []byte(tissue), 0o600); err != nil {
+		t.Fatalf("write tissue failed: %v", err)
+	}
+
+	count := resolver.Reload()
+	if count == 0 {
+		t.Fatalf("expected non-zero bindings after reload")
+	}
+	binding := resolver.Resolve("GEOMETRA_OMEGA")
+	if binding.FallbackToWorldTree {
+		t.Fatalf("expected live binding after reload, got fallback")
+	}
+	if binding.CloudBrainUUID != "61e7e60b-af76-48ab-a8cf-72ccac4cc0ac" {
+		t.Fatalf("unexpected uuid %q", binding.CloudBrainUUID)
+	}
+}

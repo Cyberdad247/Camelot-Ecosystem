@@ -1,0 +1,55 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://camelot-os/schemas/skill-crystal.schema.json",
+  "title": "SKILL.md Crystal — Proposal with Admission Gate",
+  "description": "Admission-gated self-enhancement. A Knight may never self-admit. Capability-expanding crystals cannot be ADMITTED without a Sentinel signature and an epoch bump.",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "crystal_id",
+    "knight_id",
+    "proposed_by",
+    "proposed_at",
+    "domain",
+    "capability_delta",
+    "expands_capability",
+    "admission_state",
+    "epoch"
+  ],
+  "properties": {
+    "schema_version": { "const": "camelot-skill-crystal/1" },
+    "crystal_id": { "type": "string" },
+    "knight_id": { "type": "string" },
+    "proposed_by": { "type": "string", "enum": ["knight", "squire", "operator"] },
+    "proposed_at": { "type": "string", "format": "date-time" },
+    "domain": { "type": "string" },
+    "capability_delta": { "type": "array", "items": { "type": "string" } },
+    "expands_capability": { "type": "boolean" },
+    "admission_state": {
+      "type": "string",
+      "enum": ["PROPOSED", "UNDER_REVIEW", "ADMITTED", "REJECTED", "REVOKED"]
+    },
+    "admitted_by": { "type": "string" },
+    "admission_signature": { "type": "string" },
+    "epoch": { "type": "integer" },
+    "epoch_bump_attached": { "type": "boolean" },
+    "tenant_id": { "type": "string" },
+    "issuer": { "type": "string" }
+  },
+  "allOf": [
+    {
+      "if": {
+        "required": ["expands_capability", "admission_state"],
+        "properties": {
+          "expands_capability": { "const": true },
+          "admission_state": { "const": "ADMITTED" }
+        }
+      },
+      "then": {
+        "required": ["admission_signature", "admitted_by"],
+        "description": "An expanding crystal may only reach ADMITTED with an admitter and a signature. That the admitter is a Sentinel principal and that an epoch bump accompanies the change are enforced by the admission admitter, which reports the precise reason."
+      }
+    }
+  ],
+  "additionalProperties": false
+}

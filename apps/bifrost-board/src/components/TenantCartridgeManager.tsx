@@ -3,7 +3,14 @@
 // Compatible with lucide-react
 
 import { CheckCircle2, Cpu, Database, Lock, Plus, Server, X, Zap } from 'lucide-react';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
+import {
+  type BifrostTenant,
+  fetchTenants,
+  provisionTenant,
+  rotateTenantKey,
+  syncTenantCartridges,
+} from '../lib/bifrostClient';
 
 export interface CartridgeDescriptor {
   id: string;
@@ -61,9 +68,60 @@ export const AVAILABLE_CARTRIDGES: CartridgeDescriptor[] = [
 export const MAX_RAM_ENVELOPE = 512; // 512MB Strict Worker / WASM Limit
 
 export function TenantCartridgeManager() {
+  const [tenants, setTenants] = useState<BifrostTenant[]>([]);
+  const [selectedRealm, setSelectedRealm] = useState<string>('sovereign-root');
+  const [liveSynced, setLiveSynced] = useState<boolean>(false);
   const [activeCartridges, setActiveCartridges] = useState<string[]>(['crt_01', 'crt_02']);
   const [evictedNotice, setEvictedNotice] = useState<string | null>(null);
   const [isSwapping, setIsSwapping] = useState<boolean>(false);
+  const [showProvision, setShowProvision] = useState<boolean>(false);
+  const [newRealm, setNewRealm] = useState<string>('');
+  const [newName, setNewName] = useState<string>('');
+  const [newTier, setNewTier] = useState<'shared' | 'sovereign'>('shared');
+
+  const handleProvision = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const realm = newRealm.trim().toLowerCase();
+    const name = newName.trim();
+    if (!realm || !name) return;
+    const created = await provisionTenant({ realm, name, tier: newTier, ramCeilingMb: 512 });
+    if (created) {
+      setTenants((prev) => [...prev, created]);
+      setSelectedRealm(created.realm);
+      setActiveCartridges(created.activeCartridges);
+      setLiveSynced(true);
+      setEvictedNotice(`[TENANT PROVISIONED]: Realm '${created.realm}' (${created.tier}) active with isolated signing key.`);
+    } else {
+      setEvictedNotice(`[LOCAL MODE]: Unable to reach /v1/tenants — check VITE_OPERATOR_TOKEN.`);
+    }
+    setNewRealm('');
+    setNewName('');
+    setShowProvision(false);
+  };
+
+  const handleRotateKey = async () => {
+    const rotated = await rotateTenantKey(selectedRealm);
+    if (rotated) {
+      setEvictedNotice(`[KEY ROTATED]: Realm '${rotated.realm}' signing key rotated at ${rotated.rotatedAt} (raw secret air-gapped).`);
+    } else {
+      setEvictedNotice(`[LOCAL MODE]: Key rotation requires live authenticated Bifrost /v1/tenants.`);
+    }
+  };
+
+  useEffect(() => {
+    let active = true;
+    void fetchTenants().then((list) => {
+      if (!active || !list || list.length === 0) return;
+      setTenants(list);
+      setLiveSynced(true);
+      const current = list.find((t) => t.realm === selectedRealm) ?? list[0];
+      setSelectedRealm(current.realm);
+      setActiveCartridges(current.activeCartridges);
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const currentRam = activeCartridges.reduce((acc, id) => {
     const cart = AVAILABLE_CARTRIDGES.find((c) => c.id === id);
@@ -72,53 +130,67 @@ export function TenantCartridgeManager() {
 
   const ramPercentage = Math.min(100, Math.round((currentRam / MAX_RAM_ENVELOPE) * 100));
 
-  const handleToggleCartridge = (id: string) => {
-    if (activeCartridges.includes(id)) {
-      setActiveCartridges((prev) => prev.filter((cId) => cId !== id));
-      setEvictedNotice(null);
-      return;
-    }
-
-    const targetCart = AVAILABLE_CARTRIDGES.find((c) => c.id === id);
-    if (!targetCart) return;
-
+  const applyCartridgeUpdate = async (nextIds: string[]) => {
     setIsSwapping(true);
     setEvictedNotice(null);
 
-    setTimeout(() => {
-      let updated = [...activeCartridges, id];
-      let newRam = updated.reduce((acc, cId) => {
+    if (liveSynced) {
+      const remote = await syncTenantCartridges(selectedRealm, nextIds);
+      if (remote) {
+        setActiveCartridges(remote.tenant.activeCartridges);
+        setTenants((prev) =>
+          prev.map((t) => (t.realm === remote.tenant.realm ? remote.tenant : t)),
+        );
+        setIsSwapping(false);
+        if (remote.evicted.length > 0) {
+          setEvictedNotice(
+            `[BIFROST LRU EVICTION]: Evicted ${remote.evicted.join(', ')} on realm '${selectedRealm}'.`,
+          );
+        }
+        return;
+      }
+    }
+
+    // Local LRU fallback when Bifrost Control Plane API is offline/unauthenticated.
+    let updated = [...nextIds];
+    let newRam = updated.reduce((acc, cId) => {
+      const c = AVAILABLE_CARTRIDGES.find((item) => item.id === cId);
+      return acc + (c?.ramCost || 0);
+    }, 0);
+
+    const evictedList: string[] = [];
+    while (newRam > MAX_RAM_ENVELOPE && updated.length > 1) {
+      const oldestId = updated[0];
+      const oldestCart = AVAILABLE_CARTRIDGES.find((c) => c.id === oldestId);
+      if (oldestCart) {
+        evictedList.push(oldestCart.name);
+      }
+      updated = updated.slice(1);
+      newRam = updated.reduce((acc, cId) => {
         const c = AVAILABLE_CARTRIDGES.find((item) => item.id === cId);
         return acc + (c?.ramCost || 0);
       }, 0);
+    }
 
-      const evictedList: string[] = [];
-      while (newRam > MAX_RAM_ENVELOPE && updated.length > 1) {
-        const oldestId = updated[0];
-        const oldestCart = AVAILABLE_CARTRIDGES.find((c) => c.id === oldestId);
-        if (oldestCart) {
-          evictedList.push(oldestCart.name);
-        }
-        updated = updated.slice(1);
-        newRam = updated.reduce((acc, cId) => {
-          const c = AVAILABLE_CARTRIDGES.find((item) => item.id === cId);
-          return acc + (c?.ramCost || 0);
-        }, 0);
-      }
+    setActiveCartridges(updated);
+    setIsSwapping(false);
 
-      setActiveCartridges(updated);
-      setIsSwapping(false);
+    if (evictedList.length > 0) {
+      setEvictedNotice(
+        `[LRU EVICTION INTERCEPT]: Evicted ${evictedList.join(', ')} to viking:// persistent block storage. Hardware envelope locked under 512MB.`,
+      );
+    }
+  };
 
-      if (evictedList.length > 0) {
-        setEvictedNotice(
-          `[LRU EVICTION INTERCEPT]: Evicted ${evictedList.join(', ')} to viking:// persistent block storage. Hardware envelope locked under 512MB.`,
-        );
-      }
-    }, 180);
+  const handleToggleCartridge = (id: string) => {
+    const next = activeCartridges.includes(id)
+      ? activeCartridges.filter((cId) => cId !== id)
+      : [...activeCartridges, id];
+    void applyCartridgeUpdate(next);
   };
 
   const handleEvictAll = () => {
-    setActiveCartridges([]);
+    void applyCartridgeUpdate([]);
     setEvictedNotice('All non-essential cartridges unmounted. Working set reset to baseline.');
   };
 
@@ -140,7 +212,49 @@ export function TenantCartridgeManager() {
           </p>
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-3">
+          {tenants.length > 0 && (
+            <select
+              aria-label="Select tenant realm"
+              value={selectedRealm}
+              onChange={(e) => {
+                const nextRealm = e.target.value;
+                setSelectedRealm(nextRealm);
+                const found = tenants.find((t) => t.realm === nextRealm);
+                if (found) setActiveCartridges(found.activeCartridges);
+              }}
+              className="px-2.5 py-1.5 bg-[#0B0B0E] border border-camelot-gold/40 text-camelot-gold font-mono text-xs rounded"
+            >
+              {tenants.map((t) => (
+                <option key={t.realm} value={t.realm}>
+                  {t.realm} ({t.tier})
+                </option>
+              ))}
+            </select>
+          )}
+          <span
+            className={`px-2.5 py-1.5 border font-mono text-[10px] uppercase tracking-wider ${
+              liveSynced
+                ? 'border-emerald-500/40 text-emerald-400 bg-emerald-950/30'
+                : 'border-slate-700 text-slate-400 bg-[#0B0B0E]'
+            }`}
+          >
+            {liveSynced ? `LIVE: ${selectedRealm}` : 'LOCAL SIM'}
+          </span>
+          <button
+            type="button"
+            onClick={() => setShowProvision((prev) => !prev)}
+            className="px-3 py-1.5 bg-[#0B0B0E] hover:bg-camelot-gold/10 border border-camelot-gold/50 text-camelot-gold font-mono text-xs uppercase tracking-wider transition-all"
+          >
+            + PROVISION TENANT
+          </button>
+          <button
+            type="button"
+            onClick={() => void handleRotateKey()}
+            className="px-3 py-1.5 bg-[#0B0B0E] hover:bg-emerald-500/10 border border-slate-700 hover:border-emerald-500/50 text-slate-300 font-mono text-xs uppercase tracking-wider transition-all"
+          >
+            ROTATE KEY
+          </button>
           <button
             type="button"
             onClick={handleEvictAll}
@@ -153,6 +267,53 @@ export function TenantCartridgeManager() {
           </span>
         </div>
       </header>
+
+      {showProvision && (
+        <form
+          onSubmit={(e) => void handleProvision(e)}
+          className="mb-6 p-4 bg-[#121217] border border-camelot-gold/40 rounded-xl flex flex-wrap items-end gap-3"
+        >
+          <label className="flex flex-col gap-1 text-[10px] font-mono text-slate-400 uppercase">
+            Realm Slug
+            <input
+              type="text"
+              required
+              placeholder="headartworks"
+              value={newRealm}
+              onChange={(e) => setNewRealm(e.target.value)}
+              className="px-2.5 py-1.5 bg-[#0B0B0E] border border-slate-700 text-white text-xs rounded"
+            />
+          </label>
+          <label className="flex flex-col gap-1 text-[10px] font-mono text-slate-400 uppercase">
+            Tenant Display Name
+            <input
+              type="text"
+              required
+              placeholder="Head Artworks"
+              value={newName}
+              onChange={(e) => setNewName(e.target.value)}
+              className="px-2.5 py-1.5 bg-[#0B0B0E] border border-slate-700 text-white text-xs rounded"
+            />
+          </label>
+          <label className="flex flex-col gap-1 text-[10px] font-mono text-slate-400 uppercase">
+            Tier
+            <select
+              value={newTier}
+              onChange={(e) => setNewTier(e.target.value as 'shared' | 'sovereign')}
+              className="px-2.5 py-1.5 bg-[#0B0B0E] border border-slate-700 text-white text-xs rounded"
+            >
+              <option value="shared">Shared (4GB cap)</option>
+              <option value="sovereign">Sovereign (8GB cap)</option>
+            </select>
+          </label>
+          <button
+            type="submit"
+            className="px-3 py-1.5 bg-camelot-gold text-black font-mono text-xs font-bold uppercase rounded"
+          >
+            Create Realm
+          </button>
+        </form>
+      )}
 
       {/* Hardware RAM Envelope Gauge Bar */}
       <div className="bg-[#121217] border border-[#2A2A35] rounded-xl p-5 mb-8">

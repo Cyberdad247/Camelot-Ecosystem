@@ -1,0 +1,65 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://camelot-os/schemas/cartridge-doc.schema.json",
+  "title": "Camelot Cartridge — Documentation Truth Object (DL)",
+  "description": "Documentation truth layer for a cartridge. The doc specifies; the pill executes. A doc has no RSS; a pill has no prose. Content-hashed over the compendium markdown set and issuer-signed.",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "cartridge_id",
+    "uuid",
+    "domain",
+    "version",
+    "content_hash",
+    "issuer",
+    "issuer_signature",
+    "epoch_min",
+    "dl_layer",
+    "pill_ref",
+    "governing_knights"
+  ],
+  "properties": {
+    "schema_version": { "const": "camelot-cartridge-doc/1" },
+    "cartridge_id": { "type": "string", "pattern": "^NB_[0-9]{2}$" },
+    "uuid": { "type": "string", "format": "uuid" },
+    "domain": { "type": "string" },
+    "version": { "type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+$" },
+    "content_hash": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "description": "SHA-256 over canonical JCS of the compendium markdown set."
+    },
+    "issuer": { "type": "string", "description": "Principal that published this doc revision." },
+    "issuer_signature": {
+      "type": "string",
+      "description": "Ed25519 signature over content_hash + version + epoch_min."
+    },
+    "epoch_min": { "type": "integer", "minimum": 0 },
+    "dl_layer": { "type": "string", "enum": ["DL0", "DL1", "DL2", "DL3", "DL4", "DL5"] },
+    "pill_ref": {
+      "type": "string",
+      "pattern": "^camelot-cartridge-pill/NB_[0-9]{2}$",
+      "description": "The RP object this doc specifies. Docs do not execute; pills do."
+    },
+    "authority_ref": { "type": "string" },
+    "denied_boundary": { "type": "array", "items": { "type": "string" } },
+    "governing_knights": { "type": "array", "items": { "type": "string" } },
+    "truth_state": {
+      "type": "string",
+      "enum": [
+        "PROVISIONAL",
+        "FIXTURE",
+        "SIMULATED",
+        "OBSERVED",
+        "VERIFIED",
+        "DEGRADED",
+        "STALE",
+        "UNKNOWN",
+        "DENIED",
+        "FAILED"
+      ],
+      "description": "camelot-truth-state/1 states plus PROVISIONAL (compendium default, B6)."
+    }
+  },
+  "additionalProperties": false
+}

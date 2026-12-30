@@ -230,7 +230,12 @@ export function OmniFulfillmentCanvas() {
         />
 
         {/* SVG Bezier Connection Lines */}
-        <svg className="absolute inset-0 w-full h-full pointer-events-none">
+        <svg
+          viewBox="0 0 1000 380"
+          preserveAspectRatio="none"
+          aria-hidden="true"
+          className="absolute inset-0 w-full h-full pointer-events-none"
+        >
           <defs>
             <linearGradient id="edgeGradActive" x1="0%" y1="0%" x2="100%" y2="0%">
               <stop offset="0%" stopColor="#D4AF37" stopOpacity="0.8" />

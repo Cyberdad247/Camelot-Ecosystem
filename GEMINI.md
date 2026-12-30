@@ -85,6 +85,7 @@ All Bifrost Bridge and VFS communications traverse the verified Tailscale mesh:
 3. **Iron Gate**: Changes > 10 lines or > 50MB require explicit human-in-the-loop (HITL) authorization unless already granted.
 4. **Rule 7 Native Pentad + Vulkan 1.4 & Hard No-Python Law**: Strict **0 new `.py` files repo-wide** (no LOC exception) and zero `Python` in project language declarations; 100% Native Pentad (**C++20, Rust, Zig, Go, Mojo**) + **Vulkan 1.4 GPU compute (WGSL/GLSL/SPIR-V)**, or non-Python alternatives (**TypeScript, PowerShell/sh, WASM**) for glue/UI/scripting. Legacy Python is frozen solely for migration/deletion and gated by `crates/camelot-lang-gate`.
 5. **Rule 8 College Sophomore Summary**: Always append a clear "College Sophomore" intuitive summary translating complex distributed concepts into relatable software engineering principles.
+6. **Rule 9 Living Camelot-OS 150-Source Autonomous Alpha-Omega Distiller Law**: Every Living Camelot-OS notebook and CloudBrain hub governed by `ANYA_OMEGA` and `MERLIN_OMEGA` MUST run autonomous cleaning at `50` sources and **autonomously activate `//alpha-omega distiller` (TOON Spec v3.3-PRIME) at `>= 150` sources**, emitting a compressed VKG Crystal and appending its Triple-QFT Symbolect Compression Glyph (`|🧠⊗(⚡💬)⟩ ⟨Ω_ALPHA_OMEGA_DISTILLER:150_SRC ...⟩`) to `vfs/notebooks/a0a4bfb9-e847-4c38-be39-7aee398f0795/Master_Compendium.md`.
 
 ---
 

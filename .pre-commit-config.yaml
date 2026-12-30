@@ -21,6 +21,35 @@
 repos:
   - repo: local
     hooks:
+      - id: detect-staged-secrets
+        name: Block real secrets from being staged
+        description: >-
+          Scans staged CONTENT for high-confidence credential formats
+          (sk-, gsk_, AIza, tskey-, re_, vcp_, mem1_, thk_live_, ctx7sk-,
+          redis://...@, generic key=value) and fails the commit if a
+          real-looking secret is present. Templates (.env.example /
+          *.template) and docs (tier 2 only) are exempt; synthetic
+          scanner-fixture paths are listed in scripts/.secret-gate-allowlist.
+          Shell port of the check_staged_secrets.py reference (Global Law 6
+          forbids committing new .py). Backstop for the 2026-12-22 P0-1
+          finding: root .env held live production credentials. Secrets
+          belong in .env (gitignored) or the OS keyring (bin/camelot_keys.py),
+          never in tracked files.
+        entry: bash scripts/check_staged_secrets.sh
+        language: system
+        pass_filenames: false
+        always_run: true
+      - id: detect-conflict-markers
+        name: Block unresolved merge conflict markers
+        description: >-
+          Fails the commit if any tracked file still contains <<<<<<< or
+          >>>>>>> markers. main once shipped both sides of a conflicted
+          vfs/.../soul.md; this hook stops that locally, and the same
+          script runs as a CI step in harness-gate.yml.
+        entry: bash scripts/check_conflict_markers.sh
+        language: system
+        pass_filenames: false
+        always_run: true
       - id: infra-purge-rollback-verify
         name: Verify infra_purge rollback contract (Redis/Qdrant removal)
         description: >-

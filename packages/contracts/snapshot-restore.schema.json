@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://camelot-os/schemas/snapshot-restore.schema.json",
+  "title": "Snapshot Restore — Epoch Re-Admission",
+  "description": "A restore is a re-admission, not a rewind. The snapshot must not be from the future, and the restore must occur under the current epoch.",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "restore_id",
+    "snapshot_id",
+    "snapshot_epoch",
+    "restore_epoch",
+    "node_id"
+  ],
+  "properties": {
+    "schema_version": { "const": "camelot-snapshot-restore/1" },
+    "restore_id": { "type": "string" },
+    "snapshot_id": { "type": "string" },
+    "snapshot_epoch": { "type": "integer", "minimum": 0 },
+    "restore_epoch": { "type": "integer", "minimum": 0 },
+    "node_id": { "type": "string" },
+    "restored_at": { "type": "string", "format": "date-time" },
+    "tenant_id": { "type": "string" },
+    "issuer": { "type": "string" }
+  },
+  "additionalProperties": false
+}
