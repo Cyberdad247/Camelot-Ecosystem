@@ -96,7 +96,7 @@ export function AvatarKnightScreen({ onEnterDashboard }: AvatarKnightScreenProps
 
           <button
             type="button"
-            onClick={openConfig}
+            onClick={() => openConfig()}
             className="flex items-center gap-1.5 rounded-lg border border-[#7B2CBF]/50 bg-[#120D22] px-3 py-1.5 text-xs text-[#FFD700] hover:border-[#FFD700] hover:bg-[#FFD700]/10 transition-all"
             title="Configure Avatar Persona"
           >
@@ -187,7 +187,7 @@ export function AvatarKnightScreen({ onEnterDashboard }: AvatarKnightScreenProps
               <div className="mt-4 flex flex-col items-center gap-2 w-full max-w-xs">
                 <button
                   type="button"
-                  onClick={openConfig}
+                  onClick={() => openConfig()}
                   className="flex items-center justify-center gap-2 w-full rounded-xl border border-[#FFD700] bg-[#FFD700]/15 py-2.5 font-mono text-xs font-bold uppercase tracking-wider text-[#FFD700] shadow-[0_0_15px_rgba(255,215,0,0.25)] transition-all hover:bg-[#FFD700]/25 hover:scale-[1.02]"
                 >
                   <span>⚙️</span>
