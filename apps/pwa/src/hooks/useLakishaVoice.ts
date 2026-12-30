@@ -120,7 +120,7 @@ export function useLakishaVoice(options: UseLakishaVoiceOptions = {}): LakishaVo
               detail: {
                 speaker: 'macro',
                 speakerLabel: `Voice Macro: ${matched.name}`,
-                text: `⚡ Triggered macro [${matched.name}] → ${matched.payload || matched.actionType}`,
+                text: `⚡ Triggered macro [${matched.name}] → ${matched.steps.map((step) => step.label).join(', ') || matched.description}`,
                 metadata: { macroName: matched.name, rawCommand: cmd },
               },
             }),
