@@ -537,7 +537,7 @@ fn appendJsonString(buf: *std.ArrayListUnmanaged(u8), allocator: Allocator, s: [
 // =========================================================================
 
 test "Charset.classify github_pat" {
-    try std.testing.expectEqual(Charset.alnum_underscore, Charset.classify("ghp_aBcDeFgHiJkLmNoPqRsTuVwXyZ0123456789"));
+    try std.testing.expectEqual(Charset.alnum_underscore, Charset.classify("ghp_aBcDeFgHiJkLmNoPqRsTuVwXyZ0123456789")); // pragma: allowlist secret
 }
 
 test "Charset.classify aws access key" {
@@ -640,8 +640,8 @@ test "build envelope from github_pat" {
     var env = try build(allocator, .{
         .file_path = "config/prod.env",
         .line_no = 4,
-        .full_line = "GITHUB_TOKEN=ghp_aBcDeFgHiJkLmNoPqRsTuVwXyZ0123456789",
-        .value = "ghp_aBcDeFgHiJkLmNoPqRsTuVwXyZ0123456789",
+        .full_line = "GITHUB_TOKEN=ghp_aBcDeFgHiJkLmNoPqRsTuVwXyZ0123456789", // pragma: allowlist secret
+        .value = "ghp_aBcDeFgHiJkLmNoPqRsTuVwXyZ0123456789", // pragma: allowlist secret
         .variable_name = "GITHUB_TOKEN",
         .detector = "secret_assignment",
         .assignment_operator = "=",
@@ -661,8 +661,8 @@ test "build envelope masks the value in line context" {
     var env = try build(allocator, .{
         .file_path = "secrets.env",
         .line_no = 1,
-        .full_line = "API_KEY=ghp_aBcDeFgHiJkLmNoPqRsTuVwXyZ0123456789",
-        .value = "ghp_aBcDeFgHiJkLmNoPqRsTuVwXyZ0123456789",
+        .full_line = "API_KEY=ghp_aBcDeFgHiJkLmNoPqRsTuVwXyZ0123456789", // pragma: allowlist secret
+        .value = "ghp_aBcDeFgHiJkLmNoPqRsTuVwXyZ0123456789", // pragma: allowlist secret
         .variable_name = "API_KEY",
         .detector = "env_secret_assignment",
         .assignment_operator = "=",
@@ -676,11 +676,11 @@ test "build envelope masks the value in line context" {
 
 test "build envelope masks repeated values in line context" {
     const allocator = std.testing.allocator;
-    const secret = "ghp_aBcDeFgHiJkLmNoPqRsTuVwXyZ0123456789";
+    const secret = "ghp_aBcDeFgHiJkLmNoPqRsTuVwXyZ0123456789"; // pragma: allowlist secret
     var env = try build(allocator, .{
         .file_path = "secrets.env",
         .line_no = 1,
-        .full_line = "TOKEN=ghp_aBcDeFgHiJkLmNoPqRsTuVwXyZ0123456789 # duplicate ghp_aBcDeFgHiJkLmNoPqRsTuVwXyZ0123456789",
+        .full_line = "TOKEN=ghp_aBcDeFgHiJkLmNoPqRsTuVwXyZ0123456789 # duplicate ghp_aBcDeFgHiJkLmNoPqRsTuVwXyZ0123456789", // pragma: allowlist secret
         .value = secret,
         .variable_name = "TOKEN",
         .detector = "env_secret_assignment",
@@ -712,8 +712,8 @@ test "envelope hash is deterministic" {
     var env_a = try build(allocator, .{
         .file_path = "secrets.env",
         .line_no = 1,
-        .full_line = "TOKEN=ghp_aBcDeFgHiJkLmNoPqRsTuVwXyZ0123456789",
-        .value = "ghp_aBcDeFgHiJkLmNoPqRsTuVwXyZ0123456789",
+        .full_line = "TOKEN=ghp_aBcDeFgHiJkLmNoPqRsTuVwXyZ0123456789", // pragma: allowlist secret
+        .value = "ghp_aBcDeFgHiJkLmNoPqRsTuVwXyZ0123456789", // pragma: allowlist secret
         .variable_name = "TOKEN",
         .detector = "env_secret_assignment",
         .assignment_operator = "=",
@@ -723,8 +723,8 @@ test "envelope hash is deterministic" {
     var env_b = try build(allocator, .{
         .file_path = "secrets.env",
         .line_no = 1,
-        .full_line = "TOKEN=ghp_aBcDeFgHiJkLmNoPqRsTuVwXyZ0123456789",
-        .value = "ghp_aBcDeFgHiJkLmNoPqRsTuVwXyZ0123456789",
+        .full_line = "TOKEN=ghp_aBcDeFgHiJkLmNoPqRsTuVwXyZ0123456789", // pragma: allowlist secret
+        .value = "ghp_aBcDeFgHiJkLmNoPqRsTuVwXyZ0123456789", // pragma: allowlist secret
         .variable_name = "TOKEN",
         .detector = "env_secret_assignment",
         .assignment_operator = "=",
@@ -739,8 +739,8 @@ test "serializeJson produces valid JSON" {
     var env = try build(allocator, .{
         .file_path = "secrets.env",
         .line_no = 1,
-        .full_line = "API_KEY=ghp_aBcDeFgHiJkLmNoPqRsTuVwXyZ0123456789",
-        .value = "ghp_aBcDeFgHiJkLmNoPqRsTuVwXyZ0123456789",
+        .full_line = "API_KEY=ghp_aBcDeFgHiJkLmNoPqRsTuVwXyZ0123456789", // pragma: allowlist secret
+        .value = "ghp_aBcDeFgHiJkLmNoPqRsTuVwXyZ0123456789", // pragma: allowlist secret
         .variable_name = "API_KEY",
         .detector = "env_secret_assignment",
         .assignment_operator = "=",

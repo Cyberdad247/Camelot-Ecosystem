@@ -63,7 +63,7 @@ class TestFreeLLMAPIAssimilation:
             bridge.chat_completion(prompt="Admin password is SuperSecretPassword123")
 
         with pytest.raises(SecretSanitizationViolation):
-            bridge.chat_completion(prompt="My github token is ghp_123456789012345678901234567890123456")
+            bridge.chat_completion(prompt="My github token is ghp_123456789012345678901234567890123456")  # pragma: allowlist secret
 
     def test_clean_prompt_passes_sanitizer(self):
         bridge = FreeLLMAPIBridge(enable_observatory_tap=False)
