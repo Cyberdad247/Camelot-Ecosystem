@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   HANDSHAKE_TTL_MS,
   HANDSHAKE_TTL_SECONDS,
@@ -14,7 +14,19 @@ import {
 
 describe('authHandshake - Biometric & Secret Vault Authorization Engine', () => {
   beforeEach(() => {
+    vi.stubEnv('WEBHOOK_SECRET', 'test-only-webhook-secret');
     _resetStoreForTesting();
+  });
+
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
+  it('refuses to sign anything when WEBHOOK_SECRET is not set', () => {
+    vi.stubEnv('WEBHOOK_SECRET', '');
+    expect(() => createAuthHandshake({ tenantId: 'a', tenantHandle: 'b' })).toThrow(
+      /WEBHOOK_SECRET is required/,
+    );
   });
 
   it('generates a 6-digit cryptographically random numeric string', () => {

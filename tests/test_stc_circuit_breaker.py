@@ -116,3 +116,14 @@ def test_operator_recovery_reset(temp_breaker):
     assert temp_breaker.nodes[origin].node_state == HeimdallNodeState.RECOVERED
     assert temp_breaker.nodes[origin].breaker_state == BreakerState.CLOSED
     assert temp_breaker.is_route_allowed(origin) is True
+
+
+def test_audit_chain_has_no_built_in_key(tmp_path, monkeypatch):
+    """Without a secret the violation still counts, but nothing is signed with a known key."""
+    monkeypatch.delenv("MEMPALACE_SECRET", raising=False)
+    audit = tmp_path / "audit.jsonl"
+    breaker = STCCircuitBreaker(state_file=tmp_path / "state.json", audit_file=audit)
+    with pytest.raises(RuntimeError, match="MEMPALACE_SECRET"):
+        breaker.record_violation("node", ViolationType.SCHEMA_VIOLATION, "bad")
+    assert breaker.get_or_create_node("node").stc_budget == 2
+    assert not audit.exists()

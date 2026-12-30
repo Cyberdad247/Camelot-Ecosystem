@@ -417,7 +417,9 @@ async def lifespan(app: FastAPI):
     if HAS_REDIS:
         try:
             sentinel_hosts = [("10.0.0.1", 26379), ("10.0.0.2", 26379), ("10.0.0.3", 26379)]
-            redis_pwd = os.getenv("REDIS_PASSWORD", "MERLIN_SUPER_SECRET_REDIS_AUTH_9981")
+            redis_pwd = os.getenv("REDIS_PASSWORD", "")
+            if not redis_pwd:
+                raise RuntimeError("REDIS_PASSWORD is not set")
             sentinel = Sentinel(sentinel_hosts, socket_timeout=0.5, password=redis_pwd, sentinel_kwargs={"password": redis_pwd})
             redis_client = sentinel.master_for("mymaster", decode_responses=True)
             await redis_client.ping()
@@ -436,13 +438,22 @@ async def lifespan(app: FastAPI):
             logger.error("CRITICAL: BIFROST_BRIDGE_SECRET environment variable is missing or empty.")
             raise RuntimeError("BIFROST_BRIDGE_SECRET is required to start the application.")
 
+    pill_secret = os.getenv("QR_PILL_SECRET", "")
+    if not pill_secret:
+        if os.getenv("CAMELOT_NON_INTERACTIVE") == "true" or os.getenv("CI") == "true":
+            logger.warning("QR_PILL_SECRET missing; using a random one (CI/non-interactive only).")
+            pill_secret = os.urandom(32).hex()
+        else:
+            logger.error("CRITICAL: QR_PILL_SECRET environment variable is missing or empty.")
+            raise RuntimeError("QR_PILL_SECRET is required to start the application.")
+
     # Initialize Pipeline
     knights = ["C1_Strategic", "C2_Technical", "C3_Creative", "C4_Analytical", "C5_Operational"]
     pipeline = MultivoiceRouterPipeline(
         knights=knights,
         bridge_secret=bifrost_secret,
         allowed_uuids=os.getenv("ALLOWED_UUIDS", "e83b27b4-1234-5678-9abc-def012345678").split(","),
-        pill_secret=os.getenv("QR_PILL_SECRET", "QR_PILL_SECRET_KEY_4412"),
+        pill_secret=pill_secret,
         redis_client=redis_client
     )
 

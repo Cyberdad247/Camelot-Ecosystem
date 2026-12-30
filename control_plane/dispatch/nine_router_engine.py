@@ -57,6 +57,8 @@ RE_BUILD_OUTPUT = re.compile(
     r"^(npm (warn|error|ERR!)|yarn (warn|error)|\s*Compiling\s+\S+|\s*Downloading\s+\S+|added \d+ package|\[ERROR\]|BUILD (SUCCESS|FAILED)|\s*Finished\s+|Successfully (installed|built)|ERROR:)",
     re.MULTILINE | re.IGNORECASE
 )
+# A path on its own line: has a separator and none of the punctuation that code has.
+RE_PATH_LINE = re.compile(r"^(?:[A-Za-z]:)?(?=.*[/\\])[^:*?\"<>|=;(){}]+$")
 RE_TREE_GLYPH = re.compile(r"[├└]──|│\s\s")
 RE_LS_ROW = re.compile(r"^[-dlbcps][rwx-]{9}", re.MULTILINE)
 RE_LS_TOTAL = re.compile(r"^total \d+$", re.MULTILINE)
@@ -261,8 +263,12 @@ def filter_find_ls(text: str, max_lines: int = 100) -> str:
     return "\n".join(lines[:max_lines] + [f"... ({len(lines) - max_lines} items truncated)"])
 
 
-def filter_dedup_log(text: str, max_lines: int = 100) -> str:
-    """Deduplicates repeated consecutive lines in log streams."""
+def filter_dedup_log(text: str) -> str:
+    """Deduplicates repeated consecutive lines. Never drops a line that differs.
+
+    This is the catch-all filter, so it also sees files printed by a shell command. A line
+    cap here would hide the rest of the file from the agent.
+    """
     lines = text.split("\n")
     out = []
     prev = None
@@ -277,10 +283,7 @@ def filter_dedup_log(text: str, max_lines: int = 100) -> str:
             prev = l
             count = 1
             out.append(l)
-        if len(out) >= max_lines:
-            out.append(f"... ({len(lines) - len(out)} lines truncated)")
-            break
-    if count > 1 and len(out) < max_lines:
+    if count > 1:
         out.append(f"  [... repeated {count - 1} more times ...]")
     return "\n".join(out)
 
@@ -317,7 +320,7 @@ def auto_detect_filter(text: str) -> Optional[Tuple[str, Callable[[str], str]]]:
         return ("grep", filter_grep)
 
     # Find/Path-like
-    if len(non_empty) >= 3 and all(l.strip().startswith((".", "/", "\\")) or ":" not in l for l in non_empty[:10]):
+    if len(non_empty) >= 3 and all(RE_PATH_LINE.match(l.strip()) for l in non_empty[:10]):
         return ("find", filter_find_ls)
 
     # Tree glyphs
@@ -339,6 +342,30 @@ def auto_detect_filter(text: str) -> Optional[Tuple[str, Callable[[str], str]]]:
         return ("smart-truncate", filter_smart_truncate)
 
     return None
+
+
+def is_file_read(tool_name: Any) -> bool:
+    """True for tools that return a file. An agent editing from a partial view damages it."""
+    name = str(tool_name or "").lower()
+    return name in {"read", "view", "cat", "open_file", "get_file", "notebookread"} or any(
+        part in name for part in ("read_file", "view_file", "readfile")
+    )
+
+
+def tool_names_by_id(messages: List[Any]) -> Dict[str, str]:
+    """Maps each tool call id to its tool's name, for OpenAI and Claude messages."""
+    names: Dict[str, str] = {}
+    for msg in messages:
+        if not isinstance(msg, dict):
+            continue
+        for call in msg.get("tool_calls") or []:
+            if isinstance(call, dict) and call.get("id"):
+                names[call["id"]] = (call.get("function") or {}).get("name") or ""
+        content = msg.get("content")
+        for block in content if isinstance(content, list) else []:
+            if isinstance(block, dict) and block.get("type") == "tool_use" and block.get("id"):
+                names[block["id"]] = block.get("name") or ""
+    return names
 
 
 @dataclass
@@ -409,12 +436,15 @@ class RTKCompressor:
         if not isinstance(messages, list):
             return stats
 
+        tool_names = tool_names_by_id(messages)
         for msg in messages:
             if not isinstance(msg, dict):
                 continue
 
             # Shape 1: OpenAI Tool message: { role: "tool", content: "..." }
             if msg.get("role") == "tool":
+                if is_file_read(tool_names.get(msg.get("tool_call_id"))):
+                    continue
                 content = msg.get("content")
                 if isinstance(content, str):
                     msg["content"] = self.compress_text(content, stats, "openai-tool")
@@ -433,6 +463,8 @@ class RTKCompressor:
                     if block.get("type") == "tool_result":
                         if block.get("is_error") is True or block.get("status") == "error":
                             continue  # Preserve error traces intact
+                        if is_file_read(tool_names.get(block.get("tool_use_id"))):
+                            continue
                         b_content = block.get("content")
                         if isinstance(b_content, str):
                             block["content"] = self.compress_text(b_content, stats, "claude-tool-result-string")

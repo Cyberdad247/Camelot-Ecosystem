@@ -98,11 +98,20 @@ class STCCircuitBreaker:
     ):
         self.state_file = state_file or STATE_FILE
         self.audit_file = audit_file or AUDIT_CHAIN_FILE
-        raw_secret = os.environ.get("MEMPALACE_SECRET", "camelot_sovereign_stc_seed_v10001")
-        self.hmac_key = hmac_key or raw_secret.encode("utf-8")
+        self._hmac_key = hmac_key
         self.nodes: Dict[str, STCNodeProfile] = {}
         self._last_audit_hash = self._read_latest_audit_hash()
         self._load_state()
+
+    @property
+    def hmac_key(self) -> bytes:
+        """Audit chain key. Read on first use, so importing this module needs no secret."""
+        if not self._hmac_key:
+            secret = os.environ.get("MEMPALACE_SECRET", "")
+            if not secret:
+                raise RuntimeError("MEMPALACE_SECRET is required to sign the STC audit chain.")
+            self._hmac_key = secret.encode("utf-8")
+        return self._hmac_key
 
     def _read_latest_audit_hash(self) -> str:
         """Reads the tip of the HMAC-SHA256 audit chain."""

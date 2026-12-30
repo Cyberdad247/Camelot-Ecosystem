@@ -56,6 +56,8 @@ def _mempalace_secret_env() -> None:
     salted IDs only need to be deterministic within a single process.
     """
     os.environ.setdefault("MEMPALACE_SECRET", "test-only-mempalace-secret")
+    # Same reason: ReyaNostrBridge has no built-in pairing secret.
+    os.environ.setdefault("CAMELOT_QR_SECRET", "test-only-qr-secret")
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 KG_MEM_DIR = REPO_ROOT / "01_KERNEL" / "memory"

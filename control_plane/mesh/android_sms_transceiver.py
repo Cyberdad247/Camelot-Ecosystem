@@ -65,7 +65,7 @@ class AndroidSmsTransceiver:
             os.environ.get("CAMELOT_SMS_GATEWAY_PORT", str(gateway_port))
         )
         self.username = username or os.environ.get("CAMELOT_SMS_GATEWAY_USER", "sms")
-        self.password = password or os.environ.get("CAMELOT_SMS_GATEWAY_PASS", "Rodimu$prime27")
+        self.password = password or os.environ.get("CAMELOT_SMS_GATEWAY_PASS", "")
         self.timeout = timeout
         self.outbox: Dict[str, QueuedSms] = {}
         self._load_outbox()

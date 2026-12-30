@@ -530,6 +530,10 @@ dependencies = [
 ]
 
 [[package]]
+name = "camelot-route-guard"
+version = "0.1.0"
+
+[[package]]
 name = "camelot-runtime"
 version = "10001.0.0"
 dependencies = [

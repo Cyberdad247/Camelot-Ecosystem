@@ -5,6 +5,7 @@
 # HITL: file-ops pre-approved — writes bounded to event queue and runtime logs
 """
 
+import hmac
 import json
 import os
 import sys
@@ -30,7 +31,10 @@ class ClawEvent(BaseModel):
     timestamp: int
     payload: dict
 
-SECRET = os.getenv("CAMELOT_EVENT_SECRET", "v400-omni-gate")
+# Anyone holding this token can queue tasks for the knights, so there is no fallback.
+SECRET = os.getenv("CAMELOT_EVENT_SECRET", "").strip()
+if not SECRET:
+    raise RuntimeError("CAMELOT_EVENT_SECRET is required to start the event bridge.")
 
 def _submit_task(knight: str, directive: str, priority: int = 1):
     task_id = f"claw-{uuid.uuid4().hex[:8]}"
@@ -49,7 +53,8 @@ def _submit_task(knight: str, directive: str, priority: int = 1):
 
 @app.post("/v1/events")
 async def handle_event(event: ClawEvent, authorization: str = Header(None)):
-    if not authorization or authorization != f"Bearer {SECRET}":
+    expected = f"Bearer {SECRET}".encode("utf-8")
+    if not hmac.compare_digest((authorization or "").encode("utf-8"), expected):
         raise HTTPException(status_code=401, detail="Unauthorized")
     
     # Log to file
