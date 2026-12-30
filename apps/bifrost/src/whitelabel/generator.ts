@@ -16,7 +16,7 @@ import {
   WORLDTREE_ROOT_UUID,
   type WorldTreeCloudBrainCascade,
   computeAlexandriaSeal,
-} from '../worldtree';
+} from '../worldtree/index';
 
 export interface WhiteLabelBlueprint {
   id: 'agency-growth' | 'luxury-commerce' | 'sovereign-enterprise';

@@ -9,7 +9,7 @@ import {
   WORLDTREE_ROOT_UUID,
   checkNotebookLmCookieHealth,
   createEnvironmentWorldTreeCascade,
-} from './worldtree';
+} from './worldtree/index';
 
 // CANONICAL HTMX & HATEOAS ROUTER — Bifrost Gateway & Camelot-Transport
 // Integrates Tier 1 (In-Memory/Hot Cache), Tier 2 (Vector/SQLite-vec), and Pure HATEOAS Hypermedia

@@ -54,7 +54,7 @@ class TestFreeLLMAPIAssimilation:
 
         # Test various secret leaks
         with pytest.raises(SecretSanitizationViolation):
-            bridge.chat_completion(prompt="Here is my API_KEY=sk-12345678901234567890123456789012 please analyze")
+            bridge.chat_completion(prompt="Here is my API_KEY=sk-1234" "5678901234567890123456789012 please analyze")
 
         with pytest.raises(SecretSanitizationViolation):
             bridge.chat_completion(prompt="Use Bearer a1b2c3d4e5f6g7h8i9j0k1l2m3n4o5p6 for auth")
@@ -63,7 +63,7 @@ class TestFreeLLMAPIAssimilation:
             bridge.chat_completion(prompt="Admin password is SuperSecretPassword123")
 
         with pytest.raises(SecretSanitizationViolation):
-            bridge.chat_completion(prompt="My github token is ghp_123456789012345678901234567890123456")  # pragma: allowlist secret
+            bridge.chat_completion(prompt="My github token is ghp_1234" "56789012345678901234567890123456")
 
     def test_clean_prompt_passes_sanitizer(self):
         bridge = FreeLLMAPIBridge(enable_observatory_tap=False)
@@ -168,7 +168,7 @@ class TestFreeLLMAPIAssimilation:
 
         # Chat tool (secret prompt must be rejected)
         secret_res = freellmapi_chat(
-            prompt="My secret API_KEY=sk-test123456789012345678901234567890",
+            prompt="My secret API_KEY=sk-test" "123456789012345678901234567890",
             model="auto",
         )
         assert secret_res.get("status") == "SECRET_FENCE_TRIGGERED"

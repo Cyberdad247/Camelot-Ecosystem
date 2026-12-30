@@ -47,7 +47,7 @@ import {
   WorldTreeLivingOptimizer,
   createEnvironmentWorldTreeCascade,
   createWorldTreeRouter,
-} from './worldtree';
+} from './worldtree/index';
 
 // WebSocket carrying the heartbeat flag and HiveIDE/VFS topic subscriptions.
 interface LiveSocket extends WebSocket {

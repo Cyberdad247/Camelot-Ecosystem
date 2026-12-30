@@ -12,7 +12,7 @@ import {
   WORLDTREE_ROOT_UUID,
   WorldTreeCloudBrainCascade,
   checkNotebookLmCookieHealth,
-} from '../worldtree';
+} from '../worldtree/index';
 import { createTenantRateLimitGuard, createTenantRealmAuthGuard } from './edge-guard';
 import { WhiteLabelEnterpriseGenerator, createWhiteLabelRouter } from './generator';
 
