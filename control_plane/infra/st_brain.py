@@ -14,7 +14,9 @@ from typing import Any, Optional
 
 import redis
 
-REDIS_URL = "redis://default:yybwMPGf56TMjzFxJeaG8bYggj6rybBC@redis-13278.c228.us-central1-1.gce.cloud.redislabs.com:13278"
+# Canonical env pattern (matches memory_sync/symbol_compressor): the value
+# lives in the environment or keyring, never in tracked source.
+REDIS_URL = os.environ.get("REDIS_URL", "redis://localhost:6379")
 FLASH_CEILING_MB = 25
 FLASH_CEILING_BYTES = FLASH_CEILING_MB * 1024 * 1024
 

@@ -21,6 +21,10 @@ jobs:
         # NOTE: actions/*@v7 does not exist upstream (latest is v4/v5/v6).
         # Pinned to the same majors used by verify_os.yml / ci.yml.
         uses: actions/checkout@v4
+        with:
+          # Full history: the No-Python and secrets diff gates judge
+          # <base>...HEAD and need the merge-base of base and HEAD.
+          fetch-depth: 0
 
       - name: Set up Python
         uses: actions/setup-python@v5
@@ -48,6 +52,31 @@ jobs:
       - name: Truth-state gate
         # Every numeric claim row in docs/verification.md carries [T:...].
         run: bash scripts/check_truth_state.sh
+
+      - name: Resolve diff base
+        # The two diff gates below judge <base>...HEAD. PRs diff against
+        # their base branch; pushes diff against the previous tip (which is
+        # how a merge landing on main gets judged — pre-commit never runs
+        # on merge commits, which is how 94 new .py files reached main).
+        if: github.event_name == 'pull_request' || (github.event_name == 'push' && github.event.before != '0000000000000000000000000000000000000000')
+        run: |
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            echo "diff_base=origin/${{ github.base_ref }}" >> "$GITHUB_ENV"
+          else
+            echo "diff_base=${{ github.event.before }}" >> "$GITHUB_ENV"
+          fi
+
+      - name: Native Pentad gate (No-Python law on the pushed/PR diff)
+        if: github.event_name == 'pull_request' || (github.event_name == 'push' && github.event.before != '0000000000000000000000000000000000000000')
+        run: cargo run -q -p camelot-lang-gate -- --base "$diff_base"
+
+      - name: Secrets scan (Tier 1 on changed files)
+        if: github.event_name == 'pull_request' || (github.event_name == 'push' && github.event.before != '0000000000000000000000000000000000000000')
+        run: bash scripts/check_staged_secrets.sh --base "$diff_base"
+
+      - name: Conflict-marker gate
+        # No tracked file may still contain <<<<<<< / >>>>>>> markers.
+        run: bash scripts/check_conflict_markers.sh
 
       - name: Upload per-check result logs
         if: always()
