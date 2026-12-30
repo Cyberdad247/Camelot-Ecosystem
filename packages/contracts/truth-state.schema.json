@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://camelot-os/schemas/truth-state.schema.json",
+  "title": "Truth State — Epistemic Status of a Claim",
+  "description": "Every performance figure, benchmark, and capability claim carries an explicit truth state. An untagged numeral is an unverifiable claim. PROVISIONAL is the compendium default until evidence upgrades it.",
+  "type": "object",
+  "required": ["schema_version", "subject_ref", "state"],
+  "properties": {
+    "schema_version": { "const": "camelot-truth-state/1" },
+    "subject_ref": { "type": "string" },
+    "state": {
+      "type": "string",
+      "enum": [
+        "PROVISIONAL",
+        "FIXTURE",
+        "SIMULATED",
+        "OBSERVED",
+        "VERIFIED",
+        "DEGRADED",
+        "STALE",
+        "UNKNOWN",
+        "DENIED",
+        "FAILED"
+      ]
+    },
+    "evidence_ref": { "type": "string" },
+    "observed_at": { "type": "string", "format": "date-time" },
+    "stale_after": { "type": "string", "format": "date-time" },
+    "asserted_value": { "type": ["number", "string"] },
+    "unit": { "type": "string" },
+    "epoch": { "type": "integer", "minimum": 0 },
+    "tenant_id": { "type": "string" },
+    "issuer": { "type": "string" }
+  },
+  "additionalProperties": false
+}

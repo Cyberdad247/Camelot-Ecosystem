@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://camelot-os/schemas/cross-empire-admission.schema.json",
+  "title": "Cross-Empire Admission — Reference Only, Re-Issued Locally",
+  "description": "A pill crossing an empire boundary is a reference, never a credential. The target empire re-issues under its own epoch and ceiling. Memory never travels with the pill.",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "admission_id",
+    "source_issuer",
+    "target_empire",
+    "pill_ref",
+    "reissued_epoch",
+    "memory_transferred",
+    "requested_capabilities"
+  ],
+  "properties": {
+    "schema_version": { "const": "camelot-cross-empire-admission/1" },
+    "admission_id": { "type": "string" },
+    "source_issuer": { "type": "string" },
+    "target_empire": { "type": "string" },
+    "pill_ref": { "type": "string" },
+    "reissued_epoch": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Must equal the target empire's current epoch at admission."
+    },
+    "memory_transferred": {
+      "type": "boolean",
+      "description": "Must always be false — memory never travels across an empire boundary. Enforced by the admission admitter so the rejection names the rule."
+    },
+    "requested_capabilities": { "type": "array", "items": { "type": "string" } },
+    "source_receipt_ref": { "type": "string" },
+    "target_receipt_ref": { "type": "string" },
+    "admitted_at": { "type": "string", "format": "date-time" },
+    "tenant_id": { "type": "string" },
+    "issuer": { "type": "string" }
+  },
+  "additionalProperties": false
+}

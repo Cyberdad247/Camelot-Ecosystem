@@ -1,0 +1,85 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://camelot-os/schemas/knight-contract.schema.json",
+  "title": "Knight Contract — Capability Ceiling",
+  "description": "The signed ceiling on what a Knight may do, touch, and become. Issued by a Sentinel principal, never by the Knight itself. enhancement_ceiling.may_never_touch is the immutable core; auto_apply must always be empty.",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "contract_id",
+    "knight_id",
+    "version",
+    "domain",
+    "issuer",
+    "issuer_signature",
+    "allowed_verbs",
+    "denied_verbs",
+    "memory_scopes",
+    "enhancement_ceiling",
+    "cross_knight_access",
+    "approval_requirements",
+    "epoch_min"
+  ],
+  "properties": {
+    "schema_version": { "const": "camelot-knight-contract/1" },
+    "contract_id": { "type": "string" },
+    "knight_id": { "type": "string" },
+    "version": { "type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+$" },
+    "domain": { "type": "string" },
+    "issuer": { "type": "string", "description": "Sentinel principal. MUST NOT equal knight_id." },
+    "issuer_signature": { "type": "string" },
+    "allowed_verbs": { "type": "array", "items": { "type": "string" } },
+    "denied_verbs": { "type": "array", "items": { "type": "string" } },
+    "memory_scopes": {
+      "type": "object",
+      "required": ["read", "write", "promotion_rights"],
+      "properties": {
+        "read": { "type": "array", "items": { "type": "string" } },
+        "write": { "type": "array", "items": { "type": "string" } },
+        "promotion_rights": { "type": "boolean" }
+      },
+      "additionalProperties": false
+    },
+    "enhancement_ceiling": {
+      "type": "object",
+      "required": ["may_never_touch", "auto_apply"],
+      "properties": {
+        "may_never_touch": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Immutable core. Must include soul.md, contract, capability_list, authority_ceiling, epoch, contract_version."
+        },
+        "auto_apply": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "MUST be []. No autonomous application of self-enhancement."
+        }
+      },
+      "additionalProperties": false
+    },
+    "cross_knight_access": {
+      "type": "object",
+      "required": ["default", "explicit_grants"],
+      "properties": {
+        "default": { "type": "string", "enum": ["deny", "allow-read"] },
+        "explicit_grants": { "type": "array", "items": { "type": "string" } }
+      },
+      "additionalProperties": false
+    },
+    "approval_requirements": {
+      "type": "object",
+      "properties": {
+        "risk_tiers_needing_approval": {
+          "type": "array",
+          "items": { "type": "string", "enum": ["T0", "T1", "T2", "T3", "T4"] }
+        },
+        "net_loc_threshold": { "type": "integer", "minimum": 0 }
+      },
+      "additionalProperties": false
+    },
+    "epoch_min": { "type": "integer", "minimum": 0 },
+    "tenant_id": { "type": "string" },
+    "issuer": { "type": "string" }
+  },
+  "additionalProperties": false
+}

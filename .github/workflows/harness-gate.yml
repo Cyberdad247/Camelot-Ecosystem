@@ -30,10 +30,24 @@ jobs:
       - name: Install harness dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install cryptography jsonschema
+          pip install cryptography jsonschema pytest pytest-rerunfailures z3-solver
 
       - name: Run harness CI gate
         run: bash harness/gate.sh
+
+      - name: Extended replay battery (authority admission + SMT invariants)
+        # vMAX enforcement: golden-receipt replay through admit(), fabric
+        # chains, Excalibur assertions, crystal/QR/cartridge/lifecycle
+        # admission, plus Z3 `sat` over docs/verification.md.smt2.
+        run: python -m pytest tests/test_harness_fixtures.py -q
+
+      - name: Contract schema drift gate
+        # index.json ↔ disk ↔ in-schema schema_version must agree.
+        run: bash scripts/check_schema_drift.sh
+
+      - name: Truth-state gate
+        # Every numeric claim row in docs/verification.md carries [T:...].
+        run: bash scripts/check_truth_state.sh
 
       - name: Upload per-check result logs
         if: always()

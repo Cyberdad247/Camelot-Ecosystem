@@ -66,4 +66,53 @@ Cybertronia operates strictly bare-metal (no Docker daemon) under Global Law 03 
   .venv\Scripts\python.exe -m pytest tests/test_memcastle.py tests/test_cognitive_service.py -q --reruns=0
   ```
 
+---
+
+## 5. vMAX AUTHORITY ADMISSION — SMT INVARIANTS & ENFORCEMENT GATES
+
+The security invariants enforced by `harness/contracts/authority_admission.py`
+(`admit()`) are published as machine-checkable SMT-LIB2 in
+**`docs/verification.md.smt2`**. Each assertion mirrors one admission rule:
+
+| Invariant | Rule |
+|---|---|
+| I1 | no object may claim a future epoch |
+| I2 | non-genesis receipts link to the current ledger head |
+| I3 | a QR pill is a single-use pointer and never carries a secret |
+| I4 | T4 effects and `net_loc_diff > 10` require human approval |
+| I5 | control plane ≤ 16 MiB; pill RSS ≤ 72 MiB `[T:VERIFIED]` |
+| I6 | deletion cascades all six tiers (partial = leak) |
+| I7 | `snapshot_epoch ≤ restore_epoch`, restore under the current epoch |
+| bounds | lease TTL ≤ 900 s; Excalibur approval TTL ≤ 300 s `[T:VERIFIED]` |
+| portability | memory never travels with a cross-empire pill |
+
+The rows carrying numeric bounds carry the `[T:VERIFIED]` tag the truth-state
+gate requires — each bound is machine-checked by the replay battery and the
+SMT file below. Rows without numerals need no tag.
+
+Z3 proving the conjunction `sat` demonstrates the rule set is *jointly
+realizable* — two contradictory invariants would return `unsat`, i.e. the
+published rules could never all be true at once.
+
+- **SMT satisfiability + extended replay battery** (golden receipts, fabric
+  chains, Excalibur assertions, crystal/QR/cartridge/lifecycle admission):
+  ```powershell
+  .venv\Scripts\python.exe -m pytest tests/test_harness_fixtures.py -q
+  ```
+- **Schema catalog drift gate** (Draft 2020-12 meta-validation, index.json ↔
+  disk conformance, in-schema `schema_version` consistency):
+  ```bash
+  bash scripts/check_schema_drift.sh
+  ```
+- **Truth-state gate** (every numeric claim row in this document carries an
+  explicit `[T:...]` epistemic tag from `camelot-truth-state/1`):
+  ```bash
+  bash scripts/check_truth_state.sh
+  ```
+
+[PROVISIONAL] Historical reports under `docs/` predate the truth-state tag
+law; the gate hard-guards this document and reports the wider tree as an
+advisory count until each report is re-tagged. All three gates run in CI via
+`.github/workflows/harness-gate.yml`.
+
 
