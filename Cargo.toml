@@ -42,6 +42,7 @@ members = [
     "crates/camelot-journal",
     "crates/camelot-karen",
     "crates/camelot-cmd-guard",
+    "crates/camelot-route-guard",
     "crates/camelot-grimoire-dag",
     "crates/camelot-merlin-harness",
     "crates/camelot-arthur-ia",
