@@ -1,17 +1,30 @@
 mod authority;
 
-pub use authority::{LeaseAuthority, LeaseRefusal};
+pub use authority::{load_signing_key, LeaseAuthority, LeaseRefusal};
 
 use camelot_crypto::{verify_detached_hex, KeyPair};
 use chrono::{DateTime, Utc};
 use serde::{Deserialize, Serialize};
 use uuid::Uuid;
 
+/// The signed Knight package a lease was issued for.
+#[derive(Debug, Serialize, Deserialize, Clone, PartialEq, Eq)]
+pub struct KnightLeaseBinding {
+    pub package_id: String,
+    pub package_digest: String,
+    pub persona_id: String,
+    pub persona_class: String,
+}
+
 #[derive(Debug, Serialize, Deserialize, Clone)]
 pub struct CapabilityLease {
     pub lease_id: Uuid,
     pub tenant_id: Uuid,
     pub actor_id: String,
+    /// Part of what is signed. Left out when empty, so the signed bytes match
+    /// leases from before this field existed.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub knight_binding: Option<KnightLeaseBinding>,
     #[serde(default)]
     pub session_id: Option<Uuid>,
     pub capabilities: Vec<String>,
@@ -116,6 +129,7 @@ mod tests {
             lease_id: Uuid::new_v4(),
             tenant_id: Uuid::nil(),
             actor_id: "sir_codex".into(),
+            knight_binding: None,
             session_id: Some(Uuid::new_v4()),
             capabilities: vec!["shadow.read".into(), "shadow.write".into()],
             resource_bounds: vec!["shadow://abc/workspace/**".into()],

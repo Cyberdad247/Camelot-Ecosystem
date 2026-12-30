@@ -33,6 +33,10 @@ impl LeaseAuthority {
     /// `CAMELOT_SENTINEL_PUBLIC_KEY`, or for Sentinel itself the public half of
     /// the key file named by `CAMELOT_SENTINEL_SIGNING_KEY`.
     pub fn from_env() -> Result<Self, String> {
+        if setting("CAMELOT_EPOCH_CERTIFICATE_PATH").is_some() {
+            // Falling back to the fixed epoch could accept leases from an old one.
+            return Err("this build can't read CAMELOT_EPOCH_CERTIFICATE_PATH".into());
+        }
         let epoch = setting("CAMELOT_AUTHORITY_EPOCH")
             .ok_or("CAMELOT_AUTHORITY_EPOCH is not set")?
             .parse()
@@ -40,14 +44,14 @@ impl LeaseAuthority {
         if let Some(key) = setting("CAMELOT_SENTINEL_PUBLIC_KEY") {
             return Self::new(&key, epoch);
         }
-        let path = setting("CAMELOT_SENTINEL_SIGNING_KEY")
-            .ok_or("CAMELOT_SENTINEL_PUBLIC_KEY is not set")?;
-        let secret = std::fs::read_to_string(&path)
-            .map_err(|error| format!("cannot read signing key {path}: {error}"))?;
-        // The error must not repeat any part of the key.
-        let pair = KeyPair::from_secret_hex(&secret)
-            .map_err(|_| format!("signing key {path} is not 64 hex digits"))?;
-        Self::new(&pair.public_key_hex(), epoch)
+        if setting("CAMELOT_SENTINEL_SIGNING_KEY").is_none() {
+            return Err("CAMELOT_SENTINEL_PUBLIC_KEY is not set".into());
+        }
+        Self::new(&load_signing_key()?.public_key_hex(), epoch)
+    }
+
+    pub fn epoch(&self) -> u64 {
+        self.epoch
     }
 
     pub fn public_key(&self) -> &str {
@@ -72,6 +76,18 @@ impl LeaseAuthority {
     }
 }
 
+/// Loads the key Sentinel signs leases with, from the file named by
+/// `CAMELOT_SENTINEL_SIGNING_KEY`.
+pub fn load_signing_key() -> Result<KeyPair, String> {
+    let path =
+        setting("CAMELOT_SENTINEL_SIGNING_KEY").ok_or("CAMELOT_SENTINEL_SIGNING_KEY is not set")?;
+    let secret = std::fs::read_to_string(&path)
+        .map_err(|error| format!("cannot read signing key {path}: {error}"))?;
+    // The error must not repeat any part of the key.
+    KeyPair::from_secret_hex(&secret)
+        .map_err(|_| format!("signing key {path} is not 64 hex digits"))
+}
+
 fn setting(name: &str) -> Option<String> {
     std::env::var(name)
         .ok()
@@ -91,6 +107,7 @@ mod tests {
             lease_id: Uuid::new_v4(),
             tenant_id: Uuid::nil(),
             actor_id: "sir_codex".into(),
+            knight_binding: None,
             session_id: None,
             capabilities: vec!["vfs:read".into()],
             resource_bounds: vec!["workspace/**".into()],

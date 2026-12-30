@@ -8,6 +8,8 @@ camelot-crypto = { path = "../../crates/camelot-crypto" }
 camelot-lease = { path = "../../crates/camelot-lease" }
 axum = "0.7"
 tokio = { version = "1.36", features = ["full"] }
+chrono = "0.4.34"
+uuid = { version = "1.7", features = ["v4", "serde"] }
 serde = { version = "1.0", features = ["derive"] }
 serde_json = "1.0"
 tracing = "0.1"

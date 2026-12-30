@@ -12,6 +12,8 @@ Environment=RUST_LOG=info
 # It logs the matching public key at startup.
 Environment=CAMELOT_SENTINEL_SIGNING_KEY=/var/lib/camelot/sentinel/lease-ed25519.key
 Environment=CAMELOT_AUTHORITY_EPOCH=1
+# Set CAMELOT_SENTINEL_TOKEN in this file (24+ random characters) to let its
+# holders request leases. Without it Sentinel checks leases but issues none.
 EnvironmentFile=-/etc/camelot/sentinel.env
 Restart=on-failure
 RestartSec=3
