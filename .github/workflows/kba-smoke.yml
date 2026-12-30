@@ -30,6 +30,9 @@ jobs:
     env:
       WEBHOOK_SECRET: kba-smoke-secret
       ACTION_SECRET: kba-smoke-secret
+      OPERATOR_SESSION_TOKEN: kba-smoke-operator-token-0123456789abcdef
+      # Bifrost won't start without this. The smoke test never uses a database.
+      DATABASE_URL: postgresql://placeholder:placeholder@localhost:5432/placeholder?schema=public
       HOST: http://localhost
       PORT: '3017'
       ACTION_ID: KBA_SYNC_001
@@ -87,7 +90,8 @@ jobs:
         # step already uses `--workspace`; the typecheck step was the
         # only remaining `--prefix` caller. `turbo run typecheck` depends
         # on `^build` so @sovereign/db is already built by this point.
-        run: npx turbo run typecheck
+        # The PWA has its own check: "Vercel Edge SMS Route Typecheck".
+        run: npx turbo run typecheck --filter='!pwa'
 
       - name: Vitest — security/issuance/nlp/state
         run: npx vitest run apps/bifrost/src/security.test.ts apps/bifrost/src/issuance.test.ts apps/bifrost/src/nlp.test.ts apps/bifrost/src/state.test.ts

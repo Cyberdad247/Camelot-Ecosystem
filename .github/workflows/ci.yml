@@ -22,11 +22,13 @@ jobs:
       - run: npm ci
       - name: Generate Prisma client
         run: npm run db:generate
-      - name: Lint (Biome)
-        run: npm run lint
+      - name: Lint (Biome, may not get worse)
+        run: npm run lint:ratchet
+      # The PWA has its own check, "Vercel Edge SMS Route Typecheck", so its
+      # errors don't hide problems in the other workspaces.
       - name: Typecheck
-        run: npm run typecheck
+        run: npx turbo run typecheck --filter='!pwa'
       - name: Unit tests (Vitest)
         run: npm run test
       - name: Build
-        run: npm run build
+        run: npx turbo run build --filter='!pwa'

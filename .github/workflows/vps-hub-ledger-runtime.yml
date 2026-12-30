@@ -1,5 +1,8 @@
 name: VPS Hub Ledger Runtime Gate
 
+# Packages: receipt-service is checked by the "VPS Hub Workspace" job in
+# vps-hub-convergence.yml.
+
 on:
   pull_request:
     paths:
@@ -29,12 +32,12 @@ jobs:
         with:
           components: rustfmt, clippy
       - name: Format
-        run: cargo fmt --package camelot-crypto --package camelot-epoch --package camelot-receipts --package receipt-service -- --check
+        run: cargo fmt --package camelot-crypto --package camelot-epoch --package camelot-receipts -- --check
       - name: Check
-        run: cargo check -p camelot-crypto -p camelot-epoch -p camelot-receipts -p receipt-service
+        run: cargo check -p camelot-crypto -p camelot-epoch -p camelot-receipts
       - name: Test
-        run: cargo test -p camelot-crypto -p camelot-epoch -p camelot-receipts -p receipt-service
+        run: cargo test -p camelot-crypto -p camelot-epoch -p camelot-receipts
       - name: Clippy
-        run: cargo clippy -p camelot-crypto -p camelot-epoch -p camelot-receipts -p receipt-service --all-targets -- -D warnings
+        run: cargo clippy -p camelot-crypto -p camelot-epoch -p camelot-receipts --all-targets -- -D warnings
       - name: Contract JSON
         run: jq empty contracts/receipt.schema.json contracts/authority-epoch.schema.json

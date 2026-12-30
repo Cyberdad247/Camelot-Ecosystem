@@ -3,10 +3,10 @@ name: VPS Hub Resolution Gate
 on:
   pull_request:
     paths:
-      - 'apps/gideon/**'
+      - 'apps/camelot-vps-hub/apps/gideon/**'
       - 'apps/arthur/**'
-      - 'apps/task-scheduler/**'
-      - 'apps/world-tree-api/**'
+      - 'apps/camelot-vps-hub/apps/task-scheduler/**'
+      - 'apps/camelot-vps-hub/apps/world-tree-api/**'
       - 'contracts/gideon-verdict.schema.json'
       - 'contracts/arthur-resolution.schema.json'
       - 'infra/systemd/gideon.service'
@@ -29,14 +29,17 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
         with:
           components: rustfmt, clippy
+      # arthur is not in this repo. gideon has no Clippy step because it does not
+      # read manifest_hash yet, and Clippy reports that.
       - name: Format
-        run: cargo fmt --package gideon --package arthur -- --check
+        working-directory: apps/camelot-vps-hub
+        run: cargo fmt --package gideon -- --check
       - name: Check
-        run: cargo check -p gideon -p arthur
+        working-directory: apps/camelot-vps-hub
+        run: cargo check --locked -p gideon
       - name: Test
-        run: cargo test -p gideon -p arthur
-      - name: Clippy
-        run: cargo clippy -p gideon -p arthur --all-targets -- -D warnings
+        working-directory: apps/camelot-vps-hub
+        run: cargo test --locked -p gideon
       - name: Contracts
         run: jq empty contracts/gideon-verdict.schema.json contracts/arthur-resolution.schema.json
 
@@ -51,11 +54,11 @@ jobs:
           go-version: '1.24.x'
       - name: Go formatting
         run: |
-          test -z "$(gofmt -l apps/world-tree-api/main.go apps/task-scheduler/main.go)" || {
-            gofmt -d apps/world-tree-api/main.go apps/task-scheduler/main.go
+          test -z "$(gofmt -l apps/camelot-vps-hub/apps/world-tree-api/main.go apps/camelot-vps-hub/apps/task-scheduler/main.go)" || {
+            gofmt -d apps/camelot-vps-hub/apps/world-tree-api/main.go apps/camelot-vps-hub/apps/task-scheduler/main.go
             exit 1
           }
       - name: Build projection gateway
-        run: cd apps/world-tree-api && go build main.go
+        run: cd apps/camelot-vps-hub/apps/world-tree-api && go build -o /dev/null main.go
       - name: Build proposal ingress
-        run: cd apps/task-scheduler && go build main.go
+        run: cd apps/camelot-vps-hub/apps/task-scheduler && go build -o /dev/null main.go

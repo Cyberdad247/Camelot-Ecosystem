@@ -1,5 +1,7 @@
 name: Persona Enterprise Runtime Gate
 
+# Packages: knight-registry and context-compiler are not in this repo.
+
 on:
   pull_request:
     paths:
@@ -39,16 +41,16 @@ jobs:
           components: rustfmt, clippy
 
       - name: Format
-        run: cargo fmt --package camelot-knight --package knight-registry --package context-compiler -- --check
+        run: cargo fmt --package camelot-knight -- --check
 
       - name: Check
-        run: cargo check -p camelot-knight -p knight-registry -p context-compiler
+        run: cargo check -p camelot-knight
 
       - name: Test
-        run: cargo test -p camelot-knight -p knight-registry -p context-compiler
+        run: cargo test -p camelot-knight
 
       - name: Clippy
-        run: cargo clippy -p camelot-knight -p knight-registry -p context-compiler --all-targets -- -D warnings
+        run: cargo clippy -p camelot-knight --all-targets -- -D warnings
 
       - name: Validate mirrored v3 contracts
         run: jq empty contracts/v3/soul.schema.json contracts/v3/persona.schema.json contracts/v3/enterprise-role.schema.json contracts/v3/knight-package.schema.json contracts/v3/spark.schema.json
