@@ -212,7 +212,7 @@ export function LatticeBlueprintWorkbench() {
   const [workerCount, setWorkerCount] = useState(4);
 
   const { activeTenant } = useTenant();
-  const { connected, latencyMs } = useBifrost();
+  const { connected } = useBifrost();
 
   // Animation cycle
   useEffect(() => {

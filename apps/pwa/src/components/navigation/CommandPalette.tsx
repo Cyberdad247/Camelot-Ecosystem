@@ -58,6 +58,7 @@ export function CommandPalette({ isOpen, onClose, onNavigateTab }: CommandPalett
     switchTenant,
     activeCartridge,
     mountCartridge,
+    forceOpenGateway,
     setShowAvatarKnightScreen,
   } = useTenant();
 
@@ -318,7 +319,7 @@ export function CommandPalette({ isOpen, onClose, onNavigateTab }: CommandPalett
       icon: '💾',
       badge: c.id === activeCartridge?.id ? 'MOUNTED' : undefined,
       action: () => {
-        mountCartridge(c);
+        mountCartridge(c.id);
         speak(`Cartridge ${c.title} mounted.`);
         logActivity('CARTRIDGE_MOUNTED', `Mounted cartridge [${c.title}] (${c.code}) into slot`, {
           category: 'cartridge',
@@ -481,7 +482,7 @@ export function CommandPalette({ isOpen, onClose, onNavigateTab }: CommandPalett
         speak('Lakisha Voice OS online.');
         onNavigateTab('avatar');
         logActivity('VOICE_COMMAND_EXECUTED', 'Executed voice command: "Summon Lakisha"', {
-          category: 'ai',
+          category: 'voice',
         });
         triggerHaptic('consent');
         onClose();

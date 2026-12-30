@@ -27,15 +27,15 @@ export function getAudioContext(): AudioContext | null {
     const AudioContextClass =
       (globalScope as any).AudioContext || (globalScope as any).webkitAudioContext;
     if (!AudioContextClass) return null;
-    if (!audioCtx || audioCtx.state === 'closed') {
-      audioCtx = new AudioContextClass();
-    }
-    if (audioCtx.state === 'suspended') {
-      audioCtx.resume().catch(() => {
+    const ctx: AudioContext =
+      !audioCtx || audioCtx.state === 'closed' ? new AudioContextClass() : audioCtx;
+    audioCtx = ctx;
+    if (ctx.state === 'suspended') {
+      ctx.resume().catch(() => {
         // Autoplay policy may suspend until user gesture
       });
     }
-    return audioCtx;
+    return ctx;
   } catch {
     return null;
   }

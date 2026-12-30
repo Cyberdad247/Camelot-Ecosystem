@@ -174,7 +174,8 @@ export function CamelotShell({
 
   // Tenant & Bifrost Contexts
   const { activeTenant, activeCartridge, mountCartridge } = useTenant();
-  const { isConnected, isAudioActive, latencyMs } = useBifrost();
+  const { state } = useBifrost();
+  const latencyMs = state?.lastLatencyMs ?? null;
 
   // Handle Tab Switch
   const handleNavSelect = (viewId: string) => {

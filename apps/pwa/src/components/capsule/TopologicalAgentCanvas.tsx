@@ -38,7 +38,7 @@ interface AgentLink {
 
 export function TopologicalAgentCanvas() {
   const { activeTenant, activeCartridge } = useTenant();
-  const { connected, latencyMs } = useBifrost();
+  const { connected } = useBifrost();
 
   const [selectedNode, setSelectedNode] = useState<AgentNode | null>(null);
   const [packetTick, setPacketTick] = useState(0);

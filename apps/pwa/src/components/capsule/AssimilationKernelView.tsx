@@ -49,7 +49,7 @@ export function AssimilationKernelView() {
 
     setIsProcessing(true);
     triggerHaptic('click');
-    playSpatialTone(660, 0.5, 0.08);
+    playSpatialTone(0.5, 660, 80);
 
     setTimeout(() => {
       const result = kernel.execute(cmd);
@@ -61,7 +61,7 @@ export function AssimilationKernelView() {
 
   const handlePersonaSwitch = (pKey: string) => {
     triggerHaptic('consent');
-    playSpatialTone(880, 0.2, 0.1);
+    playSpatialTone(0.5, 880, 100);
     const res = kernel.execute(`//summon ${pKey}`);
     setHistory((prev) => [...prev, res]);
     refreshState();

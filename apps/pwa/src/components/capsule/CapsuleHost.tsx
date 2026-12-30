@@ -13,7 +13,7 @@ import { GmailNotificationStream } from '../gmail/GmailNotificationStream';
 import { CommandPalette } from '../navigation/CommandPalette';
 import { CamelotHelperChat } from './CamelotHelperChat';
 import { MobileEdgeArchitectureView } from './MobileEdgeArchitectureView';
-import { RunicConsole } from './RunicConsole';
+import { type LogEntry, RunicConsole } from './RunicConsole';
 import { VoiceWaveformIndicator } from './VoiceWaveformIndicator';
 import { MicrophoneSelectDropdown } from './MicrophoneSelectDropdown';
 import { VoiceTranscriptPanel } from './VoiceTranscriptPanel';
@@ -202,7 +202,6 @@ export function CapsuleHost({ children }: { children?: React.ReactNode }) {
     activeCartridge,
     isKnightSwitchAllowed,
     mountCartridge,
-    cartridges,
     openGateway,
     showAvatarKnightScreen,
     setShowAvatarKnightScreen,
@@ -398,7 +397,7 @@ export function CapsuleHost({ children }: { children?: React.ReactNode }) {
   };
 
   React.useEffect(() => {
-    const handleOnline = () => setConnectionState('connected');
+    const handleOnline = () => setConnectionState('online');
     const handleOffline = () => setConnectionState('offline');
     window.addEventListener('online', handleOnline);
     window.addEventListener('offline', handleOffline);
@@ -450,7 +449,7 @@ export function CapsuleHost({ children }: { children?: React.ReactNode }) {
 
         <div className="flex flex-1 flex-col gap-3 overflow-y-auto overflow-x-hidden pr-0.5">
           {/* Specific Cartridge Slots for Active Tenant */}
-          {cartridges?.map((cart) => {
+          {activeTenant?.configuration?.cartridges.map((cart) => {
             const isActive = cart.id === activeCartridge?.id;
             return (
               <div
@@ -839,7 +838,7 @@ export function CapsuleHost({ children }: { children?: React.ReactNode }) {
             {/* PiP Button */}
             <button
               type="button"
-              onClick={requestPiP}
+              onClick={() => void requestPiP()}
               className="hidden md:flex items-center gap-1 rounded-lg border border-white/10 bg-white/5 px-2 py-1 font-mono text-[10px] text-white/50 hover:text-white transition-all"
               title="Picture-in-Picture Cockpit"
             >

@@ -383,7 +383,7 @@ export function CamelotSwordAndStoneBootScreen({
         mousePos={mousePos}
         isInteractiveHover={isButtonHovered}
         authSuccess={authSuccess}
-        selectedTenantHeraldry={currentTenant?.heraldryColor || '#D4AF37'}
+        selectedTenantHeraldry={currentTenant?.sigilColor || '#D4AF37'}
       />
 
       {/* ── CINEMATIC VIDEO & HYPERSPACE WARP TRANSITION LAYER ── */}
