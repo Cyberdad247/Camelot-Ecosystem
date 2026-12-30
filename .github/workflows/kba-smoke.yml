@@ -80,6 +80,9 @@ jobs:
         # tsconfig.json emits dist/index.{js,d.ts} deterministically.
         run: npm run build --workspace=@sovereign/db
 
+      - name: Generate Bifrost's own Prisma client
+        run: npm run prisma:generate --workspace=bifrost
+
       - name: Boot Bifrost dev server
         run: bash scripts/ops/start-bifrost.sh
 

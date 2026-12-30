@@ -116,6 +116,8 @@ jobs:
           node-version: '22'
       - name: Install dependencies
         run: npm ci --no-audit --no-fund
+      - name: Generate Prisma client
+        run: npm run db:generate
       - name: Lint (may not get worse)
         run: npm run lint:ratchet
       # The PWA has its own check: "PWA typecheck and build".
