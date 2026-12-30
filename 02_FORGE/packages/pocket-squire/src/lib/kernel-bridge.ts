@@ -9,7 +9,7 @@ export const KERNEL_API = process.env.NEXT_PUBLIC_KERNEL_API || 'http://localhos
  */
 
 // Simple typed interface for the Kernel Response
-export interface KernelResponse<T = any> {
+export interface KernelResponse<T = unknown> {
   status: 'SUCCESS' | 'ERROR';
   data?: T;
   msg?: string;
@@ -50,8 +50,8 @@ export async function dispatchCommand(
 
     if (!res.ok) throw new Error('Kernel Rejected Command');
     return await res.json();
-  } catch (e: any) {
-    return { status: 'ERROR', msg: e.message || 'Network Error' };
+  } catch (e) {
+    return { status: 'ERROR', msg: (e instanceof Error && e.message) || 'Network Error' };
   }
 }
 

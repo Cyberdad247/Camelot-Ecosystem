@@ -108,14 +108,15 @@ export async function enforceBiometricGate(
 
     // Generate ephemeral challenge data
     const challengePayload = {
-      kind: 'IRON_GATE_CHALLENGE',
+      kind: 'IRON_GATE_CHALLENGE' as const,
       reason: `Remote Access Required for: ${intent}`,
       riskLevel: risk,
       timestamp: Math.floor(Date.now() / 1000),
       nonce: Math.random().toString(36).substring(7),
     };
 
-    const response = await titanLink.send(challengePayload);
+    // A malformed reply throws here, so the gate stays closed.
+    const response = IronGateResponseSchema.parse(await titanLink.send(challengePayload));
 
     const isVerified = await MoltbotGateway.verifySignature(
       challengePayload,

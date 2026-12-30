@@ -1,3 +1,4 @@
+// eslint-disable-next-line @typescript-eslint/no-require-imports -- this config is CommonJS
 const withPWA = require('next-pwa')({
   dest: 'public',
   register: true,
