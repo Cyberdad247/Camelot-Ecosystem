@@ -6,6 +6,7 @@ import (
 	"crypto/rand"
 	"encoding/hex"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"log"
@@ -13,7 +14,21 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+	"sync"
 	"time"
+)
+
+const maxProxyBodyBytes int64 = 1 << 20 // 1 MiB ceiling under Global Law 3 (4 GB Node cap)
+
+type toonEvidenceCacheEntry struct {
+	modTime  time.Time
+	size     int64
+	evidence *toonEvidence
+}
+
+var (
+	toonCacheMu sync.RWMutex
+	toonCache   = make(map[string]toonEvidenceCacheEntry)
 )
 
 type config struct {
@@ -143,10 +158,22 @@ func applyAuthHeaders(req *http.Request, token string) {
 }
 
 func loadToonEvidence(path string) (*toonEvidence, error) {
-	if strings.TrimSpace(path) == "" {
+	cleanPath := strings.TrimSpace(path)
+	if cleanPath == "" {
 		return nil, nil
 	}
-	data, err := os.ReadFile(path)
+	info, err := os.Stat(cleanPath)
+	if err != nil {
+		return nil, err
+	}
+	toonCacheMu.RLock()
+	if entry, ok := toonCache[cleanPath]; ok && entry.modTime.Equal(info.ModTime()) && entry.size == info.Size() {
+		toonCacheMu.RUnlock()
+		return entry.evidence, nil
+	}
+	toonCacheMu.RUnlock()
+
+	data, err := os.ReadFile(cleanPath)
 	if err != nil {
 		return nil, err
 	}
@@ -154,6 +181,14 @@ func loadToonEvidence(path string) (*toonEvidence, error) {
 	if err := json.Unmarshal(data, &evidence); err != nil {
 		return nil, err
 	}
+
+	toonCacheMu.Lock()
+	toonCache[cleanPath] = toonEvidenceCacheEntry{
+		modTime:  info.ModTime(),
+		size:     info.Size(),
+		evidence: &evidence,
+	}
+	toonCacheMu.Unlock()
 	return &evidence, nil
 }
 
@@ -190,8 +225,17 @@ func proxyRequest(w http.ResponseWriter, r *http.Request, client *http.Client, c
 	traceID := ensureTraceID(r.Header.Get("x-trace-id"))
 	targetURL := cfg.UpstreamURL + upstreamPath
 
+	r.Body = http.MaxBytesReader(w, r.Body, maxProxyBodyBytes)
 	body, err := io.ReadAll(r.Body)
 	if err != nil {
+		var maxBytesErr *http.MaxBytesError
+		if errors.As(err, &maxBytesErr) {
+			writeJSON(w, http.StatusRequestEntityTooLarge, map[string]any{
+				"error":     "request body exceeds 1 MiB limit",
+				"max_bytes": maxProxyBodyBytes,
+			})
+			return
+		}
 		writeJSON(w, http.StatusBadRequest, map[string]any{
 			"error":  "invalid request body",
 			"detail": err.Error(),

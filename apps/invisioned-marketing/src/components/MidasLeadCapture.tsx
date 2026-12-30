@@ -7,7 +7,7 @@
 'use client';
 
 import type React from 'react';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 
 export interface LeadCapturePayload {
   fullName: string;
@@ -40,41 +40,6 @@ export function MidasLeadCapture() {
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [leadReceiptId, setLeadReceiptId] = useState<string | null>(null);
 
-  // Recommendation 1: Exit Intent Trap State
-  const [showExitModal, setShowExitModal] = useState<boolean>(false);
-  const [hasTriggeredExit, setHasTriggeredExit] = useState<boolean>(false);
-
-  // Recommendation 2: Live Social Proof Ticker
-  const [recentWinTicker, setRecentWinTicker] = useState<string>(
-    '⚡ 4 minutes ago: +142% ROAS surge in Multi-Channel Paid Ads Funnel',
-  );
-
-  useEffect(() => {
-    const handleMouseLeave = (e: MouseEvent) => {
-      if (e.clientY <= 10 && !hasTriggeredExit && status !== 'captured') {
-        setShowExitModal(true);
-        setHasTriggeredExit(true);
-      }
-    };
-    document.addEventListener('mouseleave', handleMouseLeave);
-    return () => document.removeEventListener('mouseleave', handleMouseLeave);
-  }, [hasTriggeredExit, status]);
-
-  // Rotate social proof ticker
-  useEffect(() => {
-    const proofs = [
-      '⚡ 4 minutes ago: +142% ROAS surge in Multi-Channel Paid Ads Funnel',
-      '💎 12 minutes ago: 4.8x ROAS unlocked for B2B E-commerce Swarm',
-      '🛡️ 21 minutes ago: Enterprise Partner closed $15,000/mo Autonomous Marketing Retainer',
-    ];
-    let idx = 0;
-    const interval = setInterval(() => {
-      idx = (idx + 1) % proofs.length;
-      setRecentWinTicker(proofs[idx]);
-    }, 7000);
-    return () => clearInterval(interval);
-  }, []);
-
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!formData.fullName.trim() || !formData.businessEmail.trim()) {
@@ -104,16 +69,28 @@ export function MidasLeadCapture() {
 
       if (res.ok) {
         const data = await res.json();
-        setLeadReceiptId(data.leadId || 'lead_verified');
+        if (!data.leadId) {
+          setStatus('idle');
+          setErrorMessage(
+            'Lead endpoint returned without a receipt ID. Please retry or email vizion@invisionedmarketing.agency directly.',
+          );
+          return;
+        }
+        setLeadReceiptId(data.leadId);
         setStatus('captured');
       } else {
-        // Graceful fallback to local capture
-        setLeadReceiptId(`lead_${Math.random().toString(36).slice(2, 9)}`);
-        setStatus('captured');
+        const errData = await res.json().catch(() => ({}));
+        setStatus('idle');
+        setErrorMessage(
+          errData.error ||
+            `Lead capture returned HTTP ${res.status}. Please retry or email vizion@invisionedmarketing.agency directly.`,
+        );
       }
     } catch {
-      setLeadReceiptId(`lead_${Math.random().toString(36).slice(2, 9)}`);
-      setStatus('captured');
+      setStatus('idle');
+      setErrorMessage(
+        'Unable to reach /api/invisioned/lead. Please check your connection or email vizion@invisionedmarketing.agency directly.',
+      );
     }
   };
 
@@ -136,22 +113,13 @@ export function MidasLeadCapture() {
       {/* Decorative Gold Header Aura Bar */}
       <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-transparent via-[#D4AF37] to-transparent opacity-80" />
 
-      {/* Live Social Proof Ticker */}
-      <div className="mb-4 py-1.5 px-3 bg-[#121217] border border-[#D4AF37]/20 flex items-center gap-2 text-[10px] text-slate-300 overflow-hidden">
-        <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse shrink-0" />
-        <span className="font-bold text-[#D4AF37] uppercase tracking-wider shrink-0">
-          SWARM YIELD:
-        </span>
-        <span className="truncate">{recentWinTicker}</span>
-      </div>
-
       {/* Top Telemetry Header */}
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center pb-5 border-b border-[#D4AF37]/20 gap-3">
         <div>
           <div className="flex items-center gap-2">
             <span className="inline-block w-2 h-2 rounded-full bg-[#D4AF37] animate-pulse" />
-            <span className="text-[10px] text-[#9D4EDD] font-bold tracking-[0.2em] uppercase">
-              MIDAS LOOP // CONVERSION TERMINAL v10000.56
+            <span className="text-[10px] text-[#D4AF37] font-bold tracking-[0.2em] uppercase">
+              MIDAS LOOP // ENTERPRISE INTAKE TERMINAL
             </span>
           </div>
           <h2 className="text-xl md:text-2xl font-black text-white uppercase tracking-tight mt-1">
@@ -205,7 +173,7 @@ export function MidasLeadCapture() {
               {formData.businessEmail})
             </div>
             <div>
-              <span className="text-[#9D4EDD] font-bold">OBJECTIVE:</span>{' '}
+              <span className="text-[#D4AF37] font-bold">OBJECTIVE:</span>{' '}
               {formData.targetObjective}
             </div>
           </div>
@@ -394,41 +362,6 @@ export function MidasLeadCapture() {
             </div>
           )}
         </form>
-      )}
-
-      {/* Exit-Intent Retention Modal */}
-      {showExitModal && (
-        <div className="fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-[#121217] border-2 border-[#D4AF37] max-w-md w-full p-6 space-y-4 shadow-[8px_8px_0px_#000] relative">
-            <button
-              onClick={() => setShowExitModal(false)}
-              className="absolute top-3 right-3 text-slate-400 hover:text-white text-xs font-mono"
-            >
-              [CLOSE &times;]
-            </button>
-            <div className="text-[10px] text-[#9D4EDD] font-bold tracking-widest uppercase">
-              WAIT // SOVEREIGN MARGIN ADVISORY
-            </div>
-            <h3 className="text-lg font-black text-white uppercase">
-              Claim Your Free 60-Second AI Paid Media & Funnel Audit
-            </h3>
-            <p className="text-xs text-slate-300">
-              Before you leave, let our Round Table Swarm scan your Meta/Google ads and conversion
-              funnels for hidden 25–40% ROAS improvement vectors.
-            </p>
-            <div className="pt-2 flex gap-2">
-              <button
-                onClick={() => {
-                  setShowExitModal(false);
-                  setActiveStep(1);
-                }}
-                className="w-full py-2.5 bg-[#D4AF37] hover:bg-[#F3E5AB] text-black font-black text-xs uppercase tracking-wider"
-              >
-                Yes, Run My Audit &rarr;
-              </button>
-            </div>
-          </div>
-        </div>
       )}
     </div>
   );

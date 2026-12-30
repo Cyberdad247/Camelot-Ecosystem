@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://camelot-os/schemas/memory-promotion.schema.json",
+  "title": "Memory Promotion Event",
+  "description": "Promotion from a private notebook tier into the shared collective store. Distinct from the VPS failover promotion contract (camelot-promotion/1). Gated by the Knight contract's memory_scopes.promotion_rights.",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "promotion_id",
+    "knight_id",
+    "from_tier",
+    "to_tier",
+    "subject_id",
+    "epoch"
+  ],
+  "properties": {
+    "schema_version": { "const": "camelot-memory-promotion/1" },
+    "promotion_id": { "type": "string" },
+    "knight_id": { "type": "string" },
+    "from_tier": { "type": "string", "enum": ["flash", "stm"] },
+    "to_tier": { "type": "string", "enum": ["ltm", "semantic"] },
+    "subject_id": { "type": "string" },
+    "contract_ref": { "type": "string" },
+    "witness_ref": { "type": "string" },
+    "epoch": { "type": "integer", "minimum": 0 },
+    "promoted_at": { "type": "string", "format": "date-time" },
+    "tenant_id": { "type": "string" },
+    "issuer": { "type": "string" }
+  },
+  "additionalProperties": false
+}

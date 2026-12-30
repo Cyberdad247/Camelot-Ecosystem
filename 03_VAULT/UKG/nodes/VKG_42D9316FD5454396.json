@@ -1,0 +1,50 @@
+{
+  "crystal_id": "VKG_42D9316FD5454396",
+  "schema_version": "v1000-VKG-SINGULARITY",
+  "anya_seal": "ANYA_IS_THE_GATE",
+  "category": "CAMELOT_SYSTEMS_ARCHITECTURE",
+  "knight": "MERLIN_OMEGA",
+  "title": "OMEGA_ALPHA_OMEGA_DISTILLER_7_HUBS_2026_12_29",
+  "glyph": "|\ud83e\udde0\u2297(\u26a1\ud83d\udcac)\u27e9 \u27e8Omega:OMEGA_ALPHA_OMEGA_DISTILLER_7_HUBS_2026_12_29|audited_at|2026-12-29T08:06:27.506958+00:00|protocol|ALPHA_OMEGA_DISTILLER_TOON_v3.3_PRIME|total_hubs_audited|total_live_sources|1925|total_exact_duplicates|total_raw_bytes|236316|total_distilled_bytes|11793|aggregate_compression_pct|95.01|hubs|uuid|8c656cfa-a189-409e-a72d-07692a47f17e|code|CAMELOT_V1000|title|Camelot-OS|v.1000|live_sources|live_notes|util\u27e9",
+  "anchor_tokens": [
+    "OMEGA_ALPHA_OMEGA_DISTILLER_7_HUBS_2026_12_29",
+    "audited_at",
+    "2026-12-29T08:06:27.506958+00:00",
+    "protocol",
+    "ALPHA_OMEGA_DISTILLER_TOON_v3.3_PRIME",
+    "total_hubs_audited",
+    "total_live_sources",
+    "1925",
+    "total_exact_duplicates",
+    "total_raw_bytes",
+    "236316",
+    "total_distilled_bytes",
+    "11793",
+    "aggregate_compression_pct",
+    "95.01",
+    "hubs",
+    "uuid",
+    "8c656cfa-a189-409e-a72d-07692a47f17e",
+    "code",
+    "CAMELOT_V1000",
+    "title",
+    "Camelot-OS",
+    "v.1000",
+    "live_sources",
+    "live_notes",
+    "util"
+  ],
+  "sources_count": 1,
+  "manifest_sha256": "319fd6b90ee0660d4b27947be7ed10b2c007886a2019ac05f495c62f76e32454",
+  "triplets": [
+    {
+      "head": "title Prompt",
+      "relation": "engineering",
+      "tail": "Overview"
+    }
+  ],
+  "triplet_count": 1,
+  "vfs_coordinate": "vfs://worldtree/crystals/vkg_42d9316fd5454396.vkg",
+  "created_at": "2026-12-29T08:07:21.968155+00:00",
+  "finalized_content": "{\n  \"audited_at\": \"2026-12-29T08:06:27.506958+00:00\",\n  \"protocol\": \"ALPHA_OMEGA_DISTILLER_TOON_v3.3_PRIME\",\n  \"total_hubs_audited\": 7,\n  \"total_live_sources\": 1925,\n  \"total_exact_duplicates\": 98,\n  \"total_raw_bytes\": 236316,\n  \"total_distilled_bytes\": 11793,\n  \"aggregate_compression_pct\": 95.01,\n  \"hubs\": [\n    {\n      \"uuid\": \"8c656cfa-a189-409e-a72d-07692a47f17e\",\n      \"code\": \"CAMELOT_V1000\",\n      \"title\": \"Camelot-OS v.1000\",\n      \"live_sources\": 315,\n      \"live_notes\": 11,\n      \"utilization_pct\": 105.0,\n      \"unique_sources\": 281,\n      \"exact_duplicates\": 34,\n      \"raw_bytes\": 36157,\n      \"distilled_bytes\": 1573,\n      \"compression_pct\": 95.65,\n      \"crystal_note_id\": \"1cfb4f53-95ab-4cde-8310-1809a3ad434d\",\n      \"status\": \"DISTILLED_AND_INJECTED\"\n    },\n    {\n      \"uuid\": \"140101e0-bc2a-41c8-87c0-cd512f130387\",\n      \"code\": \"ANYA_OMEGA\",\n      \"title\": \"Anya Omega: Sovereign Compiler of Camelot-OS + 6 more\",\n      \"live_sources\": 302,\n      \"live_notes\": 24,\n      \"utilization_pct\": 100.7,\n      \"unique_sources\": 302,\n      \"exact_duplicates\": 0,\n      \"raw_bytes\": 29191,\n      \"distilled_bytes\": 1482,\n      \"compression_pct\": 94.92,\n      \"crystal_note_id\": \"1d9e6a83-0801-4af6-bba1-f35264cc29b1\",\n      \"status\": \"DISTILLED_AND_INJECTED\"\n    },\n    {\n      \"uuid\": \"face97b5-cbaa-4cc9-98a8-d16dfcaf0f18\",\n      \"code\": \"PROMPT_ENGINEERING\",\n      \"title\": \"Prompt Engineering: An Overview\",\n      \"live_sources\": 300,\n      \"live_notes\": 56,\n      \"utilization_pct\": 100.0,\n      \"unique_sources\": 288,\n      \"exact_duplicates\": 12,\n      \"raw_bytes\": 45498,\n      \"distilled_bytes\": 2150,\n      \"compression_pct\": 95.27,\n      \"crystal_note_id\": \"bddcea71-5d1e-490c-8005-fb18f7429bb0\",\n      \"status\": \"DISTILLED_AND_INJECTED\"\n    },\n    {\n      \"uuid\": \"71be7c3c-e1d0-46cf-b352-3c71006fecc7\",\n      \"code\": \"MERLIN_MYTHOSMITH\",\n      \"title\": \"Merlin: AI Mythosmith Persona Documentation\",\n      \"live_sources\": 292,\n      \"live_notes\": 122,\n      \"utilization_pct\": 97.3,\n      \"unique_sources\": 272,\n      \"exact_duplicates\": 20,\n      \"raw_bytes\": 35867,\n      \"distilled_bytes\": 1804,\n      \"compression_pct\": 94.97,\n      \"crystal_note_id\": \"ec7d11e9-46d5-41f1-869d-1a1940df0f05\",\n      \"status\": \"DISTILLED_AND_INJECTED\"\n    },\n    {\n      \"uuid\": \"cadfe67e-7187-472e-8bf4-8a2aded84e4e\",\n      \"code\": \"HIVEIDE_INSPIRA\",\n      \"title\": \"HiveIDE-aka Inspira\",\n      \"live_sources\": 275,\n      \"live_notes\": 33,\n      \"utilization_pct\": 91.7,\n      \"unique_sources\": 262,\n      \"exact_duplicates\": 13,\n      \"raw_bytes\": 37204,\n      \"distilled_bytes\": 1416,\n      \"compression_pct\": 96.19,\n      \"crystal_note_id\": \"6d209132-2d9e-4441-b09e-ea5c0286ce88\",\n      \"status\": \"DISTILLED_AND_INJECTED\"\n    },\n    {\n      \"uuid\": \"03dc365b-1769-4632-9df3-d763f2bd90a7\",\n      \"code\": \"MASTERING_UIUX\",\n      \"title\": \"Mastering Professional UI/UX Design for AI Web Development\",\n      \"live_sources\": 227,\n      \"live_notes\": 11,\n      \"utilization_pct\": 75.7,\n      \"unique_sources\": 214,\n      \"exact_duplicates\": 13,\n      \"raw_bytes\": 30083,\n      \"distilled_bytes\": 1704,\n      \"compression_pct\": 94.34,\n      \"crystal_note_id\": \"2bccebce-557d-48ec-90f5-18e3acca8ce3\",\n      \"status\": \"DISTILLED_AND_INJECTED\"\n    },\n    {\n      \"uuid\": \"a0a4bfb9-e847-4c38-be39-7aee398f0795\",\n      \"code\": \"WORLD_TREE\",\n      \"title\": \"World Tree\",\n      \"live_sources\": 214,\n      \"live_notes\": 141,\n      \"utilization_pct\": 71.3,\n      \"unique_sources\": 208,\n      \"exact_duplicates\": 6,\n      \"raw_bytes\": 22316,\n      \"distilled_bytes\": 1664,\n      \"compression_pct\": 92.54,\n      \"crystal_note_id\": \"39ddb5ea-5e33-41d3-8b32-9c9049c081f6\",\n      \"status\": \"DISTILLED_AND_INJECTED\"\n    }\n  ]\n}"
+}

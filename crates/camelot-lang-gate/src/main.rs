@@ -88,21 +88,7 @@ fn count_lines(repo_root: &Path, rel_path: &str) -> Option<usize> {
     Some(content.lines().count())
 }
 
-fn run_git_staged_check(repo_root: &Path) -> Result<Vec<Violation>, String> {
-    let output = Command::new("git")
-        .args(["diff", "--cached", "--name-status"])
-        .current_dir(repo_root)
-        .output()
-        .map_err(|e| format!("failed to run git diff --cached: {e}"))?;
-
-    if !output.status.success() {
-        return Err(format!(
-            "git diff --cached failed: {}",
-            String::from_utf8_lossy(&output.stderr)
-        ));
-    }
-
-    let stdout = String::from_utf8_lossy(&output.stdout);
+fn violations_from_name_status(repo_root: &Path, stdout: &str) -> Vec<Violation> {
     let mut violations = Vec::new();
 
     for line in stdout.lines() {
@@ -115,7 +101,53 @@ fn run_git_staged_check(repo_root: &Path) -> Result<Vec<Violation>, String> {
         }
     }
 
-    Ok(violations)
+    violations
+}
+
+fn run_git_staged_check(repo_root: &Path) -> Result<Vec<Violation>, String> {
+    // --no-renames: a staged `git mv old.py new.py` reports as `R100 old new`
+    // and would otherwise parse as a mutation of the OLD path, letting a
+    // brand-new .py enter as a "rename". Without rename detection it becomes
+    // an explicit D + A pair and the A entry is judged normally.
+    let output = Command::new("git")
+        .args(["diff", "--cached", "--name-status", "--no-renames"])
+        .current_dir(repo_root)
+        .output()
+        .map_err(|e| format!("failed to run git diff --cached: {e}"))?;
+
+    if !output.status.success() {
+        return Err(format!(
+            "git diff --cached failed: {}",
+            String::from_utf8_lossy(&output.stderr)
+        ));
+    }
+
+    let stdout = String::from_utf8_lossy(&output.stdout);
+    Ok(violations_from_name_status(repo_root, &stdout))
+}
+
+/// CI mode: judge the three-dot range `<base>...HEAD` — every change this
+/// branch introduces since it diverged from `base` (pull requests), or
+/// everything a push landed (push events give the previous tip as base).
+/// Three-dot semantics always resolve through the merge-base, so a stale or
+/// non-ancestor base still yields exactly the branch's own additions.
+fn run_git_diff_check(repo_root: &Path, base: &str) -> Result<Vec<Violation>, String> {
+    let range = format!("{base}...HEAD");
+    let output = Command::new("git")
+        .args(["diff", "--name-status", "--no-renames", &range])
+        .current_dir(repo_root)
+        .output()
+        .map_err(|e| format!("failed to run git diff {range}: {e}"))?;
+
+    if !output.status.success() {
+        return Err(format!(
+            "git diff {range} failed: {}",
+            String::from_utf8_lossy(&output.stderr)
+        ));
+    }
+
+    let stdout = String::from_utf8_lossy(&output.stdout);
+    Ok(violations_from_name_status(repo_root, &stdout))
 }
 
 fn main() -> ExitCode {
@@ -123,13 +155,36 @@ fn main() -> ExitCode {
     let repo_root = env::current_dir().unwrap_or_else(|_| Path::new(".").to_path_buf());
 
     if args.iter().any(|a| a == "--help" || a == "-h") {
-        println!("camelot-lang-gate [--check] — Enforce Hard No-Python Mandate (C++20, Rust, Zig, Go, Mojo + Vulkan 1.4; alt: TS/PS1/sh/WASM)");
+        println!("camelot-lang-gate [--check] [--base <ref>] — Enforce Hard No-Python Mandate (C++20, Rust, Zig, Go, Mojo + Vulkan 1.4; alt: TS/PS1/sh/WASM)");
+        println!("  (default)      judge the staged diff — pre-commit semantics");
+        println!("  --base <ref>   judge <ref>...HEAD — CI semantics for PRs and pushes");
         return ExitCode::SUCCESS;
     }
 
-    match run_git_staged_check(&repo_root) {
+    let base = match args.iter().position(|a| a == "--base") {
+        Some(idx) => match args.get(idx + 1) {
+            Some(r) => Some(r.clone()),
+            None => {
+                eprintln!("[NATIVE_PENTAD_GATE] ERROR: --base requires a git ref");
+                return ExitCode::FAILURE;
+            }
+        },
+        None => None,
+    };
+
+    let scope = match &base {
+        Some(b) => format!("diff {b}...HEAD"),
+        None => "staged diff".to_string(),
+    };
+
+    let result = match &base {
+        Some(b) => run_git_diff_check(&repo_root, b),
+        None => run_git_staged_check(&repo_root),
+    };
+
+    match result {
         Ok(violations) if violations.is_empty() => {
-            println!("[NATIVE_PENTAD_GATE] PASS — 0 Python expulsion violations in staged diff.");
+            println!("[NATIVE_PENTAD_GATE] PASS — 0 Python expulsion violations in {scope}.");
             ExitCode::SUCCESS
         }
         Ok(violations) => {

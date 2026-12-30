@@ -16,32 +16,54 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
+model Tenant {
+  id               String   @id @default(uuid())
+  realm            String   @unique
+  name             String
+  tier             String   @default("shared") // "shared" | "sovereign"
+  ramCeilingMb     Int      @default(512)
+  activeCartridges String   @default("[]") // JSON-encoded cartridge IDs
+  keyConfigured    Boolean  @default(false)
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+}
+
 model Transaction {
   id        String   @id @default(uuid())
+  tenantId  String   @default("sovereign-root")
   entity    String
   action    String
   debit     Float    @default(0)
   credit    Float    @default(0)
   accountId String
   createdAt DateTime @default(now())
+
+  @@index([tenantId, createdAt])
 }
 
 model Message {
   id        String   @id @default(uuid())
+  tenantId  String   @default("sovereign-root")
   threadId  String
   direction String
   channel   String
   content   String
   status    String
   createdAt DateTime @default(now())
+
+  @@index([tenantId, threadId])
 }
 
 model Contact {
   id        String   @id @default(uuid())
-  email     String   @unique
+  tenantId  String   @default("sovereign-root")
+  email     String
   name      String?
   tags      String   @default("[]") // JSON-encoded string list (SQLite has no scalar arrays)
   createdAt DateTime @default(now())
+
+  @@unique([tenantId, email])
+  @@index([tenantId])
 }
 
 // Append-only operator evidence chain (slice #2 Operator Console).
@@ -49,6 +71,7 @@ model Contact {
 // for the same task, forming the integrity chain (design §4).
 model OperatorEvent {
   id            String   @id @default(uuid())
+  tenantId      String   @default("sovereign-root")
   eventId       String   @unique
   taskId        String
   correlationId String
@@ -62,5 +85,53 @@ model OperatorEvent {
   integrity     String
   createdAt     DateTime @default(now())
 
-  @@index([taskId, createdAt])
+  @@index([tenantId, taskId, createdAt])
+}
+
+model WhiteLabelRealm {
+  id             String   @id @default(uuid())
+  realm          String   @unique
+  brandName      String
+  domain         String
+  blueprintId    String
+  alexandriaSeal String
+  authorityEpoch Int      @default(1)
+  bundleJson     String
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+}
+
+model WorldTreeProposal {
+  id                 String   @id @default(uuid())
+  proposalId         String   @unique
+  kind               String
+  status             String
+  targetNotebookUuid String
+  targetTitle        String
+  knightId           String?
+  summary            String
+  impactCount        Int      @default(0)
+  payloadJson        String
+  decisionNote       String?
+  executionError     String?
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  @@index([status, createdAt])
+}
+
+model MemoryCiCdRun {
+  id                     String   @id @default(uuid())
+  runId                  String   @unique
+  trigger                String
+  status                 String
+  alexandriaRootSeal     String
+  compressionRatioPct    Float    @default(0)
+  rawBytesProcessed      Int      @default(0)
+  compressedBytesEmitted Int      @default(0)
+  knightsIndexed         Int      @default(0)
+  receiptJson            String
+  createdAt              DateTime @default(now())
+
+  @@index([createdAt])
 }

@@ -227,6 +227,21 @@ func extractFromTissueObject(obj map[string]any) (string, string) {
 	return knightID, ""
 }
 
+// Reload rescans <repoRoot>/03_VAULT/runtime_state/open_notebook/*_tissue.json
+// and atomically swaps the in-memory knight-to-CloudBrain index so newly forged
+// tissues/crystals are visible without restarting the sidecar.
+func (r *CloudBrainResolver) Reload() int {
+	if r == nil || r.repoRoot == "" {
+		return 0
+	}
+	fresh := NewCloudBrainResolver(r.repoRoot)
+	r.mu.Lock()
+	r.bindings = fresh.bindings
+	count := len(r.bindings)
+	r.mu.Unlock()
+	return count
+}
+
 // Resolve returns the KnightCloudBrainBinding for knightID, falling back to the
 // canonical WorldTree root UUID if the knight is unknown or lacks an explicit UUID.
 func (r *CloudBrainResolver) Resolve(knightID string) KnightCloudBrainBinding {
@@ -302,5 +317,20 @@ func registerCloudBrainVFSRoutesWithMiddleware(
 
 		binding := resolver.Resolve(rawKnightID)
 		writeJSON(w, http.StatusOK, binding)
+	}))
+
+	mux.HandleFunc("/v1/vfs/reload", apply(func(w http.ResponseWriter, r *http.Request) {
+		if r.Method != http.MethodPost {
+			writeJSON(w, http.StatusMethodNotAllowed, map[string]string{"error": "method not allowed"})
+			return
+		}
+		traceID := ensureTraceID(r.Header.Get("x-trace-id"))
+		w.Header().Set("x-trace-id", traceID)
+		count := resolver.Reload()
+		writeJSON(w, http.StatusOK, map[string]any{
+			"status":   "reloaded",
+			"bindings": count,
+			"trace_id": traceID,
+		})
 	}))
 }

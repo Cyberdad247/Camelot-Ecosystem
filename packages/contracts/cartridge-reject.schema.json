@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://camelot-os/schemas/cartridge-reject.schema.json",
+  "title": "Cartridge Reject Event",
+  "description": "Rejections are also receipts. A reject must carry a reason and reroute to Hopper.",
+  "type": "object",
+  "required": ["schema_version", "reason"],
+  "properties": {
+    "schema_version": { "const": "camelot-cartridge-reject/1" },
+    "reason": {
+      "type": "string",
+      "description": "Must be non-empty — enforced by the admission admitter so the rejection names the rule (reject receipt without reason)."
+    },
+    "cartridge_id": { "type": "string" },
+    "epoch": { "type": "integer", "minimum": 0 },
+    "reroute_to": { "type": "string" },
+    "receipt_hash": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" },
+    "tenant_id": { "type": "string" },
+    "issuer": { "type": "string" }
+  },
+  "additionalProperties": false
+}
