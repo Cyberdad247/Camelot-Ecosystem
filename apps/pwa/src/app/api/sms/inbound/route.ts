@@ -8,8 +8,8 @@ import { type NextRequest, NextResponse } from 'next/server';
  */
 
 const GATEWAY_API_URL = process.env.SMS_GATEWAY_CLOUD_URL || 'https://api.sms-gate.app/3rdparty/v1';
-const GATEWAY_USER = process.env.SMS_GATEWAY_CLOUD_USER || 'FZLPA0';
-const GATEWAY_PASS = process.env.SMS_GATEWAY_CLOUD_PASS || 'gf0fiwcrmeq3dv';
+const GATEWAY_USER = process.env.SMS_GATEWAY_CLOUD_USER;
+const GATEWAY_PASS = process.env.SMS_GATEWAY_CLOUD_PASS;
 const S26_DEVICE_ID = process.env.SMS_GATEWAY_DEVICE_ID || 'ChPxbmCRnHQqCETmgZdlW';
 
 const AUTHORIZED_SENDERS = ['+12165864607', '12165864607', '2165864607'];
@@ -23,6 +23,12 @@ function isAuthorized(sender: string): boolean {
 }
 
 async function sendSmsReply(recipient: string, message: string): Promise<boolean> {
+  if (!GATEWAY_USER || !GATEWAY_PASS) {
+    console.error(
+      '[SMS_REPLY_ERROR] SMS_GATEWAY_CLOUD_USER and SMS_GATEWAY_CLOUD_PASS are not set',
+    );
+    return false;
+  }
   try {
     const token = Buffer.from(`${GATEWAY_USER}:${GATEWAY_PASS}`).toString('base64');
     const res = await fetch(`${GATEWAY_API_URL}/messages`, {

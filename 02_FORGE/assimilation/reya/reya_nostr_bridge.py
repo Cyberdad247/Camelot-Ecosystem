@@ -83,9 +83,19 @@ class ReyaNostrBridge:
 
     def __init__(self, config: Optional[NostrBridgeConfig] = None, secret_key: Optional[bytes] = None):
         self.config = config or NostrBridgeConfig()
-        self.secret_key = secret_key or os.environ.get("CAMELOT_QR_SECRET", "camelot_sovereign_qr_secret_2026").encode("utf-8")
+        self._secret_key = secret_key
         self.paired_devices: Dict[str, str] = {}
         self.is_running = False
+
+    @property
+    def secret_key(self) -> bytes:
+        """Signs pairing tokens. Read on first use, so --status works without it."""
+        if not self._secret_key:
+            secret = os.environ.get("CAMELOT_QR_SECRET", "")
+            if not secret:
+                raise RuntimeError("CAMELOT_QR_SECRET is required to sign or check pairing tokens.")
+            self._secret_key = secret.encode("utf-8")
+        return self._secret_key
 
     def generate_pairing_qr_pill(self, device_id: str, client_pubkey: str) -> Dict[str, Any]:
         """Generates an authenticated QR-Pill payload for Excalibur/Motorola pairing."""

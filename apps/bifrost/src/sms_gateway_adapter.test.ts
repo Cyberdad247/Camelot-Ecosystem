@@ -82,6 +82,19 @@ describe('Bifrost Android SMS Gateway Adapter', () => {
       expect(cfg.webhookSecret).toBe(secretKey);
     });
 
+    it('has no built-in password or webhook secret, and refuses unsigned webhooks', async () => {
+      vi.stubEnv('SMS_GATEWAY_PASS', '');
+      vi.stubEnv('SMS_GATEWAY_WEBHOOK_SECRET', '');
+      const bare = new SmsGatewayClient();
+      vi.unstubAllEnvs();
+      expect(bare.getConfig().password).toBe('');
+
+      const now = String(Math.floor(Date.now() / 1000));
+      const forged = crypto.createHmac('sha256', '').update(`{}${now}`).digest('hex');
+      const result = await bare.processIncomingWebhook('{}', forged, now);
+      expect(result.valid).toBe(false);
+    });
+
     it('dispatches standard SMS payload to mock server endpoint', async () => {
       const mockFetch = vi.fn().mockResolvedValue({
         ok: true,

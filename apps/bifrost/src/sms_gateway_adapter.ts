@@ -130,9 +130,9 @@ export class SmsGatewayClient {
       gatewayUrl:
         config?.gatewayUrl || process.env.SMS_GATEWAY_URL || 'http://100.106.246.126:8080',
       username: config?.username || process.env.SMS_GATEWAY_USER || 'sms',
-      password: config?.password || process.env.SMS_GATEWAY_PASS || 'Rodimu$prime27',
-      webhookSecret:
-        config?.webhookSecret || process.env.SMS_GATEWAY_WEBHOOK_SECRET || 'camelot-s26-sms-secret',
+      password: config?.password || process.env.SMS_GATEWAY_PASS || '',
+      // Empty means every webhook is refused: see verifyWebhookSignature.
+      webhookSecret: config?.webhookSecret || process.env.SMS_GATEWAY_WEBHOOK_SECRET || '',
       defaultDataSmsPort: config?.defaultDataSmsPort || 53739,
     };
   }

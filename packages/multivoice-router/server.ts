@@ -12,6 +12,11 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 async function startServer() {
+  const sessionSecret = process.env.SESSION_SECRET;
+  if (!sessionSecret) {
+    throw new Error('SESSION_SECRET is required: it signs the cookie that holds Google logins.');
+  }
+
   const app = express();
   const PORT = 3000;
 
@@ -19,7 +24,7 @@ async function startServer() {
   app.use(
     cookieSession({
       name: 'session',
-      keys: [process.env.SESSION_SECRET || 'persona-live-secret'],
+      keys: [sessionSecret],
       maxAge: 24 * 60 * 60 * 1000, // 24 hours
       secure: true,
       sameSite: 'none',

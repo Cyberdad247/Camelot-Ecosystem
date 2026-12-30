@@ -65,7 +65,14 @@ export const HANDSHAKE_TTL_MS = 5 * 60 * 1000;
 export const HANDSHAKE_TTL_SECONDS = 300;
 export const MAX_VERIFY_ATTEMPTS = 5;
 
-const DEFAULT_SECRET = process.env.WEBHOOK_SECRET || 'camelot-bifrost-hsm-secret-key-v1';
+/** Signs vault codes and tokens. Read on use, and never replaced by a built-in value. */
+function defaultSecret(): string {
+  const secret = process.env.WEBHOOK_SECRET;
+  if (!secret) {
+    throw new Error('WEBHOOK_SECRET is required to sign authorization handshakes.');
+  }
+  return secret;
+}
 
 // In-memory persistent session registry for active authorization handshakes
 const sessionStore = new Map<string, HandshakeSession>();
@@ -84,7 +91,7 @@ export function generateRandomCode(digits = 6): string {
  * Hashes a verification code using HMAC-SHA256 with a unique salt to protect
  * codes in memory against memory dumps or side-channel inspection.
  */
-export function hashCode(code: string, salt: string, secret = DEFAULT_SECRET): string {
+export function hashCode(code: string, salt: string, secret = defaultSecret()): string {
   return crypto.createHmac('sha256', `${secret}:${salt}`).update(code.trim()).digest('hex');
 }
 
@@ -129,7 +136,7 @@ export function createAuthHandshake(options: CreateHandshakeOptions): {
   const sessionId = `hs_${crypto.randomUUID()}`;
   const code = generateRandomCode(6);
   const salt = crypto.randomBytes(16).toString('hex');
-  const secret = options.secret || DEFAULT_SECRET;
+  const secret = options.secret || defaultSecret();
   const codeHash = hashCode(code, salt, secret);
   const channel = options.channel || 'email';
 
@@ -194,7 +201,7 @@ export function verifyAuthHandshake(
   sessionId: string,
   candidateCode: string,
   now = Date.now(),
-  secret = DEFAULT_SECRET,
+  secret = defaultSecret(),
 ): VerifyHandshakeResult {
   const session = sessionStore.get(sessionId);
 
@@ -339,7 +346,7 @@ export function resendAuthHandshake(
   sessionId: string,
   channel?: DeliveryChannel,
   now = Date.now(),
-  secret = DEFAULT_SECRET,
+  secret = defaultSecret(),
 ): { session: HandshakeStatusResult; code: string } | null {
   const existing = sessionStore.get(sessionId);
   if (!existing) return null;
