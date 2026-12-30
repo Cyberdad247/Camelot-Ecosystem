@@ -2,7 +2,7 @@
 ARG NODE_IMAGE
 FROM ${NODE_IMAGE}
 WORKDIR /app
-COPY common.mjs api.mjs ./
+COPY common.mjs council.mjs api.mjs ./
 COPY web ./web
 USER 10001:10001
 ENTRYPOINT ["node","/app/api.mjs"]

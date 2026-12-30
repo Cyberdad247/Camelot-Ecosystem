@@ -1,7 +1,15 @@
 name: REVENANT-KNIGHT
 type: reverse_engineering_cartridge
 mode: authorized_defensive_analysis
-version: 0.2.0
+version: 0.3.0
+review_council:
+  module: runtime/council.mjs
+  endpoint: /v1/jobs/{job}/review
+  knights:
+    Sir Percival: [Seal, Compass]
+    Dame Lynette: [Ledger, Checksum]
+    Sir Bedivere: [Clock, Witness]
+  auto_approve: false
 status: release_candidate
 runtime:
   implementation: native_cpp20_with_node_transport

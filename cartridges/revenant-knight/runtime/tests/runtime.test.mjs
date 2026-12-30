@@ -103,3 +103,20 @@ test('operator console loads and does not embed a credential or raw artifact',as
   const r=await fetch(url+'/');assert.equal(r.status,200);assert.match(await r.text(),/Signed lease/);
   assert.match(r.headers.get('content-security-policy'),/frame-ancestors 'none'/);
 });
+test('signed review route checks six duties and holds altered evidence',async()=>{
+  const l=lease(fixture);
+  assert.equal((await submit(l,fixture)).status,202);
+  await processJob({...cfg,providerBuild:'sha256:'+'a'.repeat(64)},l.job,guard);
+  const endpoint=url+'/v1/jobs/'+l.job+'/review';
+  assert.equal((await fetch(endpoint)).status,403);
+  const read=async()=> (await fetch(endpoint,{headers:l.headers})).json();
+  const report=await read();
+  assert.equal(report.state,'pending_anya_review');
+  assert.equal(report.confirmed,false);
+  assert.equal(report.checks.length,6);
+  assert.equal(new Set(report.checks.map(x=>x.knight)).size,3);
+  await writeFile(path.join(cfg.root,l.job,'evidence.json'),'{}');
+  const held=await read();
+  assert.equal(held.state,'hold');
+  assert.deepEqual(held.checks.filter(x=>!x.passed).map(x=>x.squire),['Checksum']);
+});
