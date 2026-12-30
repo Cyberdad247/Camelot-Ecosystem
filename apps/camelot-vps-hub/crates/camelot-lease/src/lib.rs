@@ -1,7 +1,6 @@
 use chrono::{DateTime, Utc};
 use serde::{Deserialize, Serialize};
 use uuid::Uuid;
-use camelot_crypto::KeyPair;
 
 #[derive(Debug, Serialize, Deserialize, Clone)]
 pub struct CapabilityLease {
@@ -34,7 +33,7 @@ impl CapabilityLease {
         let now = Utc::now();
         !self.revoked && self.issued_at <= now && self.expires_at >= now
     }
-    
+
     pub fn has_capability(&self, cap: &str) -> bool {
         self.capabilities.contains(&cap.to_string())
     }

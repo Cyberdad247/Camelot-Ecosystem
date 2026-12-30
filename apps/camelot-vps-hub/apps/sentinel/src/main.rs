@@ -1,9 +1,4 @@
-use axum::{
-    routing::post,
-    Router,
-    Json,
-    http::StatusCode,
-};
+use axum::{http::StatusCode, routing::post, Json, Router};
 use camelot_lease::{CapabilityLease, EffectManifest};
 use serde::{Deserialize, Serialize};
 
@@ -23,12 +18,16 @@ pub struct PolicyDecision {
 async fn main() {
     tracing_subscriber::fmt::init();
 
-    let app = Router::new()
-        .route("/evaluate", post(evaluate_policy));
+    let app = Router::new().route("/evaluate", post(evaluate_policy));
 
     // Sentinel runs on internal port 3002. Only Bifrost/Scheduler can talk to it.
-    let listener = tokio::net::TcpListener::bind("127.0.0.1:3002").await.unwrap();
-    tracing::info!("Sentinel Policy Engine listening on {}", listener.local_addr().unwrap());
+    let listener = tokio::net::TcpListener::bind("127.0.0.1:3002")
+        .await
+        .unwrap();
+    tracing::info!(
+        "Sentinel Policy Engine listening on {}",
+        listener.local_addr().unwrap()
+    );
     axum::serve(listener, app).await.unwrap();
 }
 
@@ -66,7 +65,10 @@ async fn evaluate_policy(
             StatusCode::FORBIDDEN,
             Json(PolicyDecision {
                 allowed: false,
-                reason: format!("Lease lacks required capability: {}", req_manifest.required_lease_type),
+                reason: format!(
+                    "Lease lacks required capability: {}",
+                    req_manifest.required_lease_type
+                ),
             }),
         );
     }
@@ -77,6 +79,6 @@ async fn evaluate_policy(
         Json(PolicyDecision {
             allowed: true,
             reason: "Manifest authorized by active valid lease".to_string(),
-        })
+        }),
     )
 }

@@ -18,8 +18,8 @@ func main() {
 		w.Header().Set("Content-Type", "application/json")
 		// In reality, this communicates with Sentinel for admission and Gideon for verification
 		json.NewEncoder(w).Encode(map[string]string{
-			"status": "admitted",
-			"dag_id": "DAG-MOCK-8F92A",
+			"status":  "admitted",
+			"dag_id":  "DAG-MOCK-8F92A",
 			"message": "Task DAG scheduled and placed in Merlin execution queue.",
 		})
 	})

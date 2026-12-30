@@ -16,7 +16,7 @@ type SliceHealth struct {
 }
 
 // GetHealth returns the hardware health metrics and cgroup slice statuses.
-// It attempts to run systemctl, but falls back to simulated metrics if run outside 
+// It attempts to run systemctl, but falls back to simulated metrics if run outside
 // a native systemd Linux environment (e.g. in the preview sandbox).
 func GetHealth() []SliceHealth {
 	slices := []string{
@@ -32,11 +32,11 @@ func GetHealth() []SliceHealth {
 		// Attempt to get actual MemoryCurrent via systemctl
 		cmd := exec.Command("systemctl", "show", s, "-p", "MemoryCurrent")
 		out, err := cmd.Output()
-		
+
 		var mem string
 		var tasks string
 		var status string
-		
+
 		if err != nil || len(out) == 0 || strings.Contains(string(out), "[not set]") {
 			// Mock data for preview environment where systemctl isn't present
 			r := rand.New(rand.NewSource(time.Now().UnixNano()))
@@ -51,7 +51,7 @@ func GetHealth() []SliceHealth {
 			// Parse systemctl output
 			raw := strings.TrimSpace(strings.TrimPrefix(string(out), "MemoryCurrent="))
 			mem = fmt.Sprintf("%s bytes", raw)
-			
+
 			// Tasks
 			tcmd := exec.Command("systemctl", "show", s, "-p", "TasksCurrent")
 			tout, _ := tcmd.Output()

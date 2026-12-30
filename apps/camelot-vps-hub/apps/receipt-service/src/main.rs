@@ -1,14 +1,13 @@
 use axum::{
-    routing::{get, post},
-    Router,
-    extract::{State, Path},
-    Json,
+    extract::{Path, State},
     http::StatusCode,
+    routing::{get, post},
+    Json, Router,
 };
 use camelot_receipts::Receipt;
+use std::collections::HashMap;
 use std::sync::Arc;
 use tokio::sync::RwLock;
-use std::collections::HashMap;
 use uuid::Uuid;
 
 type AppState = Arc<RwLock<HashMap<Uuid, Receipt>>>;
@@ -25,7 +24,10 @@ async fn main() {
         .with_state(state);
 
     let listener = tokio::net::TcpListener::bind("0.0.0.0:3001").await.unwrap();
-    tracing::info!("Receipt service listening on {}", listener.local_addr().unwrap());
+    tracing::info!(
+        "Receipt service listening on {}",
+        listener.local_addr().unwrap()
+    );
     axum::serve(listener, app).await.unwrap();
 }
 

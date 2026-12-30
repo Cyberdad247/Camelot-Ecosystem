@@ -362,6 +362,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "camelot-cloudbrain"
+version = "0.1.0"
+dependencies = [
+ "camelot-crypto",
+ "serde",
+ "serde_json",
+ "uuid",
+]
+
+[[package]]
 name = "camelot-cmd-guard"
 version = "0.1.0"
 
@@ -376,6 +386,17 @@ dependencies = [
  "sha2",
  "thiserror 1.0.69",
  "tokio",
+]
+
+[[package]]
+name = "camelot-crypto"
+version = "0.1.0"
+dependencies = [
+ "ed25519-dalek",
+ "rand 0.8.6",
+ "serde",
+ "serde_json",
+ "sha2",
 ]
 
 [[package]]
@@ -394,6 +415,26 @@ name = "camelot-edge-mcp"
 version = "0.1.0"
 dependencies = [
  "serde_json",
+]
+
+[[package]]
+name = "camelot-epoch"
+version = "0.1.0"
+dependencies = [
+ "camelot-crypto",
+ "chrono",
+ "serde",
+ "serde_json",
+ "uuid",
+]
+
+[[package]]
+name = "camelot-glyph"
+version = "0.1.0"
+dependencies = [
+ "serde",
+ "sha2",
+ "unicode-normalization",
 ]
 
 [[package]]
@@ -447,6 +488,22 @@ dependencies = [
 ]
 
 [[package]]
+name = "camelot-knight"
+version = "0.1.0"
+dependencies = [
+ "base64 0.22.1",
+ "camelot-crypto",
+ "chrono",
+ "ed25519-dalek",
+ "hex",
+ "serde",
+ "serde_json",
+ "sha2",
+ "unicode-normalization",
+ "uuid",
+]
+
+[[package]]
 name = "camelot-lang-gate"
 version = "0.1.0"
 
@@ -460,6 +517,17 @@ dependencies = [
  "sha2",
  "tempfile",
  "tokio",
+]
+
+[[package]]
+name = "camelot-lease"
+version = "0.1.0"
+dependencies = [
+ "camelot-crypto",
+ "chrono",
+ "serde",
+ "serde_json",
+ "uuid",
 ]
 
 [[package]]
@@ -511,6 +579,17 @@ dependencies = [
  "ml-kem",
  "serde",
  "serde_json",
+]
+
+[[package]]
+name = "camelot-receipts"
+version = "0.1.0"
+dependencies = [
+ "camelot-crypto",
+ "chrono",
+ "serde",
+ "serde_json",
+ "uuid",
 ]
 
 [[package]]
@@ -591,6 +670,17 @@ dependencies = [
  "tokio",
  "tracing",
  "tracing-subscriber",
+ "uuid",
+]
+
+[[package]]
+name = "camelot-vfs"
+version = "0.1.0"
+dependencies = [
+ "camelot-crypto",
+ "chrono",
+ "serde",
+ "serde_json",
  "uuid",
 ]
 
@@ -1275,6 +1365,7 @@ checksum = "70e796c081cee67dc755e1a36a0a172b897fab85fc3f6bc48307991f64e4eca9"
 dependencies = [
  "curve25519-dalek",
  "ed25519",
+ "rand_core 0.6.4",
  "serde",
  "sha2",
  "subtle",
@@ -4525,6 +4616,7 @@ dependencies = [
  "getrandom 0.4.3",
  "js-sys",
  "rand 0.10.1",
+ "serde_core",
  "wasm-bindgen",
 ]
 

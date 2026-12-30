@@ -22,7 +22,11 @@ impl KeyPair {
         self.signing_key.sign(message)
     }
 
-    pub fn verify(&self, message: &[u8], signature: &Signature) -> Result<(), ed25519_dalek::SignatureError> {
+    pub fn verify(
+        &self,
+        message: &[u8],
+        signature: &Signature,
+    ) -> Result<(), ed25519_dalek::SignatureError> {
         self.verifying_key.verify(message, signature)
     }
 }

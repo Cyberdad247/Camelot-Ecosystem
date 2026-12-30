@@ -1,9 +1,4 @@
-use axum::{
-    routing::post,
-    Router,
-    Json,
-    http::StatusCode,
-};
+use axum::{http::StatusCode, routing::post, Json, Router};
 use serde::{Deserialize, Serialize};
 
 #[derive(Deserialize)]
@@ -22,8 +17,7 @@ struct VerifyResponse {
 async fn main() {
     tracing_subscriber::fmt::init();
 
-    let app = Router::new()
-        .route("/verify", post(handle_verify));
+    let app = Router::new().route("/verify", post(handle_verify));
 
     let addr = std::net::SocketAddr::from(([127, 0, 0, 1], 3011));
     tracing::info!("Gideon Verification Gate starting on {}", addr);
@@ -31,15 +25,16 @@ async fn main() {
     axum::serve(listener, app).await.unwrap();
 }
 
-async fn handle_verify(
-    Json(payload): Json<VerifyRequest>,
-) -> (StatusCode, Json<VerifyResponse>) {
+async fn handle_verify(Json(payload): Json<VerifyRequest>) -> (StatusCode, Json<VerifyResponse>) {
     // In Phase 3, this will invoke the Z3 prover
     (
         StatusCode::OK,
         Json(VerifyResponse {
             verdict: "APPROVED".into(),
-            reason: format!("Mission {} safety properties formally verified.", payload.mission_id),
-        })
+            reason: format!(
+                "Mission {} safety properties formally verified.",
+                payload.mission_id
+            ),
+        }),
     )
 }
