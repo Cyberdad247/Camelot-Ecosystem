@@ -37,29 +37,8 @@ async fn main() {
     axum::serve(listener, app).await.unwrap();
 }
 
-/// Refuses every mission. The status is never 2xx, so a caller that looks only
-/// at the status is stopped too.
 async fn handle_verify(Json(payload): Json<VerifyRequest>) -> (StatusCode, Json<VerifyResponse>) {
-    let (status, verdict, reason) = if payload.mission_id.trim().is_empty() {
-        (
-            StatusCode::UNPROCESSABLE_ENTITY,
-            Verdict::Fail,
-            "mission_id is empty.",
-        )
-    } else if !is_sha256(&payload.manifest_hash) {
-        (
-            StatusCode::UNPROCESSABLE_ENTITY,
-            Verdict::Fail,
-            "manifest_hash must be \"sha256:\" followed by 64 hex digits.",
-        )
-    } else {
-        (
-            StatusCode::FORBIDDEN,
-            Verdict::Inconclusive,
-            "Not verified: no verifier is connected, so this mission can't be approved.",
-        )
-    };
-
+    let (status, verdict, reason) = judge(&payload);
     tracing::warn!(
         mission_id = %payload.mission_id,
         manifest_hash = %payload.manifest_hash,
@@ -73,6 +52,30 @@ async fn handle_verify(Json(payload): Json<VerifyRequest>) -> (StatusCode, Json<
             reason: reason.into(),
             manifest_hash: payload.manifest_hash,
         }),
+    )
+}
+
+/// Refuses every mission. The status is never 2xx, so a caller that looks only
+/// at the status is stopped too.
+fn judge(request: &VerifyRequest) -> (StatusCode, Verdict, &'static str) {
+    if request.mission_id.trim().is_empty() {
+        return (
+            StatusCode::UNPROCESSABLE_ENTITY,
+            Verdict::Fail,
+            "mission_id is empty.",
+        );
+    }
+    if !is_sha256(&request.manifest_hash) {
+        return (
+            StatusCode::UNPROCESSABLE_ENTITY,
+            Verdict::Fail,
+            "manifest_hash must be \"sha256:\" followed by 64 hex digits.",
+        );
+    }
+    (
+        StatusCode::FORBIDDEN,
+        Verdict::Inconclusive,
+        "Not verified: no verifier is connected, so this mission can't be approved.",
     )
 }
 
