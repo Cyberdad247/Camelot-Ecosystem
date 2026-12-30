@@ -13,6 +13,7 @@ describe('Bifrost command adapter', () => {
   });
   it('forwards a paired same-origin command with server-only credentials', async () => {
     vi.stubEnv('CAMELOT_COCKPIT_TOKEN', 'paired-operator-token');
+    vi.stubEnv('CAMELOT_COCKPIT_DEFAULT_CAPABILITIES', 'voice.use');
     vi.stubEnv('OPERATOR_SESSION_TOKEN', 'upstream-private-token');
     vi.stubEnv('BIFROST_HTTP_URL', 'http://127.0.0.1:3001');
     const fetcher = vi.fn().mockResolvedValue(new Response(JSON.stringify({ ticket: 'ticket' }), { status: 200 }));
@@ -25,5 +26,16 @@ describe('Bifrost command adapter', () => {
     expect(fetcher.mock.calls[0][1].headers['x-operator-token']).toBe('upstream-private-token');
     expect(fetcher.mock.calls[0][1].body).toBe(JSON.stringify({ origin: 'https://cockpit.example' }));
     expect(await response.text()).not.toContain('upstream-private-token');
+  });
+  it('refuses a paired operator who was not granted the capability', async () => {
+    vi.stubEnv('CAMELOT_COCKPIT_TOKEN', 'paired-operator-token');
+    vi.stubEnv('CAMELOT_COCKPIT_DEFAULT_CAPABILITIES', 'status.read');
+    const fetcher = vi.fn();
+    vi.stubGlobal('fetch', fetcher);
+    const request = new NextRequest('https://cockpit.example/api/bifrost/ws-ticket', {
+      method: 'POST', headers: { origin: 'https://cockpit.example', 'x-operator-token': 'paired-operator-token' },
+    });
+    expect((await forwardBifrostCommand(request, 'ws-ticket')).status).toBe(403);
+    expect(fetcher).not.toHaveBeenCalled();
   });
 });

@@ -273,7 +273,7 @@ export function routeMultiVoicePersona(options: {
   }
 
   if (!persona) {
-    omniVoice = routeOmniVoice(options.input, options.tau);
+    omniVoice = routeOmniVoice(options.input, { tau: options.tau });
     if (omniVoice.knight) {
       persona = findPersona(omniVoice.knight, overrides);
       if (persona) routingSource = 'omni_voice_dag';

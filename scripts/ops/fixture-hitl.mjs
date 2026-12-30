@@ -11,6 +11,8 @@
 //
 // Env:
 //   ACTION_SECRET  Required. Shared secret matched by Bifrost WEBHOOK_SECRET.
+//   OPERATOR_SESSION_TOKEN
+//                  Required. Same value Bifrost was started with.
 //   HOST           Default http://localhost.
 //   PORT           Default 3017.
 //
@@ -21,11 +23,16 @@
 import crypto from 'node:crypto';
 
 const SECRET = process.env.ACTION_SECRET;
+const OPERATOR_TOKEN = process.env.OPERATOR_SESSION_TOKEN;
 const HOST = process.env.HOST ?? 'http://localhost';
 const PORT = process.env.PORT ?? '3017';
 
 if (!SECRET) {
   console.error('[fixture-hitl] ACTION_SECRET env required');
+  process.exit(2);
+}
+if (!OPERATOR_TOKEN) {
+  console.error('[fixture-hitl] OPERATOR_SESSION_TOKEN env required');
   process.exit(2);
 }
 
@@ -46,6 +53,13 @@ const actionIds = [
 const url = `${HOST}:${PORT}/api/bifrost/hitl`;
 let failures = 0;
 
+// The gateway must refuse a caller with no operator token.
+const anonymous = await fetch(url, { method: 'POST' }).catch(() => null);
+if (anonymous?.status !== 401) {
+  console.error(`[fixture-hitl] FAIL no token: expected 401, got ${anonymous?.status ?? 'no reply'}`);
+  failures += 1;
+}
+
 for (const actionId of actionIds) {
   const timestamp = Date.now();
   const expiresAt = timestamp + 5 * 60_000;
@@ -58,6 +72,7 @@ for (const actionId of actionIds) {
       method: 'POST',
       headers: {
         'content-type': 'application/json',
+        'x-operator-token': OPERATOR_TOKEN,
         'x-webhook-action': actionId,
         'x-webhook-signature': signature,
         'x-webhook-timestamp': String(timestamp),
@@ -91,7 +106,7 @@ for (const actionId of actionIds) {
 }
 
 if (failures > 0) {
-  console.error(`[fixture-hitl] ${failures}/${actionIds.length} actions failed`);
+  console.error(`[fixture-hitl] ${failures} check(s) failed`);
   process.exit(1);
 }
 console.log(`[fixture-hitl] ALL ${actionIds.length} actions passed`);
