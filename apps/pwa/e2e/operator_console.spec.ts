@@ -85,6 +85,22 @@ test.describe('operator console', () => {
     await expect(page.getByText('Lease lease_1 issued')).toBeVisible();
   });
 
+  test('refused approval says so and shows no lease', async ({ page }) => {
+    await interceptSnapshot(page, snapshotPayload());
+    await page.route(`${BFF_PREFIX}/effect-manifests/eff_01J/decision`, (route) =>
+      route.fulfill({
+        status: 403,
+        contentType: 'application/json',
+        body: JSON.stringify({ status: 'BLOCKED', reasons: ['gideon_verdict_not_pass'] }),
+      }),
+    );
+    await page.goto('/console');
+    await page.getByRole('button', { name: 'Approve' }).click();
+    await page.getByRole('button', { name: 'Confirm approve' }).click();
+    await expect(page.getByText(/gideon_verdict_not_pass/)).toBeVisible();
+    await expect(page.getByText(/issued. Effect eligible/)).toHaveCount(0);
+  });
+
   test('deny path records a denial and issues no lease', async ({ page }) => {
     await interceptSnapshot(page, snapshotPayload());
     await page.route(`${BFF_PREFIX}/effect-manifests/eff_01J/decision`, (route) =>

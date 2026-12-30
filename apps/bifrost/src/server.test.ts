@@ -42,6 +42,18 @@ describe('Bifrost WebSocket gateway', () => {
     });
     expect(response.status).toBe(401);
   });
+  it('refuses operator approvals because no Gideon verifier is connected', async () => {
+    const response = await fetch(
+      `${url.replace(/^ws/, 'http')}/v1/operator/effect-manifests/eff_1/decision`,
+      {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', 'x-operator-token': 'gateway-test-token' },
+        body: JSON.stringify({ decision: 'approve' }),
+      },
+    );
+    expect(response.status).toBe(403);
+    expect(await response.json()).toMatchObject({ status: 'BLOCKED' });
+  });
   it('rejects anonymous mesh telemetry requests', async () => {
     const response = await fetch(
       `http://127.0.0.1:${(server.address() as AddressInfo).port}/api/mesh/nodes`,
