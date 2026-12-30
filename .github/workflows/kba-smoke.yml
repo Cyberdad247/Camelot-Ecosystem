@@ -90,7 +90,7 @@ jobs:
         # step already uses `--workspace`; the typecheck step was the
         # only remaining `--prefix` caller. `turbo run typecheck` depends
         # on `^build` so @sovereign/db is already built by this point.
-        # The PWA has its own check: "Vercel Edge SMS Route Typecheck".
+        # The PWA has its own check: "PWA typecheck and build".
         run: npx turbo run typecheck --filter='!pwa'
 
       - name: Vitest — security/issuance/nlp/state

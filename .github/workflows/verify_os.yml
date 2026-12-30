@@ -840,7 +840,9 @@ jobs:
 
       - name: Install TypeScript into an isolated prefix
         run: |
-          TS_VERSION="$(node -p "require('./package.json').devDependencies.typescript.replace(/^[^0-9]/, '')")"
+          # The lockfile version is the one that builds the committed files. The
+          # range in package.json only gives the oldest version allowed.
+          TS_VERSION="$(node -p "require('./package-lock.json').packages['node_modules/typescript'].version")"
           echo "Pinning parity toolchain to typescript@${TS_VERSION}"
           npm install --no-save --no-audit --no-fund --prefix .parity-toolchain "typescript@${TS_VERSION}"
           test -f .parity-toolchain/node_modules/typescript/bin/tsc

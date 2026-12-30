@@ -61,6 +61,6 @@ jobs:
         run: npm ci --no-audit --no-fund
       - name: Lint (may not get worse)
         run: npm run lint:ratchet
-      # The PWA has its own check: "Vercel Edge SMS Route Typecheck".
+      # The PWA has its own check: "PWA typecheck and build".
       - name: Build
         run: npx turbo run build --filter='!pwa'
