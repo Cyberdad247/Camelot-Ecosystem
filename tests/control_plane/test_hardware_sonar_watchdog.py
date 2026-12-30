@@ -71,16 +71,47 @@ def test_watchdog_silent_loop_iteration(tmp_watchdog):
     assert tmp_watchdog.output_path.exists()
 
 
-def test_ntfy_messenger_dispatch():
-    from control_plane.monitoring.hardware_sonar_watchdog import NtfyMessenger
+class _FakeResponse:
+    status = 200
 
-    messenger = NtfyMessenger(fallback_url="https://ntfy.sh/camelot-alerts")
-    # Live send test
-    success, ch = messenger.send(
-        title="[TEST] Watchtower Unit Probe",
-        message="Test message from unit suite",
-        priority="default",
-        tags=["white_check_mark", "satellite"],
-    )
-    assert success is True
-    assert "https://ntfy.sh" in ch or "100.110.180.18" in ch
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *_exc):
+        return False
+
+
+def test_ntfy_messenger_dispatch(monkeypatch):
+    """The private hub is tried first, then the public fallback.
+
+    Nothing is sent. This used to post a real alert to the public channel on
+    every test run.
+    """
+    from control_plane.monitoring import hardware_sonar_watchdog as sonar
+
+    hub, fallback = "http://hub.invalid/alerts", "http://fallback.invalid/alerts"
+    messenger = sonar.NtfyMessenger(hub_url=hub, fallback_url=fallback, token="hub-token")
+    down: set = set()
+    sent = []
+
+    def fake_urlopen(req, timeout=None):
+        sent.append(req)
+        if req.full_url in down:
+            raise OSError("unreachable")
+        return _FakeResponse()
+
+    monkeypatch.setattr(sonar.urllib.request, "urlopen", fake_urlopen)
+
+    assert messenger.send(title="Probe", message="hello") == (True, f"VPS_HUB_PRIMARY ({hub})")
+    assert [r.full_url for r in sent] == [hub]
+
+    down.add(hub)
+    sent.clear()
+    assert messenger.send(title="Probe", message="hello") == (True, f"FALLBACK_CHANNEL ({fallback})")
+    assert [r.full_url for r in sent] == [hub, fallback]
+    assert sent[1].get_header("Authorization") is None, "the hub token must not reach the fallback"
+
+    down.add(fallback)
+    success, detail = messenger.send(title="Probe", message="hello")
+    assert success is False
+    assert detail.startswith("FAILED_BOTH")

@@ -1,0 +1,13 @@
+--deselect=tests/control_plane/test_camelot_vps_hub_deployment.py::test_vps_hub_tissue_deployment_metadata
+--deselect=tests/control_plane/test_cloud_health_rollup.py::test_health_rollup_aggregation
+--deselect=tests/control_plane/test_cloud_health_rollup.py::test_cli_health_command_json_mode
+--deselect=tests/control_plane/test_cloud_health_rollup.py::test_cli_health_command_terminal_mode
+--deselect=tests/control_plane/test_cloud_health_rollup.py::test_cli_cloudbrain_health_subcommand
+--deselect=tests/control_plane/test_factory_runes.py::TestCrucibleAudit::test_audit_pins_mission
+--deselect=tests/control_plane/test_heimdall_multivoice_hermes_integration.py::test_multivoice_router_deployment_artifacts
+--deselect=tests/control_plane/test_heimdall_multivoice_hermes_integration.py::test_open_notebook_tissues_integrity
+--deselect=tests/control_plane/test_hermes_honcho_integration.py::test_hermes_and_worldtree_tissue_integrity
+--deselect=tests/control_plane/test_repo_assimilation_engine.py::test_anya_last_gate_seal_and_tissue_sync
+--deselect=tests/control_plane/test_sir_kay_dkesi_runes.py::test_sir_kay_blueprint_and_tissue_exist
+--deselect=tests/control_plane/test_worldtree_vps_cloudbrain_sync.py::test_sync_rebuilds_live_probes_instead_of_preserving_stale
+--deselect=tests/control_plane/test_worldtree_vps_cloudbrain_sync.py::test_sync_commit_probe_failure_falls_back_with_marker
