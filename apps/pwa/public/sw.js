@@ -1,9 +1,7 @@
 // SPDX-License-Identifier: MIT
-/// <reference lib="webworker" />
+// Browsers run this file as it is, so it must stay plain JavaScript.
 
-declare const self: ServiceWorkerGlobalScope;
-
-const CACHE_NAME = 'sovereign-pwa-v2';
+const CACHE_NAME = 'sovereign-pwa-v3';
 const PRECACHE_ASSETS = [
   '/',
   '/?tab=voice',
@@ -13,14 +11,26 @@ const PRECACHE_ASSETS = [
   '/offline',
 ];
 
+// Saves a page together with the scripts, styles and fonts it names. A saved
+// page without its scripts crashes when it opens offline.
+async function precache(cache, url) {
+  const response = await fetch(url);
+  if (!response.ok) throw new Error(`HTTP ${response.status}`);
+  await cache.put(url, response.clone());
+  if (!(response.headers.get('content-type') || '').includes('text/html')) return;
+  const html = await response.text();
+  const assets = new Set(html.match(/\/_next\/static\/[^"'\\\s)]+/g) || []);
+  await Promise.allSettled([...assets].map((asset) => cache.add(asset)));
+}
+
 // 1. Installation: Precache Core App Shell and Critical Offline Assets
-self.addEventListener('install', (event: ExtendableEvent) => {
+self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME).then((cache) => {
       // Use cache.addAll with individual catch to tolerate optional paths during dev
       return Promise.allSettled(
         PRECACHE_ASSETS.map((url) =>
-          cache.add(url).catch((err) => {
+          precache(cache, url).catch((err) => {
             console.warn(`[SW] Precache failed for ${url}:`, err);
           })
         )
@@ -30,7 +40,7 @@ self.addEventListener('install', (event: ExtendableEvent) => {
 });
 
 // 2. Activation: Clean Up Obsolete Caches and Claim Clients
-self.addEventListener('activate', (event: ExtendableEvent) => {
+self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys().then((keys) => {
       return Promise.all(
@@ -44,8 +54,8 @@ self.addEventListener('activate', (event: ExtendableEvent) => {
   );
 });
 
-// 3. Fetch Strategy: Network-First for APIs / Dynamic Telemetry, Stale-While-Revalidate for Static Assets
-self.addEventListener('fetch', (event: FetchEvent) => {
+// 3. Fetch Strategy: APIs go straight to the network, Stale-While-Revalidate for Static Assets
+self.addEventListener('fetch', (event) => {
   const request = event.request;
   const url = new URL(request.url);
 
@@ -54,10 +64,12 @@ self.addEventListener('fetch', (event: FetchEvent) => {
     return;
   }
 
-  // Bypass WebSocket, Bifrost gateway calls, and live streaming audio/video endpoints
+  // Never cache API answers, WebSocket upgrades or other sites. They can hold
+  // private or live data, and the last rule below would serve them forever.
   if (
-    url.pathname.startsWith('/api/bifrost') ||
-    url.pathname.startsWith('/api/invisioned/stream') ||
+    url.origin !== self.location.origin ||
+    url.pathname.startsWith('/api/') ||
+    url.pathname.startsWith('/bifrost-ws') ||
     url.pathname.includes('/ws')
   ) {
     return;
@@ -102,9 +114,12 @@ self.addEventListener('fetch', (event: FetchEvent) => {
           if (cachedResponse) {
             return cachedResponse;
           }
-          // Fallback to cached root shell or offline fallback page
-          const fallback = await cache.match('/offline') || await cache.match('/');
-          return fallback || new Response(
+          // Redirect instead of answering with the offline page's HTML: Next.js
+          // crashes when a page is served under another address.
+          if (url.pathname !== '/offline' && (await cache.match('/offline'))) {
+            return Response.redirect('/offline', 302);
+          }
+          return new Response(
             '<html><body style="background:#050507;color:#D4AF37;font-family:monospace;display:flex;align-items:center;justify-content:center;height:100vh;margin:0;"><div style="text-align:center;"><h2>SOVEREIGN DISCONNECTED</h2><p style="color:#aaa;">Dark Mesh offline. Stored living tissue cached locally.</p></div></body></html>',
             { headers: { 'Content-Type': 'text/html' } }
           );
