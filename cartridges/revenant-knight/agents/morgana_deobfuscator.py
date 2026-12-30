@@ -23,16 +23,4 @@ class MorganaDeobfuscatorAgent:
         self.solver_backend = solver_backend
 
     def deobfuscate(self, symbol_table: Dict[str, str]) -> DeobfuscationNotes:
-        normalized = {}
-        for k, v in symbol_table.items():
-            if k.startswith("sub_") or k.startswith("func_"):
-                normalized[k] = f"recovered_{v}"
-            else:
-                normalized[k] = v
-
-        return DeobfuscationNotes(
-            renamed_symbols=normalized,
-            decoded_strings=[],
-            control_flow_notes=["Linearized control-flow graph via angr constraint solver."],
-            packing_indicators=["Standard UPX or stripped binary section headers checked."],
-        )
+        raise RuntimeError("Legacy simulation retired; submit a policy-authorized job to runtime/ instead.")

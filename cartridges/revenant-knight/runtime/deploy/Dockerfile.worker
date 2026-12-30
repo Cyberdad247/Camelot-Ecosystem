@@ -1,0 +1,11 @@
+# Operator-built, audited toolchain image: Node 24, C++20, OpenSSL dev/runtime,
+# REA release + Ghidra 12.2/JDK 25, FFprobe, optional offline REA-Video models.
+# Use an immutable image digest. No network installs during analysis.
+ARG TOOLCHAIN_IMAGE
+FROM ${TOOLCHAIN_IMAGE}
+WORKDIR /app
+COPY native/guard.cpp ./native/guard.cpp
+RUN c++ -std=c++20 -O2 -Wall -Wextra -Werror native/guard.cpp -lcrypto -o /app/revenant-guard
+COPY common.mjs worker.mjs ./
+USER 10001:10001
+ENTRYPOINT ["node","/app/worker.mjs"]

@@ -1,22 +1,11 @@
-# 🛡️ REVENANT-KNIGHT — Forensic Forge & Architectural Deconstruction
+# REVENANT-KNIGHT — Forensic Forge & Architectural Deconstruction
 
-> *"REVENANT-KNIGHT is not a hacker toy. It is a forensic forge: it takes unknown machinery, opens the dragon chest, names every gear, and returns a clean rebuild map. 🜏"*  
-> — **Arthur Omega (Vizion) | Sovereign Final Form Decree**
+Authorized defensive investigations of owned artifacts: structural evidence, interoperable design documentation, and original implementation planning.
 
----
+## Native execution migration
 
-## 🏛️ Prime Directive
-REVENANT-KNIGHT exists to transform undocumented, legacy, or opaque binaries, APIs, and workflows into clean-room, mathematically verifiable system architecture specifications.
+See [Revenant Ω runtime](runtime/README.md) for C++20 authorization/execution, REST and MCP ingress, provider profiles, tenant worker deployment and test procedure. The old five Python agents and Ghidra bridge are migration-only compatibility interfaces and now fail closed instead of returning simulated discoveries. No new Python files or signed rea-forensics manifest changes.
 
-### ⚔️ The 5-Knight Forensic Pipeline
-1. **`MERLIN-STATIC` (Structure)**: Disassembles, extracts string constants, maps imported symbols, and resolves section boundaries using Ghidra Headless.
-2. **`LANCELOT-DYNAMIC` (Telemetry)**: Watches the binary breathe inside ephemeral microVM sandboxes via Frida runtime hooks and API tracing.
-3. **`GALAHAD-PROTOCOL` (Interface)**: Captures network flows, extracts HTTP/gRPC/WebSocket schemas, and derives API contracts via mitmproxy and PCAP inspection.
-4. **`MORGANA-DEOBFUSCATOR` (Clarity)**: Recovers control flow graphs (CFGs), resolves symbolic constraints using angr, and restores human-readable symbols.
-5. **`ARTHUR-ARCHITECT` (Reconstruction)**: Synthesizes all forensic findings into comprehensive architecture diagrams, data flow models, and clean-room rebuild blueprints.
+The five Knight roles remain as governance responsibilities. Static REA/Ghidra and media routes are implemented as real provider invocations; actual provider acceptance must occur in a pinned toolchain environment. Dynamic telemetry, network capture, symbolic solving and architectural synthesis are not active execution paths in this candidate. No unsupported path can generate a success receipt.
 
----
-
-## 🛡️ Safety & Legal Rails
-- **Authorized Defensive Analysis Only**: Restricted strictly to owned systems, consented audits, and defensive security research.
-- **Strict Invariants**: Credential theft, exploit generation, payload weaponization, and malware creation are hard-blocked by policy and AST gates.
+All evidence is pending independent Anya review. Gideon authorization is explicitly signed by the trusted operator or independently provisioned signing authority. No automatic publication, source copying, target execution or external inference.
