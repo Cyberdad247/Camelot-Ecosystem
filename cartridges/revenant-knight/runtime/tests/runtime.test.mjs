@@ -120,3 +120,41 @@ test('signed review route checks six duties and holds altered evidence',async()=
   assert.equal(held.state,'hold');
   assert.deepEqual(held.checks.filter(x=>!x.passed).map(x=>x.squire),['Checksum']);
 });
+test('assimilation binds six signed decisions to reviewed evidence',async()=>{
+  const {mkdir}=await import('node:fs/promises');
+  const l=lease(fixture);
+  assert.equal((await submit(l,fixture)).status,202);
+  await processJob({...cfg,providerBuild:'sha256:'+'b'.repeat(64)},l.job,guard);
+  const endpoint=url+'/v1/jobs/'+l.job+'/assimilation';
+  const read=async()=> (await fetch(endpoint,{headers:l.headers})).json();
+  assert.equal((await fetch(endpoint)).status,403);
+  assert.equal((await read()).state,'awaiting_review');
+  cfg.decisions=path.join(dir,'approvals');
+  const root=path.join(cfg.decisions,cfg.tenant,l.job);
+  const keys=path.join(cfg.decisions,'keys');
+  await mkdir(root,{recursive:true});await mkdir(keys);
+  for(const stage of ['Verify','Abstract','Forge','Validate','Crystallize','Evolve']){
+    const current=await read();
+    assert.equal(current.next.stage,stage);
+    assert.equal(current.compendium,undefined);
+    const pair=generateKeyPairSync('ed25519');
+    await writeFile(path.join(keys,stage+'.pem'),pair.publicKey.export({format:'pem',type:'spki'}));
+    const file=path.join(root,stage+'.json');
+    for(const decision of ['reject','accept']){
+      const raw=Buffer.from(JSON.stringify({...current.next,decision,output_sha256:'e'.repeat(64)}));
+      await writeFile(file,raw);await writeFile(file+'.sig',sign(null,raw,pair.privateKey));
+      if(decision==='reject')assert.equal((await read()).state,'hold');
+    }
+  }
+  const done=await read();
+  assert.equal(done.state,'ready_for_human_handoff');
+  assert.equal(done.published,false);
+  assert.equal(done.compendium.new_knowledge[0].records.length,6);
+  const file=path.join(cfg.root,l.job,'receipt.json');
+  const receipt=JSON.parse(await readFile(file));
+  receipt.limitations.push('changed');
+  await writeFile(file,JSON.stringify(receipt));
+  assert.equal((await read()).state,'hold');
+  await writeFile(path.join(root,'Verify.json.sig'),Buffer.alloc(64));
+  assert.equal((await read()).compendium,undefined);
+});

@@ -1,7 +1,13 @@
 name: REVENANT-KNIGHT
 type: reverse_engineering_cartridge
 mode: authorized_defensive_analysis
-version: 0.3.0
+version: 0.4.0
+assimilation:
+  protocol: "//assimilation"
+  module: runtime/assimilation.mjs
+  endpoint: /v1/jobs/{job}/assimilation
+  stages: [Discover, Authorize, Deconstruct, Verify, Abstract, Forge, Validate, Crystallize, Evolve]
+  publication: manual
 review_council:
   module: runtime/council.mjs
   endpoint: /v1/jobs/{job}/review

@@ -1,0 +1,6 @@
+services:
+  ingress:
+    environment:
+      REVENANT_DECISIONS: /decisions
+    volumes:
+      - ${REVENANT_DECISION_DIR:?set trusted decision directory}:/decisions:ro

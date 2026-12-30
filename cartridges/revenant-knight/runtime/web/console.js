@@ -17,3 +17,8 @@ $('review').onclick=()=>run(async()=>{
   const response=await fetch('/v1/jobs/'+jobId+'/review',{headers:h});
   display(await response.json());
 });
+$('assimilation').onclick=()=>run(async()=>{
+  const h=headers();
+  const response=await fetch('/v1/jobs/'+jobId+'/assimilation',{headers:h});
+  display(await response.json());
+});

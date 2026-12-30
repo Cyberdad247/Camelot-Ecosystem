@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MIT
 import {review} from './council.mjs';
+import {assimilate} from './assimilation.mjs';
 import http from 'node:http';
 import { createHash } from 'node:crypto';
 import { createWriteStream } from 'node:fs';
@@ -26,7 +27,7 @@ export function makeAPI(cfg) {
       if(req.method==='GET' && STATIC[req.url]){
         const [name,type]=STATIC[req.url];res.writeHead(200,{'Content-Type':type});return res.end(await boundedRead(path.join(WEB,name),256*1024));
       }
-      const match=/^\/v1\/jobs\/([a-f0-9]{32})(?:\/(evidence|video-md|review))?$/.exec(req.url??'');
+      const match=/^\/v1\/jobs\/([a-f0-9]{32})(?:\/(evidence|video-md|review|assimilation))?$/.exec(req.url??'');
       const submit=req.method==='POST' && req.url==='/v1/jobs';
       if (!submit && !(req.method==='GET' && match)) return json(res,404,{error:'not_found'});
       let lease;
@@ -61,6 +62,7 @@ export function makeAPI(cfg) {
       const receipt=path.join(dir,'receipt.json');
       if(!(await exists(receipt)))return json(res,200,{job:c.job,state:await exists(path.join(dir,'CLAIMED'))?'running_or_interrupted':'queued'});
       const data=JSON.parse((await boundedRead(receipt,65536)).toString());
+      if(match[2]==='assimilation')return json(res,200,await assimilate(cfg,c,data,dir));
       if(match[2]==='review')return json(res,200,await review(c,data,dir));
       if(!match[2])return json(res,200,data);
       if(data.state!=='collected_pending_review')return json(res,409,{error:'no_validated_provider_output'});
@@ -75,6 +77,8 @@ export function makeAPI(cfg) {
 }
 if(process.argv[1]===fileURLToPath(import.meta.url)){
   const cfg=await config();
+  cfg.decisions=process.env.REVENANT_DECISIONS;
+  if(cfg.decisions && !path.isAbsolute(cfg.decisions))throw Error("Absolute decisions root required");
   const host=process.env.REVENANT_BIND??'127.0.0.1',port=Number(process.env.REVENANT_PORT??8085);
   makeAPI(cfg).listen(port,host,()=>console.log('revenant ingress ready'));
 }
