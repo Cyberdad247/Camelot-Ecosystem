@@ -1,20 +1,15 @@
-import { getApp, getApps, initializeApp } from 'firebase/app';
 import {
   GoogleAuthProvider,
   type User,
-  getAuth,
   onAuthStateChanged,
   signInWithPopup,
   signOut,
 } from 'firebase/auth';
-import firebaseConfig from '../../../../firebase-applet-config.json';
+import { firebaseConfig, getFirebaseAuth, requireFirebaseAuth } from './firebaseClient';
 
 export const GMAIL_SCOPES = [
   'https://www.googleapis.com/auth/gmail.readonly',
 ];
-
-const app = getApps().length === 0 ? initializeApp(firebaseConfig) : getApp();
-export const auth = getAuth(app);
 
 const provider = new GoogleAuthProvider();
 if (firebaseConfig.oAuthClientId) {
@@ -36,6 +31,11 @@ export const initGmailAuth = (
   onAuthSuccess?: (user: User, token: string) => void,
   onAuthFailure?: () => void,
 ) => {
+  const auth = getFirebaseAuth();
+  if (!auth) {
+    onAuthFailure?.();
+    return () => {};
+  }
   return onAuthStateChanged(auth, async (user: User | null) => {
     if (user) {
       if (cachedAccessToken) {
@@ -54,7 +54,7 @@ export const initGmailAuth = (
 export const signInWithGmail = async (): Promise<{ user: User; accessToken: string } | null> => {
   try {
     isSigningIn = true;
-    const result = await signInWithPopup(auth, provider);
+    const result = await signInWithPopup(requireFirebaseAuth(), provider);
     const credential = GoogleAuthProvider.credentialFromResult(result);
 
     if (!credential?.accessToken) {
@@ -76,6 +76,7 @@ export const getGmailAccessToken = (): string | null => {
 };
 
 export const signOutGmail = async (): Promise<void> => {
-  await signOut(auth);
+  const auth = getFirebaseAuth();
+  if (auth) await signOut(auth);
   cachedAccessToken = null;
 };

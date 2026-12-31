@@ -242,7 +242,7 @@ export function LivingWorkspaceView() {
                 <p className="mt-1 text-[11px] text-white/60 line-clamp-2">{cart.description}</p>
 
                 <div className="mt-4 flex items-center justify-between border-t border-white/10 pt-2 font-mono text-[10px]">
-                  <span className="text-white/40">{cart.role}</span>
+                  <span className="text-white/40">{cart.runtimeTier}</span>
                   <button
                     type="button"
                     onClick={(e) => {

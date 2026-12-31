@@ -3,7 +3,7 @@ import type React from 'react';
 import { createContext, useContext, useEffect, useState, useCallback } from 'react';
 import { initGmailAuth, signInWithGmail, signOutGmail, GMAIL_SCOPES } from '../lib/gmailAuth';
 import { type GmailMessage, fetchUnreadEmails } from '../lib/gmailService';
-import firebaseConfig from '../../../../firebase-applet-config.json';
+import { firebaseConfig } from '../lib/firebaseClient';
 
 interface GmailContextState {
   user: User | null;
@@ -24,6 +24,7 @@ export const GmailProvider: React.FC<{ children: React.ReactNode }> = ({ childre
 
   // Initialize Google Identity Services (GIS) for precise token exchange logic
   useEffect(() => {
+    if (!firebaseConfig.oAuthClientId) return;
     const script = document.createElement('script');
     script.src = 'https://accounts.google.com/gsi/client';
     script.async = true;

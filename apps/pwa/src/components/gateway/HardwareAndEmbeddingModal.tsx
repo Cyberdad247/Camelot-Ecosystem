@@ -3,7 +3,6 @@
 import React, { useState, useEffect } from 'react';
 import { useHardwareCompatibility } from '../../hooks/useHardwareCompatibility';
 import { generateEmbedSnippet, sendEmbedEvent } from '../../lib/uiEmbedding';
-import { playCyberSound } from '../../lib/feedbackCues';
 
 interface HardwareAndEmbeddingModalProps {
   isOpen: boolean;

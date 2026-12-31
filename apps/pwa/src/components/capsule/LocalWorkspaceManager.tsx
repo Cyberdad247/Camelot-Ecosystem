@@ -165,7 +165,7 @@ export function LocalWorkspaceManager() {
       playSpatialTone(0.5, 880, 250, 'triangle');
       speak(`Cartridge ${cartridge.title} verified and capability lease issued.`);
     } else {
-      triggerHaptic('warning');
+      triggerHaptic('error');
       speak(`Resolution rejected for ${cartridge.title}: restricted clearance.`);
     }
   };

@@ -244,8 +244,8 @@ export function FileDriverExplorer() {
       return;
     }
 
-    triggerHaptic(10);
-    playSpatialTone(587.33, 'sine', 0.05, 0.08); // D5 high tactical click
+    triggerHaptic('click');
+    playSpatialTone(0.5, 587.33, 80, 'sine'); // D5 high tactical click
     setSelectedFile(node);
     setEditedContent(node.content || '');
     setEditMode(false);
@@ -277,8 +277,8 @@ export function FileDriverExplorer() {
 
     setSelectedFile(updatedNode);
     setEditMode(false);
-    playSpatialTone(880, 'sine', 0.1, 0.12); // A5 success chime
-    triggerHaptic(20);
+    playSpatialTone(0.5, 880, 120, 'sine'); // A5 success chime
+    triggerHaptic('consent');
   };
 
   const handleAddTag = (e: React.FormEvent) => {
@@ -293,7 +293,7 @@ export function FileDriverExplorer() {
     if (!selectedFile?.sha256) return;
     navigator.clipboard.writeText(selectedFile.sha256);
     setIsCopiedHash(true);
-    triggerHaptic(15);
+    triggerHaptic('click');
     setTimeout(() => setIsCopiedHash(false), 2000);
   };
 
@@ -444,7 +444,7 @@ export function FileDriverExplorer() {
             type="button"
             onClick={() => {
               speak('Executing cryptographic integrity scan on active worktree.');
-              triggerHaptic(30);
+              triggerHaptic('consent');
             }}
             className="flex items-center gap-1.5 rounded-xl border border-gold/30 bg-gold/10 px-3 py-1.5 font-bold text-gold-light hover:bg-gold/20 transition-all shadow-[0_0_10px_rgba(255,215,0,0.15)]"
           >
