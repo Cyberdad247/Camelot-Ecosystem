@@ -11,7 +11,7 @@
 import { spawnSync } from 'node:child_process';
 import { createRequire } from 'node:module';
 
-const BASELINE = 1962;
+const BASELINE = 1959;
 
 const biome = createRequire(import.meta.url).resolve('@biomejs/biome/bin/biome');
 const run = spawnSync(

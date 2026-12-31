@@ -1,5 +1,6 @@
 'use client';
 import React, { useEffect, useRef, useState } from 'react';
+import { demoReply } from './runicDemoReplies';
 import { ProvenanceLedgerService } from '../../lib/provenanceLedger';
 
 export interface LogEntry {
@@ -75,24 +76,11 @@ export function RunicConsole() {
             '[ANYA_Ω] ⚡ Virtual Simulation Terminal instantiated. Hardware telemetry verified. Shared memory backplane mounted.';
           break;
         case '//shield':
-          outcomeText = '[SIR_SENTINEL] 🛡️ AgentArmor engaged. Zero-trust sandbox isolation locked.';
-          break;
         case '//verify':
-          outcomeText =
-            '[SIR_GIDEON] 🧪 Shadow VM crucible triggered. Validating TDD and executing Z3 formal logic proofs... [SAT]';
-          break;
         case '//gate':
-          outcomeText =
-            '[MERLIN_Ω] ⚖️ Iron Gate invoked. Awaiting sovereign authorization... {👤✅}';
-          break;
         case '//sync':
-          outcomeText =
-            '[LADY_MNEMOSYNE_Ω] 🌐 Broadcasting CRDT ledger updates across the Worldtree Cloudbrain (NotebookLM)... Synchronized.';
-          break;
         case '//seal':
-          outcomeText =
-            '⚜️_SOVEREIGN_TRUTH: Master cryptographic transaction sealed. Deployment finalized.';
-          outcomeType = 'success';
+          outcomeText = demoReply(symbolect) ?? '';
           break;
         case '//grand_lattice':
         case '//lattice':

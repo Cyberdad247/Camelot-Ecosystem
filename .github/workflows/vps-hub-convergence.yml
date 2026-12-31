@@ -100,15 +100,8 @@ jobs:
         run: cargo check --workspace --locked
       - name: Test
         run: cargo test --workspace --locked
-      # Left out on purpose: node-agent. Clippy is right that it never reads
-      # wasm_payload: it replies "sandboxed" without running anything. Add it
-      # here once it does the work.
       - name: Clippy
-        run: >-
-          cargo clippy --all-targets
-          -p camelot-crypto -p camelot-receipts -p camelot-lease -p camelot-vfs
-          -p receipt-service -p sentinel -p vfs-guardian -p gideon
-          -- -D warnings
+        run: cargo clippy --workspace --all-targets --locked -- -D warnings
 
   experience-contract:
     name: Experience Plane Build

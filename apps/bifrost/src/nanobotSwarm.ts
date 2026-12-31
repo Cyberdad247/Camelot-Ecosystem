@@ -9,7 +9,7 @@ export interface KnightResult {
   output_text: string;
   evidence_hash: string;
   retry_count: number;
-  status: 'VERIFIED' | 'RETRY_REQUIRED' | 'FAILED';
+  status: 'VERIFIED' | 'RETRY_REQUIRED' | 'FAILED' | 'SIMULATED';
   execution_ms: number;
   loop_prompt_logs: string[];
 }
@@ -236,7 +236,10 @@ export class NanobotSwarmManager extends EventEmitter {
   }
 
   /**
-   * Merlin's Loop-Prompting DAG Decomposition & Parallel Swarm Execution
+   * Merlin's Loop-Prompting DAG Decomposition & Parallel Swarm Execution.
+   *
+   * This is a simulation: no knight runs and nothing is checked, so results are
+   * SIMULATED and the receipt counts no verified nodes.
    */
   public async runBioKineticSwarm(
     masterDirective: string,
@@ -288,13 +291,13 @@ export class NanobotSwarmManager extends EventEmitter {
     // Parallel Execution of all Knights in the DAG
     for (const node of dag.nodes) {
       let retries = 0;
-      let verified = false;
+      let finished = false;
       let outputText = '';
       let evidenceHash = '';
       let executionMs = 0;
       const logs: string[] = [];
 
-      while (retries <= this.maxRetries && !verified) {
+      while (retries <= this.maxRetries && !finished) {
         const start = Date.now();
         // Simulate initial failure if requested
         const isTargetFailure =
@@ -314,17 +317,13 @@ export class NanobotSwarmManager extends EventEmitter {
           );
           retries++;
         } else {
-          outputText = `VERIFIED_OUTPUT [${node.knight_id}]: Successfully completed '${node.task}'. Zero memory leaks, zero Docker, cgroups v2 compliant.`;
+          outputText = `SIMULATED [${node.knight_id}]: '${node.task}' was not run.`;
           evidenceHash = sha256(outputText);
           executionMs = Date.now() - start + Math.round(18 + Math.random() * 12);
-          verified = true;
+          finished = true;
           if (retries > 0) {
             logs.push(
-              `[LOOP_PROMPTING SUCCESS]: ${node.knight_id} self-healed on retry ${retries}. Gideon gate: PASSED [SAT]`,
-            );
-          } else {
-            logs.push(
-              `[GIDEON GATE]: Verified evidence hash ${evidenceHash.substring(0, 12)}... [SAT]`,
+              `Simulated a retry for ${node.knight_id}: attempt ${retries} of ${this.maxRetries}.`,
             );
           }
         }
@@ -336,7 +335,7 @@ export class NanobotSwarmManager extends EventEmitter {
         output_text: outputText,
         evidence_hash: evidenceHash,
         retry_count: retries,
-        status: verified ? 'VERIFIED' : 'FAILED',
+        status: finished ? 'SIMULATED' : 'FAILED',
         execution_ms: executionMs,
         loop_prompt_logs: logs,
       });

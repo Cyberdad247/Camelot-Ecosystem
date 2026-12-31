@@ -27,6 +27,7 @@ export interface SwarmCgroupMetrics {
   currentTasks: number;
 }
 
+/** Shown until telemetry or a swarm run reports something real. */
 const DEFAULT_KNIGHTS: KnightStatusItem[] = [
   {
     id: 'sir_codex',
@@ -34,14 +35,13 @@ const DEFAULT_KNIGHTS: KnightStatusItem[] = [
     codename: 'SIR_CODEX',
     role: 'Rust/WASM Zero-Copy Kinetic Hotpath',
     targetRing: 'RING_0_HOTPATH',
-    status: 'VERIFIED',
-    latencyMs: 14,
+    status: 'STANDBY',
+    latencyMs: 0,
     memoryKb: 256,
-    evidenceHash: '0x8f2a4c19e317',
+    evidenceHash: '',
     retries: 0,
     icon: '⚡',
     accentColor: '#00F0FF',
-    recentLog: 'WASM audio loopback buffer verified via wasm32-wasip2.',
   },
   {
     id: 'sir_sentinel',
@@ -49,14 +49,13 @@ const DEFAULT_KNIGHTS: KnightStatusItem[] = [
     codename: 'SIR_SENTINEL',
     role: 'HMAC Capability Leases & Cgroup Warden',
     targetRing: 'RING_0_HOTPATH',
-    status: 'VERIFIED',
-    latencyMs: 18,
+    status: 'STANDBY',
+    latencyMs: 0,
     memoryKb: 512,
-    evidenceHash: '0x7b11d942e88a',
+    evidenceHash: '',
     retries: 0,
     icon: '🛡️',
     accentColor: '#10B981',
-    recentLog: 'Cgroups v2 slice verified: 512MB ceiling enforced.',
   },
   {
     id: 'sir_gideon',
@@ -64,14 +63,13 @@ const DEFAULT_KNIGHTS: KnightStatusItem[] = [
     codename: 'SIR_GIDEON',
     role: 'Formal SAT Proof & Mathematical Gate',
     targetRing: 'RING_0_HOTPATH',
-    status: 'VERIFIED',
-    latencyMs: 22,
+    status: 'STANDBY',
+    latencyMs: 0,
     memoryKb: 768,
-    evidenceHash: '0x4e29bb30cf01',
+    evidenceHash: '',
     retries: 0,
     icon: '🧪',
     accentColor: '#A855F7',
-    recentLog: 'Gideon Z3 formal proof verified across all DAG nodes.',
   },
   {
     id: 'anya_omega',
@@ -79,14 +77,13 @@ const DEFAULT_KNIGHTS: KnightStatusItem[] = [
     codename: 'ANYA_Ω',
     role: 'Chief Orchestration & Sovereign DAG Planner',
     targetRing: 'RING_1_CONTEXT_SYNC',
-    status: 'ACTIVE',
-    latencyMs: 45,
+    status: 'STANDBY',
+    latencyMs: 0,
     memoryKb: 2048,
-    evidenceHash: '0x1a83cc994012',
+    evidenceHash: '',
     retries: 0,
     icon: '👑',
     accentColor: '#38BDF8',
-    recentLog: 'Coordinating multi-agent parallel knighthood dispatch.',
   },
   {
     id: 'lady_mnemosyne',
@@ -94,14 +91,13 @@ const DEFAULT_KNIGHTS: KnightStatusItem[] = [
     codename: 'LADY_MNEMOSYNE',
     role: 'GraphMemory & Context Ingestion Syncer',
     targetRing: 'RING_1_CONTEXT_SYNC',
-    status: 'VERIFIED',
-    latencyMs: 68,
+    status: 'STANDBY',
+    latencyMs: 0,
     memoryKb: 4096,
-    evidenceHash: '0x62ef003bca71',
+    evidenceHash: '',
     retries: 0,
     icon: '🧠',
     accentColor: '#EC4899',
-    recentLog: 'Synchronized CRDT vault state with local persistence.',
   },
   {
     id: 'sir_helio',
@@ -109,14 +105,13 @@ const DEFAULT_KNIGHTS: KnightStatusItem[] = [
     codename: 'SIR_HELIO',
     role: 'Green Computing & Latency Profiler',
     targetRing: 'RING_1_CONTEXT_SYNC',
-    status: 'ACTIVE',
-    latencyMs: 38,
+    status: 'STANDBY',
+    latencyMs: 0,
     memoryKb: 1536,
-    evidenceHash: '0x9901adff7820',
+    evidenceHash: '',
     retries: 0,
     icon: '📈',
     accentColor: '#F59E0B',
-    recentLog: 'Audit cycle complete: RSS well beneath 512MB ceiling.',
   },
   {
     id: 'sir_boris',
@@ -124,14 +119,13 @@ const DEFAULT_KNIGHTS: KnightStatusItem[] = [
     codename: 'SIR_BORIS',
     role: 'UI & CSS Thermodynamic Architect',
     targetRing: 'RING_2_COLD_AUDITS',
-    status: 'VERIFIED',
-    latencyMs: 110,
+    status: 'STANDBY',
+    latencyMs: 0,
     memoryKb: 8192,
-    evidenceHash: '0x33dc44a10e82',
+    evidenceHash: '',
     retries: 0,
     icon: '🎨',
     accentColor: '#FFD700',
-    recentLog: 'Thermodynamic style pass: 0 color/spacing token drift.',
   },
   {
     id: 'sir_octavian',
@@ -140,13 +134,12 @@ const DEFAULT_KNIGHTS: KnightStatusItem[] = [
     role: 'Bare-Metal OpenClaw Actuator',
     targetRing: 'RING_0_HOTPATH',
     status: 'STANDBY',
-    latencyMs: 15,
+    latencyMs: 0,
     memoryKb: 1024,
-    evidenceHash: '0x00cd419b1109',
+    evidenceHash: '',
     retries: 0,
     icon: '⚙️',
     accentColor: '#FB923C',
-    recentLog: 'Actuator primed for sandboxed bare-metal execution.',
   },
 ];
 
@@ -165,12 +158,12 @@ export function BioKineticNanobotHUD({
   const [swarmState, setSwarmState] = useState<'IDLE' | 'SWARM_ACTIVE' | 'TRIAGING' | 'LOOP_PROMPTING'>('IDLE');
   const [cgroups, setCgroups] = useState<SwarmCgroupMetrics>({
     memoryMaxBytes: 512 * 1024 * 1024,
-    memoryCurrentBytes: 48 * 1024 * 1024,
+    memoryCurrentBytes: 0,
     cpuQuotaPct: 100,
     maxTasks: 128,
-    currentTasks: 4,
+    currentTasks: 0,
   });
-  const [verifiedReceiptsCount, setVerifiedReceiptsCount] = useState<number>(12);
+  const [verifiedReceiptsCount, setVerifiedReceiptsCount] = useState<number>(0);
   const [selectedKnight, setSelectedKnight] = useState<KnightStatusItem | null>(null);
   const [activeRingFilter, setActiveRingFilter] = useState<'ALL' | 'RING_0' | 'RING_1' | 'RING_2'>('ALL');
   const [lastPulseTimestamp, setLastPulseTimestamp] = useState<string>(new Date().toLocaleTimeString());
@@ -225,7 +218,7 @@ export function BioKineticNanobotHUD({
             if (match) {
               return {
                 ...k,
-                status: match.status === 'VERIFIED' ? 'VERIFIED' : match.status === 'RETRY_REQUIRED' ? 'LOOP_PROMPTING' : 'ACTIVE',
+                status: match.status === 'VERIFIED' ? 'VERIFIED' : match.status === 'RETRY_REQUIRED' ? 'LOOP_PROMPTING' : match.status === 'SIMULATED' ? 'STANDBY' : 'ACTIVE',
                 evidenceHash: match.evidence_hash ? `0x${match.evidence_hash.substring(0, 12)}` : k.evidenceHash,
                 latencyMs: match.execution_ms || k.latencyMs,
                 retries: match.retry_count !== undefined ? match.retry_count : k.retries,
@@ -247,15 +240,6 @@ export function BioKineticNanobotHUD({
   const handleTriggerPulse = async () => {
     setIsPulsing(true);
     setSwarmState('SWARM_ACTIVE');
-
-    // Simulate kinetic pulse cycle
-    setKnights((prev) =>
-      prev.map((k) => ({
-        ...k,
-        status: k.status === 'STANDBY' ? 'ACTIVE' : k.status,
-        latencyMs: Math.max(8, Math.round(k.latencyMs + (Math.random() * 6 - 3))),
-      }))
-    );
 
     try {
       await fetchTelemetry();
@@ -581,7 +565,7 @@ export function BioKineticNanobotHUD({
                       className="font-mono text-[9px] text-white/60 hover:text-[#00F0FF] transition-colors flex items-center gap-1 cursor-pointer"
                       title="Click to copy cryptographic proof hash"
                     >
-                      <span>{copiedHash === k.evidenceHash ? '✓ Copied' : k.evidenceHash}</span>
+                      <span>{!k.evidenceHash ? 'none' : copiedHash === k.evidenceHash ? '✓ Copied' : k.evidenceHash}</span>
                       <span className="text-[8px]">📋</span>
                     </button>
                   </div>
@@ -636,7 +620,7 @@ export function BioKineticNanobotHUD({
 
                 <div className="rounded-lg border border-white/10 bg-white/5 p-2.5">
                   <span className="text-white/40 text-[10px] block uppercase mb-1">Cryptographic Evidence</span>
-                  <div className="text-white/90 font-bold font-mono truncate">{selectedKnight.evidenceHash}</div>
+                  <div className="text-white/90 font-bold font-mono truncate">{selectedKnight.evidenceHash || 'none'}</div>
                   <span className="text-cyan-300 text-[10px]">Signed with Arthurian Excalibur</span>
                 </div>
               </div>
