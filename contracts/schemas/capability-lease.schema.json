@@ -8,6 +8,18 @@
     "lease_id": { "type": "string", "format": "uuid" },
     "tenant_id": { "type": "string", "format": "uuid" },
     "actor_id": { "type": "string" },
+    "knight_binding": {
+      "description": "The signed Knight package the lease was issued for.",
+      "type": "object",
+      "properties": {
+        "package_id": { "type": "string" },
+        "package_digest": { "type": "string" },
+        "persona_id": { "type": "string" },
+        "persona_class": { "type": "string" }
+      },
+      "required": ["package_id", "package_digest", "persona_id", "persona_class"],
+      "additionalProperties": false
+    },
     "capabilities": {
       "type": "array",
       "items": { "type": "string" }
