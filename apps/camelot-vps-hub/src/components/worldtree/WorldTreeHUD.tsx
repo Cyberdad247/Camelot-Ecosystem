@@ -112,14 +112,8 @@ export const WorldTreeHUD: React.FC<WorldTreeHUDProps> = ({ onOpenModal, classNa
     if (!graphData || !container2DRef.current) return;
 
     // Opt-in off => the stage stays 2D-only: reconcile any stale 3D mode.
-    if (!enable3D && mode !== '2D') {
+    if (!enable3D) {
       setMode('2D');
-    }
-
-    // Teardown previous if existing
-    if (transitionRef.current) {
-      transitionRef.current.destroy();
-      transitionRef.current = null;
     }
 
     const c2d = container2DRef.current;
@@ -183,16 +177,20 @@ export const WorldTreeHUD: React.FC<WorldTreeHUDProps> = ({ onOpenModal, classNa
       if (transition) {
         // The transition owns teardown of both renderers.
         transition.destroy();
+        transitionRef.current = null;
+        graph2DRef.current = null;
+        graph3DRef.current = null;
       } else {
         // 2D-only: tear down the 2D renderer directly.
         g2d.destroy();
+        graph2DRef.current = null;
       }
     };
   }, [graphData, nodeCountSetting, enable3D]);
 
   // 3. Mode Toggle (Enter 3D / Return to 2D)
   const toggleMode = async () => {
-    if (!transitionRef.current) return;
+    if (!enable3D || !transitionRef.current) return;
     if (mode === '2D') {
       setTelemetryMessage('TRANSITIONING: 2D ➔ 3D MORPH [800ms] // Z-LIFT & ORBITAL CAM');
       await transitionRef.current.to3D();
@@ -206,7 +204,7 @@ export const WorldTreeHUD: React.FC<WorldTreeHUDProps> = ({ onOpenModal, classNa
 
   // 4. Continuous Dimension Scrubbing (2.00D ➔ 3.00D)
   const handleScrub = (fraction: number) => {
-    if (!transitionRef.current) return;
+    if (!enable3D || !transitionRef.current) return;
     setMorphProgress(fraction);
     transitionRef.current.scrubContinuously(fraction);
   };
@@ -378,58 +376,62 @@ export const WorldTreeHUD: React.FC<WorldTreeHUDProps> = ({ onOpenModal, classNa
         {/* Left: Mode Toggle & Presets */}
         <div className="flex flex-wrap items-center gap-2 sm:gap-3">
           {/* Primary Toggle Button (per Section 2.5) */}
-          <button
-            onClick={toggleMode}
-            className={`toggle-3d-btn px-4 py-1.5 rounded-xl font-mono text-xs font-bold transition-all duration-300 flex items-center gap-2 border shadow-lg ${
-              mode === '3D'
-                ? 'bg-[#D4AF37] text-black border-[#D4AF37] hover:bg-[#c49f27]'
-                : 'bg-cyan-600 hover:bg-cyan-500 text-black border-cyan-400'
-            }`}
-          >
-            {mode === '3D' ? (
-              <Layers className="w-3.5 h-3.5" />
-            ) : (
-              <Move3d className="w-3.5 h-3.5" />
-            )}
-            <span>{mode === '3D' ? 'Return to 2D' : 'Enter 3D'}</span>
-            <span className="text-[9px] px-1.5 py-0.2 rounded bg-black/25 text-inherit opacity-80">
-              [Key '3']
-            </span>
-          </button>
+          {enable3D && (
+            <button
+              onClick={toggleMode}
+              className={`toggle-3d-btn px-4 py-1.5 rounded-xl font-mono text-xs font-bold transition-all duration-300 flex items-center gap-2 border shadow-lg ${
+                mode === '3D'
+                  ? 'bg-[#D4AF37] text-black border-[#D4AF37] hover:bg-[#c49f27]'
+                  : 'bg-cyan-600 hover:bg-cyan-500 text-black border-cyan-400'
+              }`}
+            >
+              {mode === '3D' ? (
+                <Layers className="w-3.5 h-3.5" />
+              ) : (
+                <Move3d className="w-3.5 h-3.5" />
+              )}
+              <span>{mode === '3D' ? 'Return to 2D' : 'Enter 3D'}</span>
+              <span className="text-[9px] px-1.5 py-0.2 rounded bg-black/25 text-inherit opacity-80">
+                [Key '3']
+              </span>
+            </button>
+          )}
 
           {/* Preset Buttons */}
-          <div className="flex items-center bg-black/60 rounded-xl p-0.5 border border-cyan-900/50">
-            <button
-              onClick={() => handleScrub(0)}
-              className={`px-2.5 py-1 rounded-lg text-[10px] font-mono font-bold transition-all ${
-                morphProgress < 0.1
-                  ? 'bg-cyan-950 text-cyan-300 border border-cyan-500/50'
-                  : 'text-slate-400 hover:text-white'
-              }`}
-            >
-              2.0D Flat
-            </button>
-            <button
-              onClick={() => handleScrub(0.5)}
-              className={`px-2.5 py-1 rounded-lg text-[10px] font-mono font-bold transition-all ${
-                morphProgress >= 0.1 && morphProgress <= 0.9
-                  ? 'bg-purple-950 text-purple-300 border border-purple-500/50'
-                  : 'text-slate-400 hover:text-white'
-              }`}
-            >
-              2.5D Morph
-            </button>
-            <button
-              onClick={() => handleScrub(1.0)}
-              className={`px-2.5 py-1 rounded-lg text-[10px] font-mono font-bold transition-all ${
-                morphProgress > 0.9
-                  ? 'bg-amber-950 text-amber-300 border border-amber-500/50'
-                  : 'text-slate-400 hover:text-white'
-              }`}
-            >
-              3.0D Spatial
-            </button>
-          </div>
+          {enable3D && (
+            <div className="flex items-center bg-black/60 rounded-xl p-0.5 border border-cyan-900/50">
+              <button
+                onClick={() => handleScrub(0)}
+                className={`px-2.5 py-1 rounded-lg text-[10px] font-mono font-bold transition-all ${
+                  morphProgress < 0.1
+                    ? 'bg-cyan-950 text-cyan-300 border border-cyan-500/50'
+                    : 'text-slate-400 hover:text-white'
+                }`}
+              >
+                2.0D Flat
+              </button>
+              <button
+                onClick={() => handleScrub(0.5)}
+                className={`px-2.5 py-1 rounded-lg text-[10px] font-mono font-bold transition-all ${
+                  morphProgress >= 0.1 && morphProgress <= 0.9
+                    ? 'bg-purple-950 text-purple-300 border border-purple-500/50'
+                    : 'text-slate-400 hover:text-white'
+                }`}
+              >
+                2.5D Morph
+              </button>
+              <button
+                onClick={() => handleScrub(1.0)}
+                className={`px-2.5 py-1 rounded-lg text-[10px] font-mono font-bold transition-all ${
+                  morphProgress > 0.9
+                    ? 'bg-amber-950 text-amber-300 border border-amber-500/50'
+                    : 'text-slate-400 hover:text-white'
+                }`}
+              >
+                3.0D Spatial
+              </button>
+            </div>
+          )}
 
           {/* Auto-Morph Sinusoidal Scrubber */}
           <button
@@ -447,23 +449,25 @@ export const WorldTreeHUD: React.FC<WorldTreeHUDProps> = ({ onOpenModal, classNa
         </div>
 
         {/* Center: Continuous Dimension Slider */}
-        <div className="flex items-center gap-2.5 flex-1 max-w-xs mx-2">
-          <span className="text-[10px] font-mono text-cyan-400 font-bold">2.0D</span>
-          <input
-            type="range"
-            min="0"
-            max="1"
-            step="0.01"
-            value={morphProgress}
-            onChange={(e) => handleScrub(Number.parseFloat(e.target.value))}
-            className="w-full h-1.5 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-[#D4AF37]"
-            title="Scrub dimension continuously from flat CAD to 3D spatial"
-          />
-          <span className="text-[10px] font-mono text-[#D4AF37] font-bold">3.0D</span>
-          <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-black/60 border border-[#D4AF37]/40 text-[#D4AF37]">
-            {(2.0 + morphProgress).toFixed(2)}D
-          </span>
-        </div>
+        {enable3D && (
+          <div className="flex items-center gap-2.5 flex-1 max-w-xs mx-2">
+            <span className="text-[10px] font-mono text-cyan-400 font-bold">2.0D</span>
+            <input
+              type="range"
+              min="0"
+              max="1"
+              step="0.01"
+              value={morphProgress}
+              onChange={(e) => handleScrub(Number.parseFloat(e.target.value))}
+              className="w-full h-1.5 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-[#D4AF37]"
+              title="Scrub dimension continuously from flat CAD to 3D spatial"
+            />
+            <span className="text-[10px] font-mono text-[#D4AF37] font-bold">3.0D</span>
+            <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-black/60 border border-[#D4AF37]/40 text-[#D4AF37]">
+              {(2.0 + morphProgress).toFixed(2)}D
+            </span>
+          </div>
+        )}
 
         {/* Right: Node Limit / Stress Selector (50, 200, 500 nodes per Section 5 & 8) */}
         <div className="flex items-center gap-2">
@@ -624,9 +628,17 @@ export const WorldTreeHUD: React.FC<WorldTreeHUDProps> = ({ onOpenModal, classNa
               <span>
                 ENGINE:{' '}
                 <strong
-                  className={graph3DRef.current?.hasWebGL ? 'text-emerald-400' : 'text-amber-400'}
+                  className={
+                    !enable3D || !graph3DRef.current?.hasWebGL
+                      ? 'text-amber-400'
+                      : 'text-emerald-400'
+                  }
                 >
-                  {graph3DRef.current?.hasWebGL ? 'WEBGL 3D' : '2.5D SPATIAL'}
+                  {!enable3D
+                    ? '2D STAGE'
+                    : graph3DRef.current?.hasWebGL
+                      ? 'WEBGL 3D'
+                      : '2.5D SPATIAL'}
                 </strong>
               </span>
             </div>
