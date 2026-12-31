@@ -24,10 +24,4 @@ class GalahadProtocolAgent:
         self.capture_source = capture_source
 
     def map_protocols(self, stream_data: bytes = b"") -> ApiProtocolMap:
-        return ApiProtocolMap(
-            endpoints=["/api/v1/health", "/api/v1/auth", "/api/v1/data"],
-            methods=["GET", "POST"],
-            headers={"Content-Type": "application/json", "Authorization": "Bearer <masked>"},
-            auth_flow="Token-based authentication",
-            payload_schema={"type": "object", "properties": {"status": {"type": "string"}}},
-        )
+        raise RuntimeError("Legacy simulation retired; submit a policy-authorized job to runtime/ instead.")

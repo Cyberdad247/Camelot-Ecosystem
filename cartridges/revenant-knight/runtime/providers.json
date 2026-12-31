@@ -1,0 +1,17 @@
+{
+  "schema": "camelot.revenant.providers.v1",
+  "execution_default": "rea-ghidra",
+  "providers": [
+    {"id":"rea-ghidra","source":"https://github.com/morluto/rea","license":"MIT","engine":"https://github.com/NationalSecurityAgency/ghidra","engine_license":"Apache-2.0","compatibility":"Ghidra 12.2 / JDK 25; pin and verify REA package version","route":"native","status":"cli_adapter_live_acceptance_required"},
+    {"id":"rea-js","source":"https://github.com/morluto/rea","license":"MIT","route":"js-archive","status":"cli_adapter_live_acceptance_required"},
+    {"id":"ffprobe","source":"https://ffmpeg.org","route":"video-metadata","status":"locally_tested"},
+    {"id":"rea-video","source":"https://github.com/JuneYaooo/rea-video","license":"Apache-2.0","route":"video-breakdown","status":"cli_adapter_live_acceptance_required"},
+    {"id":"bethington","source":"https://github.com/bethington/ghidra-mcp","license":"Apache-2.0","compatibility":"Ghidra 12.2 / Java 25","status":"gated_optional_not_wired","read_only_tools":["get_metadata","find_functions","get_entry_points","get_functions"],"require_explicit_program":true,"lazy_discovery":true,"allow_scripts":false,"allow_remote":false},
+    {"id":"lauriewired","source":"https://github.com/LaurieWired/GhidraMCP","license":"Apache-2.0","compatibility":"Ghidra 12.1.4 as documented; separate worker","status":"gated_optional_not_wired","allow_remote":false},
+    {"id":"ghidragpt","source":"https://github.com/weirdmachine64/GhidraGPT","license":"Apache-2.0","status":"methodology_only_bifrost_first"},
+    {"id":"ghidraninja","source":"https://github.com/ghidraninja/ghidra_scripts","license":"GPL-3.0; individual rules may differ","status":"optional_license_and_compatibility_review"},
+    {"id":"reap","source":"https://github.com/JoasASantos/REA-Prompts","license":"MIT","status":"selective_human_review"},
+    {"id":"awesome-rea","source":"https://github.com/reacher-z/Awesome-REA","license":"MIT; linked projects independent","status":"metadata_only"},
+    {"id":"awesome-ghidra","source":"https://github.com/AllsafeCyberSecurity/awesome-ghidra","license":"unconfirmed","status":"metadata_only"}
+  ]
+}

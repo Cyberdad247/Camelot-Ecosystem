@@ -1,0 +1,26 @@
+name: Revenant runtime scoped verification
+on:
+  pull_request:
+    paths:
+      - "cartridges/revenant-knight/**"
+      - "contracts/revenant-receipt.schema.json"
+      - ".github/workflows/revenant-runtime.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  scoped-runtime:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Native test prerequisites
+        run: sudo apt-get update && sudo apt-get install -y g++ libssl-dev ffmpeg
+      - name: Native gate and local integration tests
+        run: make -C cartridges/revenant-knight/runtime test
+      - name: Verify configuration shapes
+        run: |
+          node -e "for (const p of ['contracts/revenant-receipt.schema.json','cartridges/revenant-knight/runtime/providers.json']) JSON.parse(require('fs').readFileSync(p))"
+          sh -n cartridges/revenant-knight/runtime/deploy/preflight.sh

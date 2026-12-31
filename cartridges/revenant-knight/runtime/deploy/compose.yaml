@@ -1,0 +1,50 @@
+# Single-tenant deployment. Supply distinct private storage and key for each tenant.
+services:
+  ingress:
+    image: ${REVENANT_API_IMAGE:?set immutable API image digest}
+    user: "10001:10001"
+    read_only: true
+    mem_limit: 256m
+    pids_limit: 64
+    cpus: 0.5
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    tmpfs: ["/tmp:size=32m,noexec,nosuid,nodev"]
+    ports: ["127.0.0.1:${REVENANT_HOST_PORT:-8085}:8085"]
+    environment:
+      REVENANT_BIND: "0.0.0.0"
+      REVENANT_PORT: "8085"
+      REVENANT_TENANT: ${REVENANT_TENANT:?required}
+      REVENANT_DATA: /data
+      REVENANT_PUBLIC_KEY: /keys/operator.pub
+    volumes:
+      - ${REVENANT_DATA_DIR:?required}:/data
+      - ${REVENANT_PUBLIC_KEY_FILE:?required}:/keys/operator.pub:ro
+    restart: unless-stopped
+  worker:
+    image: ${REVENANT_WORKER_IMAGE:?set immutable worker image digest}
+    user: "10001:10001"
+    network_mode: none
+    read_only: true
+    mem_limit: 3072m
+    pids_limit: 128
+    cpus: 2
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    tmpfs: ["/tmp:size=128m,nosuid,nodev"]
+    environment:
+      REVENANT_TENANT: ${REVENANT_TENANT:?required}
+      REVENANT_DATA: /data
+      REVENANT_PUBLIC_KEY: /keys/operator.pub
+      REVENANT_GUARD: /app/revenant-guard
+      REVENANT_PROVIDER_BUILD: ${REVENANT_PROVIDER_BUILD:?required}
+      REVENANT_REA_BIN: ${REVENANT_REA_BIN:-/opt/rea/bin/rea}
+      REVENANT_FFPROBE_BIN: ${REVENANT_FFPROBE_BIN:-/usr/bin/ffprobe}
+      REVENANT_VIDEO_BIN: ${REVENANT_VIDEO_BIN:-/opt/rea-video/bin/rea-video}
+      GHIDRA_INSTALL_DIR: ${GHIDRA_INSTALL_DIR:-/opt/ghidra}
+      JAVA_HOME: ${JAVA_HOME:-/opt/jdk}
+      REA_VIDEO_MODELS: ${REA_VIDEO_MODELS:-/opt/rea-video-models}
+    volumes:
+      - ${REVENANT_DATA_DIR:?required}:/data
+      - ${REVENANT_PUBLIC_KEY_FILE:?required}:/keys/operator.pub:ro
+    restart: unless-stopped

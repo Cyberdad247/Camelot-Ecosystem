@@ -4,7 +4,6 @@ Ghidra Headless Bridge Adapter for REVENANT-KNIGHT
 Integrates with Ghidra's analyzeHeadless CLI for static disassembly and AST extraction.
 """
 
-import subprocess
 from pathlib import Path
 from typing import Dict, Any
 
@@ -14,6 +13,4 @@ class GhidraBridge:
 
     def run_headless_analysis(self, binary_path: str, script_name: str = "") -> Dict[str, Any]:
         """Runs automated headless analysis if Ghidra runtime is installed."""
-        if not self.ghidra_home or not self.ghidra_home.exists():
-            return {"status": "ghidra_not_configured", "binary": binary_path}
-        return {"status": "analysis_completed", "binary": binary_path}
+        raise RuntimeError("Legacy Ghidra bridge retired; submit a signed native job to runtime/ instead.")

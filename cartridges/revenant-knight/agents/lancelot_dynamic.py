@@ -26,11 +26,4 @@ class LancelotDynamicAgent:
         self.sandbox_mode = sandbox_mode
 
     def trace(self, target_identifier: str, duration_sec: int = 10) -> RuntimeTrace:
-        return RuntimeTrace(
-            process_events=[{"event": "spawn", "target": target_identifier, "sandbox": self.sandbox_mode}],
-            api_calls=[],
-            network_calls=[],
-            file_access=[],
-            memory_observations=[],
-            anti_debug_detected=False,
-        )
+        raise RuntimeError("Legacy simulation retired; submit a policy-authorized job to runtime/ instead.")

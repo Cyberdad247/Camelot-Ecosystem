@@ -1,31 +1,65 @@
 name: REVENANT-KNIGHT
 type: reverse_engineering_cartridge
 mode: authorized_defensive_analysis
-version: 0.1.0
-
-inputs:
-  - binary
-  - apk
-  - api_capture
-  - source_fragment
-  - workflow_description
-
+version: 0.4.0
+assimilation:
+  protocol: "//assimilation"
+  module: runtime/assimilation.mjs
+  endpoint: /v1/jobs/{job}/assimilation
+  stages: [Discover, Authorize, Deconstruct, Verify, Abstract, Forge, Validate, Crystallize, Evolve]
+  publication: manual
+review_council:
+  module: runtime/council.mjs
+  endpoint: /v1/jobs/{job}/review
+  knights:
+    Sir Percival: [Seal, Compass]
+    Dame Lynette: [Ledger, Checksum]
+    Sir Bedivere: [Clock, Witness]
+  auto_approve: false
+status: release_candidate
+runtime:
+  implementation: native_cpp20_with_node_transport
+  path: runtime
+  receipt_contract: contracts/revenant-receipt.schema.json
+  provider_registry: runtime/providers.json
+  entrypoints:
+    rest: runtime/api.mjs
+    worker: runtime/worker.mjs
+    mcp_receipts: runtime/mcp.mjs
+  routes:
+    - native
+    - js-archive
+    - video-metadata
+    - video-breakdown
+  max_workers: 1
+  worker_memory_mb: 3072
+  max_job_timeout_s: 900
+  network: offline_worker
+  deployment: one_tenant_per_instance
 outputs:
-  - static_analysis_report
-  - runtime_behavior_report
-  - api_schema_map
-  - architecture_reconstruction
-  - rebuild_blueprint
-
+  - collected_provider_evidence
+  - pending_review_receipt
+  - video_md_when_available
 agents:
   - MERLIN_STATIC
   - LANCELOT_DYNAMIC
   - GALAHAD_PROTOCOL
   - MORGANA_DEOBFUSCATOR
   - ARTHUR_ARCHITECT
-
 safety:
+  authorization: external_signed_ed25519_lease
   allow_only_authorized_targets: true
   block_credential_theft: true
   block_exploit_delivery: true
   block_malware_creation: true
+  allow_target_execution: false
+  allow_arbitrary_scripts: false
+  allow_automatic_publication: false
+  allow_unverified_success: false
+  legacy_simulations: retired
+gates:
+  - local_native_tests
+  - live_provider_acceptance
+  - isolated_worker_acceptance
+  - Gideon_approval
+  - Anya_evidence_review
