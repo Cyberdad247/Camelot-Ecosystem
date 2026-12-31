@@ -1,11 +1,12 @@
 name: Deploy Redis Sentinel
 
+# Started by hand only. The hosts in ansible/inventory.ini are on a private
+# network, so this also needs a runner inside that network (see runs-on).
 on:
-  push:
-    branches:
-      - main
-    tags:
-      - '*'
+  workflow_dispatch:
+
+permissions:
+  contents: read
 
 jobs:
   deploy:
