@@ -350,7 +350,7 @@ const INITIAL_TRANSITIONS: OodaStateTransition[] = [
   },
 ];
 
-interface OODADiagnosticVisualizerProps {
+export interface OODADiagnosticVisualizerProps {
   /** If true, renders as a compact floating widget docked at top-right */
   floating?: boolean;
   /** Optional custom CSS classes */

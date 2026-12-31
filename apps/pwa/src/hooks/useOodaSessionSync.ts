@@ -81,9 +81,9 @@ export function useOodaSessionSync(defaultState: {
   }, [state]);
 
   const updateState = useCallback(
-    (patch: Partial<OodaSessionState> | ((prev: OodaSessionState) => OodaSessionState)) => {
+    (patch: Partial<OodaSessionState> | ((prev: OodaSessionState) => Partial<OodaSessionState>)) => {
       setState((prev) => {
-        const next = typeof patch === 'function' ? patch(prev) : { ...prev, ...patch };
+        const next = { ...prev, ...(typeof patch === 'function' ? patch(prev) : patch) };
         return {
           ...next,
           events: Array.isArray(next.events)

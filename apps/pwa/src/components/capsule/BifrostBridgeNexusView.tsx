@@ -310,8 +310,8 @@ export function BifrostBridgeNexusView() {
 
   const handleBurst = () => {
     if (!selectedNode) return;
-    triggerHaptic('slot');
-    playSpatialTone(720, 0.5, 0.1);
+    triggerHaptic('pill-slot');
+    playSpatialTone(0.5, 720, 100);
     for (let i = 0; i < 5; i++) {
       const randDest = Math.floor(Math.random() * nodes.length);
       if (nodes[randDest].id !== selectedNode.id) {

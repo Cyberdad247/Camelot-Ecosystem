@@ -68,7 +68,8 @@ export function playSpatialTone(
     gain.gain.exponentialRampToValueAtTime(0.15, ctx.currentTime + 0.03);
     gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + durationMs / 1000);
 
-    if ('createStereoPanner' in ctx) {
+    // Older Safari has no stereo panner.
+    if (typeof ctx.createStereoPanner === 'function') {
       const panner = ctx.createStereoPanner();
       panner.pan.setValueAtTime(panVal, ctx.currentTime);
       osc.connect(gain);

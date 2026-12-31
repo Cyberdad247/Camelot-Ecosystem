@@ -70,7 +70,7 @@ export class SovereignKernel {
         this.activePersona.ocean,
       );
       this.cloudBrain.storeCrystal(crystal);
-      triggerHaptic('slot');
+      triggerHaptic('pill-slot');
       speak(`Compressed into crystal ${crystal.id} at ${crystal.ratio}% ratio.`);
       return {
         command: trimmed,
