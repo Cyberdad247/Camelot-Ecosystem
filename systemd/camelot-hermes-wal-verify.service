@@ -1,0 +1,19 @@
+# SPDX-License-Identifier: MIT
+[Unit]
+Description=Camelot-OS hermes-prime WAL hash-chain verification (oneshot)
+After=camelot-hermes-prime.service
+
+[Service]
+Type=oneshot
+User=camelot
+Group=camelot
+Slice=camelot-vps.slice
+ExecStart=/opt/camelot/bin/hermes-prime -verify-wal /var/lib/camelot/hermes/relay.wal
+Environment=GOMEMLIMIT=96MiB
+Environment=GOMAXPROCS=1
+MemoryMax=128M
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+ReadOnlyPaths=/var/lib/camelot/hermes

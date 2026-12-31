@@ -1,0 +1,29 @@
+# SPDX-License-Identifier: MIT
+[Unit]
+Description=Camelot-OS hermes-prime dual-tunnel WAL relay (:4434)
+After=network-online.target tailscaled.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=camelot
+Group=camelot
+Slice=camelot-vps.slice
+WorkingDirectory=/opt/camelot
+EnvironmentFile=-/etc/camelot/hermes.env
+Environment=CAMELOT_HERMES_WAL=/var/lib/camelot/hermes/relay.wal
+Environment=CAMELOT_HERMES_LISTEN=127.0.0.1:4434
+ExecStart=/opt/camelot/bin/hermes-prime
+Environment=GOMEMLIMIT=512MiB
+Environment=GOMAXPROCS=2
+Restart=on-failure
+RestartSec=5
+MemoryMax=640M
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+ReadWritePaths=/var/lib/camelot/hermes
+
+[Install]
+WantedBy=multi-user.target

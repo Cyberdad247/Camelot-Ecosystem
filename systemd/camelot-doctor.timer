@@ -1,0 +1,12 @@
+# SPDX-License-Identifier: MIT
+[Unit]
+Description=Camelot-OS doctor timer (every 15 minutes)
+
+[Timer]
+OnCalendar=*:0/15
+OnBootSec=2min
+Persistent=true
+Unit=camelot-doctor.service
+
+[Install]
+WantedBy=timers.target

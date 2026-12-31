@@ -1,0 +1,20 @@
+# SPDX-License-Identifier: MIT
+[Unit]
+Description=Camelot-OS production health doctor (oneshot)
+After=network-online.target camelot-bifrost-router.service
+Wants=camelot-bifrost-router.service
+
+[Service]
+Type=oneshot
+User=camelot
+Group=camelot
+Slice=camelot-vps.slice
+WorkingDirectory=/opt/camelot/repo
+ExecStart=/opt/camelot/bin/camelot-doctor -root /opt/camelot/repo -health http://127.0.0.1:4433/health
+Environment=GOMEMLIMIT=96MiB
+Environment=GOMAXPROCS=1
+MemoryMax=128M
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true

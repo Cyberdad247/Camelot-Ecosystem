@@ -1,0 +1,15 @@
+[package]
+name = "pill-runner"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+description = "Build and verify Camelot-OS wasm32-wasip1 pills (<= 122,880 bytes)."
+
+[[bin]]
+name = "pill-runner"
+path = "src/main.rs"
+
+[dependencies]
+
+[lints]
+workspace = true

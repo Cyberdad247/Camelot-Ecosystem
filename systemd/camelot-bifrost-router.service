@@ -1,0 +1,28 @@
+# SPDX-License-Identifier: MIT
+[Unit]
+Description=Camelot-OS Bifrost FFI gate router (:4433)
+After=network-online.target tailscaled.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=camelot
+Group=camelot
+Slice=camelot-vps.slice
+WorkingDirectory=/opt/camelot
+EnvironmentFile=-/etc/camelot/bifrost.env
+Environment=CAMELOT_BIFROST_ADDR=:4433
+ExecStart=/opt/camelot/bin/bifrost-router
+Environment=GOMEMLIMIT=400MiB
+Environment=GOMAXPROCS=2
+Restart=on-failure
+RestartSec=5
+MemoryMax=512M
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+ReadWritePaths=/var/lib/camelot
+
+[Install]
+WantedBy=multi-user.target

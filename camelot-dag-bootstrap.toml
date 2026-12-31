@@ -1,0 +1,131 @@
+# SPDX-License-Identifier: MIT
+# Merlin-orchestrated DAG bootstrap for the Alpha-Omega Distiller reforge.
+#
+# Evidence rule (AGENTS.md): a lane is "confirmed" only when its files exist in
+# the repo and its verify command was run. See [known_limits] for what is NOT
+# verified (live Tailscale/tsnet, real device boot, race detector on a host
+# without a C compiler).
+
+[meta]
+protocol = "alpha-omega-distiller-reforge"
+orchestrator = "MERLIN_OMEGA"
+topology = "3N_TRINE (NODE_01_LAPTOP_SERVER | NODE_02_LAPTOP_INTERFACE | NODE_03_EDGE_CONTROL_CENTER)"
+constraints = ["zero_docker", "zero_python_hotpath", "ram_8gb_hub_350mb_orb", "wasm_pill_le_122880b"]
+ledger = "PROVENANCE_LEDGER.md"
+gate = "EXCALIBUR_IRON_GATE (<= 10 LOC auto | > 10 LOC //GO)"
+
+[[dag_lanes]]
+id = "L1_wasm_pills"
+knight = "SIR_CODEX"
+status = "confirmed"
+inputs = [
+  "crates/camelot-sonus",
+  "crates/camelot-sonus-pill",
+  "crates/pill-runner",
+  "01_KERNEL/sonus",
+  "01_KERNEL/sonus/testdata/sac_frames.txt",
+]
+verify = [
+  "cargo test -p camelot-sonus -p pill-runner",
+  "cargo run -p pill-runner -- build camelot-sonus-pill",
+  "(cd 01_KERNEL/sonus && go test ./...)",
+]
+barrier = "golay_3bit_repair_4bit_reject_reserved_bits_48_55_locked_and_pill_size_le_122880"
+
+[[dag_lanes]]
+id = "L2_bifrost_gate"
+knight = "SIR_HEIMDALL"
+status = "confirmed"
+inputs = [
+  "01_KERNEL/sentinel",
+  "01_KERNEL/bifrost",
+  "cmd/bifrost-router",
+  "cmd/camelot-doctor",
+]
+verify = [
+  "(cd 01_KERNEL/sentinel && go test ./...)",
+  "(cd 01_KERNEL/bifrost && go test ./...)",
+  "(cd cmd/bifrost-router && go test ./...)",
+  "(cd cmd/camelot-doctor && go test ./...)",
+  "go run ./cmd/camelot-doctor -root .",
+]
+barrier = "hmac_lease_revocation_excalibur_403_and_doctor_checks"
+
+[[dag_lanes]]
+id = "L3_edge_mesh"
+knight = "SIR_HERMES"
+status = "confirmed"
+inputs = [
+  "cmd/hermes-prime",
+  "cmd/s26-uplink",
+  "cmd/s26-voice-orb",
+  "systemd/camelot-vps.slice",
+  "systemd/camelot-bifrost-router.service",
+  "systemd/camelot-hermes-prime.service",
+  "systemd/camelot-s26-uplink.service",
+  "systemd/camelot-s26-voice-orb.service",
+  "systemd/camelot-doctor.service",
+  "systemd/camelot-hermes-wal-verify.service",
+  "scripts/camelot-s26-boot.sh",
+  "scripts/termux_s26_voice_orb_bootstrap.sh",
+]
+verify = [
+  "(cd cmd/hermes-prime && go test ./...)",
+  "(cd cmd/s26-uplink && go test ./...)",
+  "(cd cmd/s26-voice-orb && go test ./...)",
+  "GOOS=linux GOARCH=arm64 CGO_ENABLED=0 go build -C cmd/s26-uplink -o /tmp/s26-uplink .",
+  "GOOS=linux GOARCH=arm64 CGO_ENABLED=0 go build -C cmd/s26-voice-orb -o /tmp/s26-voice-orb .",
+  "bash -n scripts/camelot-s26-boot.sh scripts/termux_s26_voice_orb_bootstrap.sh",
+]
+barrier = "wal_hash_chain_dual_tunnel_fallback_and_slice_memory_max_2200m"
+
+[[dag_lanes]]
+id = "L5_scalability"
+knight = "SIR_CODEX"
+status = "confirmed"
+inputs = [
+  "01_KERNEL/sentinel/revocation_store.go",
+  "01_KERNEL/bifrost/ratelimit.go",
+  "cmd/camelot-loadtest",
+  ".github/workflows/go-race.yml",
+  "systemd/camelot-doctor.timer",
+]
+verify = [
+  "(cd 01_KERNEL/sentinel && go test ./...)",
+  "(cd 01_KERNEL/bifrost && go test ./...)",
+  "(cd cmd/bifrost-router && go test ./...)",
+  "(cd cmd/hermes-prime && go test ./...)",
+  "(cd cmd/s26-uplink && go test ./...)",
+  "(cd cmd/s26-voice-orb && go test ./...)",
+  "(cd cmd/camelot-doctor && go test ./...)",
+  "(cd cmd/camelot-loadtest && go test ./...)",
+  "GOOS=linux GOARCH=arm64 CGO_ENABLED=0 go build -C cmd/s26-voice-orb -o /tmp/s26-voice-orb .",
+]
+barrier = "rate_limit_shared_revocation_wal_group_commit_compaction_bounded_spool_orb_workers_metrics"
+
+[[dag_lanes]]
+id = "L4_contracts_lock"
+knight = "SIR_GIDEON"
+status = "confirmed"
+inputs = [
+  "CONTRACTS.lock",
+  "scripts/verify_contracts_lock.sh",
+  "scripts/run_go_race_checks.sh",
+  ".githooks/pre-push",
+]
+verify = [
+  "./scripts/verify_contracts_lock.sh",
+  "bash -n .githooks/pre-push .githooks/install-hooks.sh",
+  "./scripts/run_go_race_checks.sh",
+]
+barrier = "sha256_lock_in_pre_push_hook"
+
+[known_limits]
+- "bifrost-router serves HTTP on :4433 behind the host firewall/tailscale0; embedding Tailscale tsnet is not included, so no live tailnet integration test runs here."
+- "systemd units are validated by file/lock checks only; they were not started on a real VPS in this session."
+- "Termux boot hook was smoke-tested in a temporary HOME with CAMELOT_SKIP_SERVICES=1; it was not run on a real S26 device."
+- "go test -race requires cgo plus a C compiler. scripts/run_go_race_checks.sh exits 2 with a clear message when the compiler is absent; the new .github/workflows/go-race.yml runs it on ubuntu-latest with gcc."
+- "RedisRevocationStore is tested against an in-process fake RESP server, not a live Redis. Multi-replica router sharing was not exercised across two live processes."
+- "camelot-loadtest was smoke-run on loopback only; no production load numbers were measured."
+- "The hermes WAL compaction renumbers unacked records from seq 1 and resets the ack cursor; callers get at-least-once delivery and must not assume globally monotonic seq across compactions."
+- "The voice orb multi-frame packet mode echoes only accepted frames; a packet with all rejected frames gets no reply."

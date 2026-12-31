@@ -1,0 +1,28 @@
+# SPDX-License-Identifier: MIT
+[Unit]
+Description=Camelot-OS S26 uplink spool drainer
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=camelot
+Group=camelot
+Slice=camelot-vps.slice
+WorkingDirectory=/opt/camelot
+EnvironmentFile=-/etc/camelot/uplink.env
+Environment=CAMELOT_UPLINK_SPOOL=/var/lib/camelot/s26-spool.ndjson
+ExecStart=/opt/camelot/bin/s26-uplink
+Environment=GOMEMLIMIT=192MiB
+Environment=GOMAXPROCS=1
+Restart=on-failure
+RestartSec=10
+MemoryMax=256M
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+ReadWritePaths=/var/lib/camelot
+
+[Install]
+WantedBy=multi-user.target

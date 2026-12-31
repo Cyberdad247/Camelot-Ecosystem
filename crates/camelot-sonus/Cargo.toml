@@ -1,0 +1,11 @@
+[package]
+name = "camelot-sonus"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+description = "Golay G24 SAC voice-frame codec for Sonus: 3-bit repair, 4-bit reject, reserved flags [55..48] locked."
+
+[dependencies]
+
+[lints]
+workspace = true

@@ -1,0 +1,27 @@
+# SPDX-License-Identifier: MIT
+[Unit]
+Description=Camelot-OS S26 voice orb UDP SAC frame decoder (:40000/udp)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=camelot
+Group=camelot
+Slice=camelot-vps.slice
+WorkingDirectory=/opt/camelot
+EnvironmentFile=-/etc/camelot/orb.env
+Environment=CAMELOT_VOICE_ORB_ADDR=:40000
+ExecStart=/opt/camelot/bin/s26-voice-orb
+Environment=GOMEMLIMIT=192MiB
+Environment=GOMAXPROCS=2
+Restart=on-failure
+RestartSec=5
+MemoryMax=256M
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+# SPDX-License-Identifier: MIT
+# Pre-push gate: branch-name policy + CONTRACTS.lock drift check.
+set -euo pipefail
+
+ROOT="$(git rev-parse --show-toplevel)"
+cd "$ROOT"
+
+if [ -x "$ROOT/.githooks/check-branch-name.sh" ]; then
+  bash "$ROOT/.githooks/check-branch-name.sh"
+fi
+
+if [ -x "$ROOT/scripts/verify_contracts_lock.sh" ]; then
+  "$ROOT/scripts/verify_contracts_lock.sh"
+else
+  echo "pre-push: scripts/verify_contracts_lock.sh missing" >&2
+  exit 1
+fi

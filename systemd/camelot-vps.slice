@@ -1,0 +1,18 @@
+# SPDX-License-Identifier: MIT
+# Camelot-OS VPS slice.
+# Hard ceiling is 2,200 MiB (MemoryMax=2200M). The per-unit MemoryMax values
+# sum to 1,920 MiB (512 + 640 + 256 + 256 + 128 + 128), so the slice always
+# has headroom and the kernel never has to OOM-kill a unit at the slice wall.
+[Unit]
+Description=Camelot-OS VPS services slice
+Documentation=https://github.com/Cyberdad247/Camelot-Ecosystem
+
+[Slice]
+MemoryAccounting=true
+MemoryHigh=1900M
+MemoryMax=2200M
+CPUAccounting=true
+CPUQuota=350%
+TasksAccounting=true
+TasksMax=512
+IOAccounting=true

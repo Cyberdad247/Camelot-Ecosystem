@@ -1,0 +1,15 @@
+[package]
+name = "camelot-sonus-pill"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+description = "WASM pill wrapper for camelot-sonus: exported SAC encode/decode ABI."
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+camelot-sonus = { path = "../camelot-sonus" }
+
+[lints]
+workspace = true

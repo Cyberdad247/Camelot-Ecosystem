@@ -546,6 +546,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "camelot-sonus"
+version = "0.1.0"
+
+[[package]]
+name = "camelot-sonus-pill"
+version = "0.1.0"
+dependencies = [
+ "camelot-sonus",
+]
+
+[[package]]
 name = "camelot-spawner"
 version = "10001.0.0"
 dependencies = [
@@ -2956,6 +2967,10 @@ checksum = "67eabc2ef2a60eb7faa00097bd1ffdb5bd28e62bf39990626a582201b7a754e5"
 dependencies = [
  "siphasher 1.0.3",
 ]
+
+[[package]]
+name = "pill-runner"
+version = "0.1.0"
 
 [[package]]
 name = "pin-project"
