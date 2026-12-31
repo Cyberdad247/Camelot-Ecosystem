@@ -6,9 +6,17 @@ import express from 'express';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { createOperatorBff, redactSensitive } from './bff';
 import type { EffectManifest } from './contracts';
+import type { EvidenceChecker } from './evidence';
 import { currentGideonVerdict } from './gideon';
 import { InMemoryEventStore } from './receipts';
 import { issueLease, verifyManifest } from './sentinel';
+import golden from './testdata/hub-evidence.json';
+
+const allProven: EvidenceChecker = async ({ manifest }) => ({
+  present: new Set(manifest.requiredEvidence),
+  vfsOk: true,
+  problems: [],
+});
 
 let server: Server;
 let base: string;
@@ -24,9 +32,8 @@ beforeAll(async () => {
     verifyManifest,
     issueLease,
     now: () => new Date(),
-    requiredEvidencePresent: (ref: string) => ref.startsWith('receipt://'),
+    checkEvidence: allProven,
     gideonVerdict: () => 'pass' as const,
-    vfsEvidenceOk: () => true,
   });
   app.use('/v1/operator', bff);
   server = app.listen(0);
@@ -139,6 +146,7 @@ describe('operator BFF', () => {
         kind: string;
         payload: Record<string, unknown>;
         receiptRef: string;
+        integrity: string;
       };
     };
     expect(body.status).toBe('RECORDED');
@@ -147,6 +155,8 @@ describe('operator BFF', () => {
     expect(body.envelope.receiptRef).toBe('receipt://vfs/attestation/01');
     expect(body.envelope.payload.apiKey).toBe('[REDACTED]');
     expect(body.envelope.payload.path).toBe('apps/pwa/src/app.tsx');
+    // Nobody checked it, so it isn't labelled verified.
+    expect(body.envelope.integrity).toBe('pending_anchor');
   });
 
   it('evaluates gideon verdict and dispatches an operator-evidence/1 envelope', async () => {
@@ -258,9 +268,8 @@ describe('operator BFF while Gideon is unavailable', () => {
           return issueLease(id);
         },
         now: () => new Date(),
-        requiredEvidencePresent: () => true,
+        checkEvidence: allProven,
         gideonVerdict: currentGideonVerdict,
-        vfsEvidenceOk: () => true,
       }),
     );
     outage = app.listen(0);
@@ -274,9 +283,15 @@ describe('operator BFF while Gideon is unavailable', () => {
   });
 
   it('refuses approval and issues no lease', async () => {
-    const res = await post('/effect-manifests/eff_1/decision', { decision: 'approve' });
+    const expiresAt = new Date(Date.now() + 60_000).toISOString();
+    expect((await post('/effect-manifests', { ...golden.manifest, expiresAt })).status).toBe(201);
+    const res = await post('/effect-manifests/eff_live/decision', { decision: 'approve' });
     expect(res.status).toBe(403);
-    expect(await res.json()).toEqual({ status: 'BLOCKED', reasons: ['gideon_verdict_not_pass'] });
+    expect(await res.json()).toEqual({
+      status: 'BLOCKED',
+      reasons: ['gideon_verdict_not_pass'],
+      problems: [],
+    });
     expect(leases).toEqual([]);
   });
 

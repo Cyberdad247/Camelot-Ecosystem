@@ -4,6 +4,7 @@ import type { Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { WebSocket } from 'ws';
+import golden from './operator/testdata/hub-evidence.json';
 
 // Iron Gate Test B (verification.md §2.B) — Live WebSocket Synchronization.
 // Connect a mock client and assert the gateway transmits a STATE_UPDATE frame
@@ -42,15 +43,14 @@ describe('Bifrost WebSocket gateway', () => {
     });
     expect(response.status).toBe(401);
   });
-  it('refuses operator approvals because no Gideon verifier is connected', async () => {
-    const response = await fetch(
-      `${url.replace(/^ws/, 'http')}/v1/operator/effect-manifests/eff_1/decision`,
-      {
-        method: 'POST',
-        headers: { 'content-type': 'application/json', 'x-operator-token': 'gateway-test-token' },
-        body: JSON.stringify({ decision: 'approve' }),
-      },
-    );
+  it('refuses operator approvals until evidence services and Gideon are set up', async () => {
+    const operator = `${url.replace(/^ws/, 'http')}/v1/operator/effect-manifests`;
+    const headers = { 'content-type': 'application/json', 'x-operator-token': 'gateway-test-token' };
+    const post = (path: string, body: unknown) =>
+      fetch(`${operator}${path}`, { method: 'POST', headers, body: JSON.stringify(body) });
+    const expiresAt = new Date(Date.now() + 60_000).toISOString();
+    expect((await post('', { ...golden.manifest, expiresAt })).status).toBe(201);
+    const response = await post('/eff_live/decision', { decision: 'approve' });
     expect(response.status).toBe(403);
     // Each check blocks on its own, so connecting Gideon alone can't open approvals.
     expect(await response.json()).toMatchObject({
