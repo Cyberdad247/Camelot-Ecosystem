@@ -16,6 +16,9 @@ import {
 import type { VerifyContext, VerifyResult } from './sentinel';
 import { GIDEON_UNAVAILABLE, verdictFor } from './gideon';
 import { FIXTURES, snapshotFor, type FixtureName } from './fixtures';
+import type { EvidenceChecker } from './evidence';
+import { createManifestRouter } from './manifest-routes';
+import { ManifestRegistry } from './manifests';
 
 // Keys are stored lowercase so the case-insensitive match (`k.toLowerCase()`)
 // actually hits camelCase keys like `apiKey` (design §8.3 redact_sensitive_fields).
@@ -51,7 +54,7 @@ const IngestEvidenceBodySchema = z.object({
   actorRole: ActorRoleSchema.default('boris'),
   payload: z.record(z.string(), z.unknown()),
   receiptRef: z.string().optional(),
-  integrity: EvidenceIntegritySchema.default('verified'),
+  integrity: EvidenceIntegritySchema.default('pending_anchor'),
 });
 
 export interface OperatorBffDeps {
@@ -59,9 +62,8 @@ export interface OperatorBffDeps {
   verifyManifest: (manifest: EffectManifest, ctx: VerifyContext) => VerifyResult;
   issueLease: (manifestId: string, ttlMs?: number) => { leaseId: string };
   now: () => Date;
-  requiredEvidencePresent: (ref: string) => boolean;
+  checkEvidence: EvidenceChecker;
   gideonVerdict: () => 'pass' | 'fail' | 'pending' | 'unavailable';
-  vfsEvidenceOk: () => boolean;
   broadcastWs?: (envelope: EvidenceEnvelope) => void;
 }
 
@@ -147,6 +149,9 @@ export function broadcastTaskEvidence(
 
 export function createOperatorBff(deps: OperatorBffDeps): Router {
   const router = Router();
+  const manifests = new ManifestRegistry();
+  const { checkEvidence, now } = deps;
+  router.use(createManifestRouter({ manifests, checkEvidence, authorize, now }));
 
   router.get('/session', (_req, res) => {
     res.json({ authenticated: Boolean(process.env.OPERATOR_SESSION_TOKEN) });
@@ -202,7 +207,10 @@ export function createOperatorBff(deps: OperatorBffDeps): Router {
     if (!parsed.success) {
       return res.status(400).json({ error: 'INVALID_EVIDENCE_BODY', issues: parsed.error.issues });
     }
-    const { kind, actorId, actorRole, payload, receiptRef, integrity } = parsed.data;
+    const { kind, actorId, actorRole, payload, receiptRef } = parsed.data;
+    // Nothing here was checked, so the sender can't label it verified.
+    const integrity =
+      parsed.data.integrity === 'verified' ? 'pending_anchor' : parsed.data.integrity;
     // A verdict has to come from Gideon, not from whoever holds the token.
     if (actorRole === 'gideon' || kind.toLowerCase().startsWith('gideon.')) {
       return res.status(403).json({ error: 'GIDEON_EVIDENCE_NOT_ACCEPTED' });
@@ -308,10 +316,13 @@ export function createOperatorBff(deps: OperatorBffDeps): Router {
     const manifestId = req.params.manifestId as string;
 
     if (decision === 'deny') {
+      const entry = manifests.get(manifestId);
+      if (entry) entry.denied = true;
+      const denied = entry?.manifest;
       const stored = await deps.store.append({
         eventId: `evt_deny_${Date.now()}`,
-        taskId: 'task_fixture',
-        correlationId: 'cor_fixture',
+        taskId: denied?.taskId ?? 'task_fixture',
+        correlationId: denied?.correlationId ?? 'cor_fixture',
         timestamp: deps.now().toISOString(),
         actorId: 'sentinel',
         actorRole: 'sentinel',
@@ -339,9 +350,7 @@ export function createOperatorBff(deps: OperatorBffDeps): Router {
       return res.status(200).json({ status: 'DENIED', manifestId, envelope });
     }
 
-    // This BFF keeps no manifest store, so every approve request is backed by a
-    // fabricated demonstration manifest. Minting a lease from one would confer
-    // real execution authority on fixture data (design §9), so refuse outright.
+    // Demo mode shows scripted data, so it must never grant real authority.
     if (process.env.OPERATOR_FIXTURE_TASK) {
       return res.status(403).json({
         status: 'FIXTURE_ONLY',
@@ -349,45 +358,37 @@ export function createOperatorBff(deps: OperatorBffDeps): Router {
       });
     }
 
-    const manifest: EffectManifest = {
-      schemaVersion: 'effect-manifest/1',
-      manifestId,
-      taskId: 'task_fixture',
-      correlationId: 'cor_fixture',
-      kind: 'worktree.patch.promote',
-      baseRevision: 'base',
-      candidateRevision: 'cand',
-      diffSha256: 'sha256:abc',
-      allowedPaths: ['apps/pwa/src/components/operator_console/**'],
-      requiredEvidence: ['receipt://vfs/no-escape/1'],
-      policyClass: 'engineering.write',
-      expiresAt: new Date(deps.now().getTime() + 60_000).toISOString(),
-      oneTimeNonce: `nonce_${Date.now()}`,
-      // v1.2 fields per §5.5/§11.1 of the SADD
-      effectClass: 'workspace.patch',
-      declaredRiskTier: 'T2',
-      declarationHash: 'sha256:' + 'a'.repeat(64),
-    };
+    const entry = manifests.get(manifestId);
+    if (!entry) {
+      return res.status(403).json({ status: 'BLOCKED', reasons: ['manifest_not_registered'] });
+    }
+    const { manifest } = entry;
+    const evidence = await deps.checkEvidence(entry, deps.now());
+    // Read after the wait above, in case the denial arrived during it.
+    if (entry.denied) {
+      return res.status(403).json({ status: 'BLOCKED', reasons: ['manifest_denied'] });
+    }
     const verdict = deps.verifyManifest(manifest, {
       now: deps.now,
       seenNonces: new Set<string>(),
-      requiredEvidencePresent: deps.requiredEvidencePresent,
+      requiredEvidencePresent: (ref) => evidence.present.has(ref),
       gideonVerdict: deps.gideonVerdict(),
-      vfsEvidenceOk: deps.vfsEvidenceOk(),
+      vfsEvidenceOk: evidence.vfsOk,
     });
     if (!verdict.approved) {
-      return res.status(403).json({ status: 'BLOCKED', reasons: verdict.reasons });
+      const { problems } = evidence;
+      return res.status(403).json({ status: 'BLOCKED', reasons: verdict.reasons, problems });
     }
     const lease = deps.issueLease(manifestId);
     const stored = await deps.store.append({
       eventId: `evt_approve_${Date.now()}`,
-      taskId: 'task_fixture',
-      correlationId: 'cor_fixture',
+      taskId: manifest.taskId,
+      correlationId: manifest.correlationId,
       timestamp: deps.now().toISOString(),
       actorId: 'sentinel',
       actorRole: 'sentinel',
       kind: 'decision.approved',
-      payload: { manifestId, leaseId: lease.leaseId },
+      payload: { manifestId, manifestHash: entry.manifestHash, leaseId: lease.leaseId },
       integrity: 'verified',
     });
 
