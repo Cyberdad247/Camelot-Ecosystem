@@ -1,6 +1,7 @@
 'use client';
 import React, { useEffect, useState } from 'react';
 import { useBifrost } from '../../context/BifrostContext';
+import { simulateSwarm, swarmStatus } from './simulatedSwarm';
 
 export interface KnightResult {
   knight_id: string;
@@ -8,7 +9,7 @@ export interface KnightResult {
   output_text: string;
   evidence_hash: string;
   retry_count: number;
-  status: 'VERIFIED' | 'RETRY_REQUIRED' | 'FAILED';
+  status: 'VERIFIED' | 'RETRY_REQUIRED' | 'FAILED' | 'SIMULATED';
   execution_ms: number;
   loop_prompt_logs: string[];
 }
@@ -149,7 +150,6 @@ export function BioKineticSwarmWorkbench() {
     setExecutionLogs([
       `[MERLIN_KERNEL] ⚡ Decomposing Sovereign Directive: "${directive}"`,
       `[DAG_ORCHESTRATION] Initialized parallel Knighthood nodes: Sir_Codex, Sir_Boris, Lady_Mnemosyne, Sir_Warden`,
-      `[SENTINEL_LEASE] Validated HMAC-SHA256 capability lease on native cgroup slice`,
     ]);
 
     try {
@@ -168,7 +168,7 @@ export function BioKineticSwarmWorkbench() {
         setCurrentReceipt(data.receipt);
         window.dispatchEvent(
           new CustomEvent('camelot:swarm-update', {
-            detail: { status: 'VERIFIED', results: data.results },
+            detail: { status: swarmStatus(data.results), results: data.results },
           })
         );
 
@@ -183,8 +183,6 @@ export function BioKineticSwarmWorkbench() {
           }
         }
 
-        logs.push(`[GIDEON_GATE] 🧪 Formal SAT proof verified all nodes.`);
-        logs.push(`[ARTHUR_SEAL] ⚜️ Sealed receipt: ${data.receipt.arthur_seal}`);
         setExecutionLogs(logs);
       } else {
         runLocalFallbackSwarm();
@@ -198,69 +196,12 @@ export function BioKineticSwarmWorkbench() {
 
   const runLocalFallbackSwarm = () => {
     setTimeout(() => {
-      const results: KnightResult[] = [
-        {
-          knight_id: 'Sir_Codex',
-          role: 'Rust/WASM Kinetic Implementation',
-          output_text: simulateFaultOnCodex
-            ? 'VERIFIED_OUTPUT [Sir_Codex]: Healed memory boundary at line 42. Zero memory leak.'
-            : 'VERIFIED_OUTPUT [Sir_Codex]: Core zero-copy logic compiled cleanly.',
-          evidence_hash: '9a4f21b7c89e13d420f188310bcfe1d4',
-          retry_count: simulateFaultOnCodex ? 1 : 0,
-          status: 'VERIFIED',
-          execution_ms: 28,
-          loop_prompt_logs: simulateFaultOnCodex
-            ? [
-                'Initial execution failed evidence check: [SYNTAX_DEFECT]',
-                '[MERLIN RE-PROMPT]: Injecting compiler diagnostics into Sir_Codex...',
-                '[LOOP_PROMPTING SUCCESS]: Sir_Codex self-healed on retry 1. Gideon gate: PASSED [SAT]',
-              ]
-            : ['[GIDEON GATE]: Verified evidence hash 9a4f21b7c89e... [SAT]'],
-        },
-        {
-          knight_id: 'Sir_Boris',
-          role: 'Architecture & Thermodynamics Audit',
-          output_text: 'VERIFIED_OUTPUT [Sir_Boris]: Verified zero-entropy state & cgroups limits.',
-          evidence_hash: '3f8a12e9b01c4422dd819024fca11082',
-          retry_count: 0,
-          status: 'VERIFIED',
-          execution_ms: 19,
-          loop_prompt_logs: ['[GIDEON GATE]: Verified evidence hash 3f8a12e9b01c... [SAT]'],
-        },
-        {
-          knight_id: 'Lady_Mnemosyne',
-          role: 'GraphMemory & CRDT Context Ingest',
-          output_text: 'VERIFIED_OUTPUT [Lady_Mnemosyne]: Ingested 4 vector embeddings from GraphMemory.',
-          evidence_hash: '77c08129dd941320efab89218bc1901a',
-          retry_count: 0,
-          status: 'VERIFIED',
-          execution_ms: 22,
-          loop_prompt_logs: ['[GIDEON GATE]: Verified evidence hash 77c08129dd94... [SAT]'],
-        },
-        {
-          knight_id: 'Sir_Warden',
-          role: 'Fuzzing & Fault Injection Test',
-          output_text: 'VERIFIED_OUTPUT [Sir_Warden]: 10,000 fuzz permutations passed with 0 crashes.',
-          evidence_hash: '4d193021fa44199bbcc2091244af9081',
-          retry_count: 0,
-          status: 'VERIFIED',
-          execution_ms: 31,
-          loop_prompt_logs: ['[GIDEON GATE]: Verified evidence hash 4d193021fa44... [SAT]'],
-        },
-      ];
-
-      const receipt: LedgerReceipt = {
-        task_id: `DAG-${Math.random().toString(36).substring(2, 10).toUpperCase()}`,
-        arthur_seal: `0xARTHUR_${Math.random().toString(16).substring(2, 18).toUpperCase()}`,
-        verified_nodes_count: 4,
-        timestamp: new Date().toISOString(),
-      };
-
+      const results = simulateSwarm(simulateFaultOnCodex);
       setSwarmResults(results);
-      setCurrentReceipt(receipt);
+      setCurrentReceipt(null);
       window.dispatchEvent(
         new CustomEvent('camelot:swarm-update', {
-          detail: { status: 'VERIFIED', results },
+          detail: { status: swarmStatus(results), results },
         })
       );
 
@@ -273,8 +214,7 @@ export function BioKineticSwarmWorkbench() {
           logs.push(`[${r.knight_id}] ${l}`);
         }
       }
-      logs.push(`[GIDEON_GATE] 🧪 Formal SAT proof verified all nodes.`);
-      logs.push(`[ARTHUR_SEAL] ⚜️ Sealed receipt: ${receipt.arthur_seal}`);
+      logs.push('[SIMULATION] No swarm backend answered. No work was run or checked.');
       setExecutionLogs(logs);
       setIsRunningSwarm(false);
     }, 400);
@@ -544,7 +484,9 @@ export function BioKineticSwarmWorkbench() {
                     res
                       ? res.status === 'VERIFIED'
                         ? 'border-emerald-500/50 bg-emerald-950/20 shadow-[0_0_20px_rgba(16,185,129,0.15)]'
-                        : 'border-rose-500/50 bg-rose-950/20'
+                        : res.status === 'SIMULATED'
+                          ? 'border-amber-500/50 bg-amber-950/20'
+                          : 'border-rose-500/50 bg-rose-950/20'
                       : isRunningSwarm
                         ? 'border-cyan-400/50 bg-cyan-950/20 animate-pulse'
                         : 'border-white/10 bg-black/40'
@@ -563,7 +505,9 @@ export function BioKineticSwarmWorkbench() {
                         className={`px-2 py-0.5 rounded font-mono text-[9px] font-bold ${
                           res.status === 'VERIFIED'
                             ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30'
-                            : 'bg-rose-500/20 text-rose-300 border border-rose-500/30'
+                            : res.status === 'SIMULATED'
+                              ? 'bg-amber-500/20 text-amber-300 border border-amber-500/30'
+                              : 'bg-rose-500/20 text-rose-300 border border-rose-500/30'
                         }`}
                       >
                         {res.status}
@@ -588,12 +532,12 @@ export function BioKineticSwarmWorkbench() {
                       <div className="flex justify-between text-white/40">
                         <span>Evidence Hash:</span>
                         <span className="text-gold font-mono truncate max-w-[120px]">
-                          {res.evidence_hash.substring(0, 12)}...
+                          {res.evidence_hash ? `${res.evidence_hash.substring(0, 12)}...` : 'none'}
                         </span>
                       </div>
                       {res.retry_count > 0 && (
                         <div className="mt-2 pt-2 border-t border-white/10 text-amber-300/90 text-[9px]">
-                          🔁 <strong>Merlin Loop-Prompt:</strong> Re-prompted with diagnostics, self-healed.
+                          🔁 <strong>Merlin Loop-Prompt:</strong> {res.status === 'SIMULATED' ? 'Simulated retry.' : 'Re-prompted with diagnostics.'}
                         </div>
                       )}
                     </div>
@@ -616,20 +560,15 @@ export function BioKineticSwarmWorkbench() {
                 </span>
                 <div>
                   <span className="font-mono text-[10px] uppercase tracking-widest text-gold font-bold">
-                    ARTHUR CRYPTOGRAPHIC SEAL APPLIED
+                    RUN RECEIPT
                   </span>
                   <p className="font-display text-base text-white">
-                    Task {currentReceipt.task_id} Sealed with {currentReceipt.verified_nodes_count}/4 Nodes
+                    Task {currentReceipt.task_id}: {currentReceipt.verified_nodes_count}/4 nodes verified
                   </p>
                   <p className="font-mono text-[10px] text-white/40">
                     Hash: <code className="text-emerald-400">{currentReceipt.arthur_seal}</code>
                   </p>
                 </div>
-              </div>
-              <div className="flex items-center gap-3">
-                <span className="rounded-xl border border-emerald-400/40 bg-emerald-400/10 px-4 py-2 font-mono text-xs text-emerald-300 font-bold">
-                  🧪 Gideon SAT: PASSED
-                </span>
               </div>
             </div>
           )}

@@ -74,7 +74,7 @@ export class WasmtimeHostEngine {
    */
   private async verifyIntegrity(base64Payload: string, expectedHash: string): Promise<boolean> {
     try {
-      if (!base64Payload) return true; // Bypass for empty mock payloads in UI demo
+      if (!base64Payload) return false;
       const buffer = Uint8Array.from(atob(base64Payload), (c) => c.charCodeAt(0));
       const hashBuffer = await crypto.subtle.digest('SHA-256', buffer);
       const hashArray = Array.from(new Uint8Array(hashBuffer));
@@ -125,13 +125,12 @@ export class WasmtimeHostEngine {
         }),
       });
       return await res.json();
-    } catch (e) {
-      console.warn('[WasmtimeHost] Node-agent offline. Mocking sandboxed response.');
+    } catch {
+      // Never report success here: the caller can't tell it from a real run.
       return {
-        status: 'sandboxed',
-        message: `Task ${request.taskId} executed successfully within shared fixed-size buffer. Dynamic heap disabled.`,
-        execution_time_ms: 18,
-        memory_used_bytes: 42000,
+        status: 'unavailable',
+        message: `Task ${request.taskId} was not run: the node agent did not answer.`,
+        execution_time_ms: 0,
       };
     }
   }

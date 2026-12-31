@@ -1,7 +1,6 @@
 use axum::{http::StatusCode, routing::post, Json, Router};
 use serde::{Deserialize, Serialize};
 use std::net::SocketAddr;
-use wasmtime::*;
 
 #[derive(Deserialize)]
 struct ExecutionRequest {
@@ -23,51 +22,43 @@ async fn main() {
     let app = Router::new().route("/execute", post(handle_execute));
 
     let addr = SocketAddr::from(([127, 0, 0, 1], 3010));
-    tracing::info!("Node Agent (Wasmtime Host) starting on {}", addr);
+    tracing::info!("Node Agent starting on {}", addr);
     let listener = tokio::net::TcpListener::bind(addr).await.unwrap();
     axum::serve(listener, app).await.unwrap();
 }
 
+/// Runs nothing. This build has no sandbox, and a success reply would be taken
+/// as proof that the task ran. The working agent is in the Camelot-VPS repo.
 async fn handle_execute(
     Json(payload): Json<ExecutionRequest>,
 ) -> (StatusCode, Json<ExecutionResponse>) {
-    tracing::info!(
-        "Initializing Wasmtime sandbox for task: {}",
-        payload.task_id
+    tracing::warn!(
+        task_id = %payload.task_id,
+        payload_bytes = payload.wasm_payload.len(),
+        "Task refused: this build can't run WASM"
     );
-
-    // Setting up the Wasmtime engine with WASI constraints
-    let mut config = Config::new();
-    config.wasm_backtrace_details(wasmtime::WasmBacktraceDetails::Enable);
-    config.consume_fuel(true); // Enforce computational bounds
-
-    let engine = match Engine::new(&config) {
-        Ok(e) => e,
-        Err(e) => {
-            return (
-                StatusCode::INTERNAL_SERVER_ERROR,
-                Json(ExecutionResponse {
-                    status: "failed".into(),
-                    message: format!("Wasmtime engine init failed: {}", e),
-                    execution_time_ms: 0,
-                }),
-            )
-        }
-    };
-
-    // This represents the final engine logic that would normally compile and execute a module.
-    // In our environment, we mock the final payload ingestion.
-    tracing::info!("WASI Context established. Strict file limits applied.");
-
     (
-        StatusCode::ACCEPTED,
+        StatusCode::NOT_IMPLEMENTED,
         Json(ExecutionResponse {
-            status: "sandboxed".into(),
-            message: format!(
-                "Task {} received. Engine prepared. WASI constraints bounded.",
-                payload.task_id
-            ),
-            execution_time_ms: 12,
+            status: "unavailable".into(),
+            message: "This build can't run WASM. The task was not run.".into(),
+            execution_time_ms: 0,
         }),
     )
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[tokio::test]
+    async fn never_claims_a_task_ran() {
+        let request = ExecutionRequest {
+            task_id: "t-1".into(),
+            wasm_payload: "AGFzbQEAAAA=".into(),
+        };
+        let (status, Json(reply)) = handle_execute(Json(request)).await;
+        assert_eq!(status, StatusCode::NOT_IMPLEMENTED);
+        assert_eq!(reply.status, "unavailable");
+    }
 }

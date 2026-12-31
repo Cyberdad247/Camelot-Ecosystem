@@ -52,7 +52,11 @@ describe('Bifrost WebSocket gateway', () => {
       },
     );
     expect(response.status).toBe(403);
-    expect(await response.json()).toMatchObject({ status: 'BLOCKED' });
+    // Each check blocks on its own, so connecting Gideon alone can't open approvals.
+    expect(await response.json()).toMatchObject({
+      status: 'BLOCKED',
+      reasons: ['required_evidence_missing', 'gideon_verdict_not_pass', 'vfs_evidence_not_ok'],
+    });
   });
   it('rejects anonymous mesh telemetry requests', async () => {
     const response = await fetch(
