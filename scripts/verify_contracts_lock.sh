@@ -32,7 +32,7 @@ FILES=(
   "cmd/camelot-loadtest/main.go"
   "systemd/camelot-vps.slice"
   "systemd/camelot-bifrost-router.service"
-  "systemd/camelot-hermes-prime.service"
+  "systemd/camelot-hermes-relay.service"
   "systemd/camelot-s26-uplink.service"
   "systemd/camelot-s26-voice-orb.service"
   "systemd/camelot-doctor.service"

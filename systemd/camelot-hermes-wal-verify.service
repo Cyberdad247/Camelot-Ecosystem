@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: MIT
 [Unit]
 Description=Camelot-OS hermes-prime WAL hash-chain verification (oneshot)
-After=camelot-hermes-prime.service
+After=camelot-hermes-relay.service
 
 [Service]
 Type=oneshot

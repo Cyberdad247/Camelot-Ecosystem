@@ -8,7 +8,7 @@ install -d /opt/camelot/bin /etc/camelot /var/lib/camelot/hermes
 install -m 0755 bifrost-router hermes-prime s26-uplink s26-voice-orb camelot-doctor /opt/camelot/bin/
 install -m 0644 systemd/*.slice systemd/*.service systemd/*.timer /etc/systemd/system/
 systemctl daemon-reload
-systemctl enable --now camelot-vps.slice camelot-bifrost-router.service camelot-hermes-prime.service \
+systemctl enable --now camelot-vps.slice camelot-bifrost-router.service camelot-hermes-relay.service \
   camelot-s26-uplink.service camelot-s26-voice-orb.service camelot-doctor.timer
 ```
 
@@ -22,7 +22,7 @@ was a doc error; the slice setting is `2200M`):
 | Unit | MemoryMax | GOMEMLIMIT | GOMAXPROCS |
 | --- | --- | --- | --- |
 | camelot-bifrost-router.service | 512M | 400MiB | 2 |
-| camelot-hermes-prime.service | 640M | 512MiB | 2 |
+| camelot-hermes-relay.service | 640M | 512MiB | 2 |
 | camelot-s26-uplink.service | 256M | 192MiB | 1 |
 | camelot-s26-voice-orb.service | 256M | 192MiB | 2 |
 | camelot-doctor.service | 128M | 96MiB | 1 |
