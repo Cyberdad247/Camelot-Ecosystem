@@ -15,6 +15,7 @@ import htmxRouter from './htmx_router';
 import {
   type InferenceExecutionRequest,
   createDefaultOmniRouter,
+  createEnvironmentLlamaServer,
   createEnvironmentNineRouterAdapter,
   createInferenceRequestId,
 } from './inference';
@@ -347,7 +348,10 @@ for (const meshNode of TAILSCALE_MESH_NODES) {
 }
 
 const nineRouterAdapter = createEnvironmentNineRouterAdapter();
-const omniRouter = createDefaultOmniRouter({ nineRouterAdapter });
+const omniRouter = createDefaultOmniRouter({
+  nineRouterAdapter,
+  llamaServer: createEnvironmentLlamaServer(),
+});
 
 // ── Health check (graceful deploys / load balancers) ──
 app.get('/health', (_req, res) => {

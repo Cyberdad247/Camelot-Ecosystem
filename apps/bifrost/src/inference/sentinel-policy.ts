@@ -28,6 +28,9 @@ export interface PolicyDecision {
   reason: string;
 }
 
+/** Providers that answer on this computer. 9router listens here but forwards prompts elsewhere. */
+export const LOCAL_PROVIDERS: readonly ProviderId[] = ['llama_cpp'];
+
 const DEFAULT_RULES: Record<InferenceIntentClass, RoutePolicyRule> = {
   classify: {
     preferredAliases: ['local.small.classify'],
@@ -107,10 +110,10 @@ export function evaluateSentinelPolicy(
   }
 
   const requestedProviders = request.modelRequirements.providerAllowed || [];
-  const providerAllowed = requestedProviders.filter(
+  const requestedAllowed = requestedProviders.filter(
     (provider) => !rule.prohibitedProviders?.includes(provider),
   );
-  if (requestedProviders.length > 0 && providerAllowed.length === 0) {
+  if (requestedProviders.length > 0 && requestedAllowed.length === 0) {
     return {
       allowed: false,
       localOnly,
@@ -127,6 +130,19 @@ export function evaluateSentinelPolicy(
       providerAllowed: [],
       aliases: [],
       reason: `Local-only execution is prohibited for ${request.intent.class}.`,
+    };
+  }
+
+  const providerAllowed = localOnly
+    ? LOCAL_PROVIDERS.filter((p) => !requestedAllowed.length || requestedAllowed.includes(p))
+    : requestedAllowed;
+  if (localOnly && providerAllowed.length === 0) {
+    return {
+      allowed: false,
+      localOnly: true,
+      providerAllowed: [],
+      aliases: [],
+      reason: 'Local-only execution excludes every requested provider.',
     };
   }
 

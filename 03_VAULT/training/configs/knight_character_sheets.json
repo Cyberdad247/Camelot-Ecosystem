@@ -2354,7 +2354,7 @@
         "active_subsystems": [
           "WorldTree Memory L2 Anchor (a0a4bfb9-e847-4c38-be39-7aee398f0795)",
           "Bifrost Gateway Bridge (http://100.110.180.18:3001)",
-          "vLLM DeepSeek-V4.1-Flash Serving Node (http://127.0.0.1:8000/v1)",
+          "vLLM DeepSeek-V4.1-Flash (too big for the hub; needs a rented GPU server)",
           "VPS KVM563 Control Plane (162.35.107.134)",
           "Nous Research Hermes Container Swarm"
         ],
