@@ -27,6 +27,7 @@ import {
   Zap,
 } from 'lucide-react';
 import React, { useEffect, useRef, useState, useCallback } from 'react';
+import { shouldEnableWebGLDepth } from '@camelot/worldtree';
 import { LINK_COLORS, STATE_COLORS, fetchWorldTreeTimeline } from '../../data/worldTreeGraphData';
 import type {
   GraphNode,
@@ -78,6 +79,9 @@ export const WorldTreeHUD: React.FC<WorldTreeHUDProps> = ({ onOpenModal, classNa
   );
   const [webGpuSupported, setWebGpuSupported] = useState(false);
 
+  // Opt-in gate: the WebGL depth (3D) stage only mounts for graphs with > 50 nodes.
+  const enable3D = graphData ? shouldEnableWebGLDepth(graphData.nodes.length) : false;
+
   // Test WebGPU support
   useEffect(() => {
     if (typeof navigator !== 'undefined' && (navigator as any).gpu) {
@@ -105,11 +109,17 @@ export const WorldTreeHUD: React.FC<WorldTreeHUDProps> = ({ onOpenModal, classNa
 
   // 2. Initialize Renderers & Transition Orchestrator
   useEffect(() => {
-    if (!graphData || !container2DRef.current || !container3DRef.current) return;
+    if (!graphData || !container2DRef.current) return;
+
+    // Opt-in off => the stage stays 2D-only: reconcile any stale 3D mode.
+    if (!enable3D && mode !== '2D') {
+      setMode('2D');
+    }
 
     // Teardown previous if existing
     if (transitionRef.current) {
       transitionRef.current.destroy();
+      transitionRef.current = null;
     }
 
     const c2d = container2DRef.current;
@@ -129,42 +139,56 @@ export const WorldTreeHUD: React.FC<WorldTreeHUDProps> = ({ onOpenModal, classNa
     });
     graph2DRef.current = g2d;
 
-    // Initialize 3D
-    const g3d = new WorldTree3D(c3d, graphData, {
-      onNodeSelect: (node) => {
-        setSelectedNode(node);
-        transitionRef.current?.selectNode(node);
-      },
-      onNodeRightClick: (node, coords) => {
-        setContextMenu({ x: coords.x, y: coords.y, node });
-      },
-      searchQuery,
-      activeFilter,
-      lodMode:
-        nodeCountSetting === 500 ? 'points' : nodeCountSetting === 200 ? 'simplified' : 'full',
-    });
-    graph3DRef.current = g3d;
-
-    // Initialize Transition Orchestrator with 800ms duration per specification
-    const transition = new WorldTreeTransition(graphData, c2d, c3d, {
-      duration: 800,
-      onModeChange: (newMode) => setMode(newMode),
-      onProgress: (prog) => setMorphProgress(prog),
-      onNodeSelect: (node) => setSelectedNode(node),
-    });
-    transition.setRenderers(g2d, g3d);
-    transitionRef.current = transition;
-
-    // Initial state: 2D visible, 3D hidden
+    // Initial state: 2D visible (the 3D container is only mounted when opted in)
     c2d.style.display = 'block';
     c2d.style.opacity = '1';
-    c3d.style.display = 'none';
-    c3d.style.opacity = '0';
+
+    // Initialize 3D (opt-in: only mounted for graphs with > 50 nodes)
+    let transition: WorldTreeTransition | null = null;
+    if (enable3D && c3d) {
+      const g3d = new WorldTree3D(c3d, graphData, {
+        onNodeSelect: (node) => {
+          setSelectedNode(node);
+          transitionRef.current?.selectNode(node);
+        },
+        onNodeRightClick: (node, coords) => {
+          setContextMenu({ x: coords.x, y: coords.y, node });
+        },
+        searchQuery,
+        activeFilter,
+        lodMode:
+          nodeCountSetting === 500 ? 'points' : nodeCountSetting === 200 ? 'simplified' : 'full',
+      });
+      graph3DRef.current = g3d;
+
+      // Initialize Transition Orchestrator with 800ms duration per specification
+      transition = new WorldTreeTransition(graphData, c2d, c3d, {
+        duration: 800,
+        onModeChange: (newMode) => setMode(newMode),
+        onProgress: (prog) => setMorphProgress(prog),
+        onNodeSelect: (node) => setSelectedNode(node),
+      });
+      transition.setRenderers(g2d, g3d);
+      transitionRef.current = transition;
+
+      // Initial state: 2D visible, 3D hidden
+      c3d.style.display = 'none';
+      c3d.style.opacity = '0';
+    } else {
+      // 2D-only: no 3D renderer, transition, or 3D container is mounted.
+      graph3DRef.current = null;
+    }
 
     return () => {
-      transition.destroy();
+      if (transition) {
+        // The transition owns teardown of both renderers.
+        transition.destroy();
+      } else {
+        // 2D-only: tear down the 2D renderer directly.
+        g2d.destroy();
+      }
     };
-  }, [graphData, nodeCountSetting]);
+  }, [graphData, nodeCountSetting, enable3D]);
 
   // 3. Mode Toggle (Enter 3D / Return to 2D)
   const toggleMode = async () => {
@@ -562,12 +586,14 @@ export const WorldTreeHUD: React.FC<WorldTreeHUDProps> = ({ onOpenModal, classNa
           style={{ zIndex: mode === '2D' ? 10 : 5 }}
         />
 
-        {/* SUB-CONTAINER 3D THREE.JS (per Section 2.5) */}
-        <div
-          ref={container3DRef}
-          className="world-tree-3d absolute inset-0 w-full h-full transition-opacity duration-300"
-          style={{ zIndex: mode === '3D' ? 10 : 5 }}
-        />
+        {/* SUB-CONTAINER 3D THREE.JS (per Section 2.5) [opt-in: mounted only for >50 nodes] */}
+        {enable3D && (
+          <div
+            ref={container3DRef}
+            className="world-tree-3d absolute inset-0 w-full h-full transition-opacity duration-300"
+            style={{ zIndex: mode === '3D' ? 10 : 5 }}
+          />
+        )}
 
         {/* FLOATING HUD OVERLAY: CONTINUITY TELEMETRY BANNER */}
         <div className="absolute top-3 left-3 pointer-events-none z-20">
