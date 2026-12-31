@@ -2,7 +2,7 @@
 
 import { type Request, type Response, Router } from 'express';
 import { z } from 'zod';
-import type { EvidenceChecker } from './evidence';
+import type { EvidenceGate } from './evidence';
 import type { ManifestRegistry } from './manifests';
 
 const EvidenceBodySchema = z
@@ -12,12 +12,13 @@ const EvidenceBodySchema = z
       .max(16)
       .default([]),
     vfsAttestation: z.record(z.string(), z.unknown()).optional(),
+    gideon: z.record(z.string(), z.unknown()).optional(),
   })
   .strict();
 
 export interface ManifestRouteDeps {
   manifests: ManifestRegistry;
-  checkEvidence: EvidenceChecker;
+  evidence: EvidenceGate;
   authorize: (req: Request) => boolean;
   now: () => Date;
 }
@@ -56,7 +57,7 @@ async function offer(deps: ManifestRouteDeps, req: Request, res: Response): Prom
     res.status(400).json({ error: 'INVALID_EVIDENCE_BODY', issues: parsed.error.issues });
     return;
   }
-  const { receipts, vfsAttestation } = parsed.data;
+  const { receipts, vfsAttestation, gideon } = parsed.data;
   const unknown = receipts.find(({ ref }) => !entry.manifest.requiredEvidence.includes(ref));
   if (unknown) {
     res.status(400).json({ error: 'EVIDENCE_NOT_REQUIRED', ref: unknown.ref });
@@ -64,6 +65,7 @@ async function offer(deps: ManifestRouteDeps, req: Request, res: Response): Prom
   }
   for (const { ref, receiptId } of receipts) entry.receiptIds.set(ref, receiptId);
   if (vfsAttestation) entry.vfsAttestation = vfsAttestation;
-  const { present, vfsOk, problems } = await deps.checkEvidence(entry, deps.now());
-  res.json({ proven: [...present], vfsOk, problems });
+  if (gideon) entry.gideon = gideon;
+  const result = await deps.evidence.check(entry, deps.now());
+  res.json({ ...result, present: [...result.present] });
 }

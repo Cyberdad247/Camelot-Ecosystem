@@ -5,16 +5,22 @@ import type { AddressInfo } from 'node:net';
 import express from 'express';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createOperatorBff } from './bff';
-import type { EvidenceChecker } from './evidence';
+import { OperatorTaskSnapshotSchema } from './contracts';
+import type { EvidenceGate, EvidenceResult } from './evidence';
 import { InMemoryEventStore } from './receipts';
-import { issueLease, verifyManifest } from './sentinel';
+import { getLease, issueLease, revokeLease, verifyManifest } from './sentinel';
 import golden from './testdata/hub-evidence.json';
 
 const [REF] = golden.manifest.requiredEvidence;
-const PROVEN = { present: new Set([REF]), vfsOk: true, problems: [] };
+const PROVEN: EvidenceResult = {
+  present: new Set([REF]),
+  vfsOk: true,
+  gideon: 'pass',
+  problems: [],
+};
 let server: Server;
 let url: string;
-let checkEvidence: ReturnType<typeof vi.fn<EvidenceChecker>>;
+let checkEvidence: ReturnType<typeof vi.fn<EvidenceGate['check']>>;
 let count = 0;
 
 const manifest = (changes: object = {}) => ({
@@ -37,14 +43,14 @@ const decide = (decision: string) => post('/eff_live/decision', { decision });
 beforeEach(async () => {
   vi.stubEnv('OPERATOR_SESSION_TOKEN', 'test-token');
   vi.stubEnv('OPERATOR_FIXTURE_TASK', '');
-  checkEvidence = vi.fn<EvidenceChecker>(async () => PROVEN);
+  checkEvidence = vi.fn<EvidenceGate['check']>(async () => PROVEN);
   const bff = createOperatorBff({
     store: new InMemoryEventStore(),
     verifyManifest,
     issueLease,
+    revokeLease,
     now: () => new Date(),
-    checkEvidence,
-    gideonVerdict: () => 'pass',
+    evidence: { gideonConnected: true, check: checkEvidence },
   });
   server = express().use(express.json()).use('/v1/operator', bff).listen(0);
   await new Promise<void>((resolve) => server.once('listening', () => resolve()));
@@ -74,11 +80,16 @@ describe('deciding on a registered change', () => {
 
   it('refuses when evidence stops checking out, even if it did when offered', async () => {
     await post('', manifest());
-    expect((await post('/eff_live/evidence', {})).body.proven).toEqual([REF]);
-    checkEvidence.mockResolvedValue({ present: new Set(), vfsOk: false, problems: ['down'] });
+    expect((await post('/eff_live/evidence', {})).body.present).toEqual([REF]);
+    checkEvidence.mockResolvedValue({
+      present: new Set(),
+      vfsOk: false,
+      gideon: 'pending',
+      problems: ['down'],
+    });
     expect((await decide('approve')).body).toEqual({
       status: 'BLOCKED',
-      reasons: ['required_evidence_missing', 'vfs_evidence_not_ok'],
+      reasons: ['required_evidence_missing', 'gideon_verdict_not_pass', 'vfs_evidence_not_ok'],
       problems: ['down'],
     });
   });
@@ -92,6 +103,38 @@ describe('deciding on a registered change', () => {
     for (let attempt = 0; attempt < 2; attempt++) {
       expect((await decide('approve')).body.reasons).toEqual(['manifest_denied']);
     }
+  });
+});
+
+describe('what the console shows', () => {
+  const snapshot = async (taskId = golden.manifest.taskId) => {
+    const headers = { 'x-operator-token': 'test-token' };
+    const res = await fetch(`${url}/v1/operator/tasks/${taskId}/snapshot`, { headers });
+    return OperatorTaskSnapshotSchema.parse(await res.json());
+  };
+
+  it('follows a change from registration to denial, and ends its lease', async () => {
+    expect((await snapshot()).approval).toEqual({ state: 'NO_PENDING_CHANGE' });
+    const registered = manifest();
+    await post('', registered);
+    expect((await snapshot()).approval).toEqual({
+      state: 'APPROVAL_REQUIRED',
+      manifest: registered,
+    });
+    const { leaseId } = (await decide('approve')).body.lease;
+    expect(getLease(leaseId)).toBeDefined();
+    const approved = await snapshot();
+    expect(approved).toMatchObject({ approval: { state: 'APPROVED' }, integrity: 'verified' });
+    expect(approved.receipts.map((r) => r.kind)).toEqual(['decision.approved']);
+    await decide('deny');
+    expect((await snapshot()).approval.state).toBe('DENIED');
+    expect(getLease(leaseId)).toBeUndefined();
+  });
+
+  it('never shows invented work, and keeps tasks apart', async () => {
+    await post('', manifest());
+    expect(await snapshot()).toMatchObject({ intent: {}, taskGraph: [], diffs: [], tests: [] });
+    expect((await snapshot('another')).approval).toEqual({ state: 'NO_PENDING_CHANGE' });
   });
 });
 

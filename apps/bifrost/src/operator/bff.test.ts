@@ -6,17 +6,21 @@ import express from 'express';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { createOperatorBff, redactSensitive } from './bff';
 import type { EffectManifest } from './contracts';
-import type { EvidenceChecker } from './evidence';
-import { currentGideonVerdict } from './gideon';
+import type { EvidenceGate } from './evidence';
 import { InMemoryEventStore } from './receipts';
-import { issueLease, verifyManifest } from './sentinel';
+import { issueLease, revokeLease, verifyManifest } from './sentinel';
 import golden from './testdata/hub-evidence.json';
 
-const allProven: EvidenceChecker = async ({ manifest }) => ({
-  present: new Set(manifest.requiredEvidence),
-  vfsOk: true,
-  problems: [],
-});
+/** Every check but Gideon's passes. */
+const withoutGideon: EvidenceGate = {
+  gideonConnected: false,
+  check: async ({ manifest }) => ({
+    present: new Set(manifest.requiredEvidence),
+    vfsOk: true,
+    gideon: 'unavailable',
+    problems: [],
+  }),
+};
 
 let server: Server;
 let base: string;
@@ -31,9 +35,9 @@ beforeAll(async () => {
     store,
     verifyManifest,
     issueLease,
+    revokeLease,
     now: () => new Date(),
-    checkEvidence: allProven,
-    gideonVerdict: () => 'pass' as const,
+    evidence: withoutGideon,
   });
   app.use('/v1/operator', bff);
   server = app.listen(0);
@@ -267,9 +271,9 @@ describe('operator BFF while Gideon is unavailable', () => {
           leases.push(id);
           return issueLease(id);
         },
+        revokeLease,
         now: () => new Date(),
-        checkEvidence: allProven,
-        gideonVerdict: currentGideonVerdict,
+        evidence: withoutGideon,
       }),
     );
     outage = app.listen(0);
@@ -300,24 +304,29 @@ describe('operator BFF while Gideon is unavailable', () => {
     expect(res.status).toBe(200);
   });
 
-  it('shows the console that the audit is suspended', async () => {
+  it('shows the console that the audit is suspended, with no invented results', async () => {
     const res = await fetch(`${url}/v1/operator/tasks/task_1/snapshot`, { headers });
-    const body = (await res.json()) as {
-      approval: { state: string };
-      diffs: Array<{ gideonVerdict: string }>;
-    };
-    expect(body.approval.state).toBe('AUDIT_SUSPENDED');
-    expect(body.diffs.map((d) => d.gideonVerdict)).toEqual(['unavailable']);
+    expect(await res.json()).toMatchObject({
+      approval: { state: 'AUDIT_SUSPENDED' },
+      diffs: [],
+      tests: [],
+      taskGraph: [],
+    });
   });
 
-  it('does not pass work on test results the caller reported', async () => {
+  it('offers no approval for a registered change either', async () => {
+    const taskId = 'suspended_task';
+    const expiresAt = new Date(Date.now() + 60_000).toISOString();
+    const manifest = { ...golden.manifest, manifestId: 'eff_suspended', taskId, expiresAt };
+    expect((await post('/effect-manifests', manifest)).status).toBe(201);
+    const res = await fetch(`${url}/v1/operator/tasks/${taskId}/snapshot`, { headers });
+    expect(await res.json()).toMatchObject({ approval: { state: 'AUDIT_SUSPENDED', manifest } });
+  });
+
+  it('gives no verdict on test results the caller reported', async () => {
     const res = await post('/tasks/task_1/gideon/evaluate', {});
-    const body = (await res.json()) as {
-      verdict: string;
-      envelope: { payload: { passed: boolean } };
-    };
-    expect(body.verdict).toBe('unavailable');
-    expect(body.envelope.payload.passed).toBe(false);
+    expect(res.status).toBe(409);
+    expect(await res.json()).toEqual({ error: 'SIGNED_GIDEON_VERDICT_REQUIRED' });
   });
 
   it.each([

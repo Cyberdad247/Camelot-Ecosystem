@@ -21,8 +21,11 @@ export interface RegisteredManifest {
   /** Required evidence reference → id of the ledger receipt offered for it. */
   readonly receiptIds: Map<string, string>;
   vfsAttestation?: unknown;
-  /** Final: a denied change has to be registered again under a new id. */
-  denied?: boolean;
+  /** Gideon's signed verdict and the checks it was given. */
+  gideon?: unknown;
+  /** Final. A denied change has to be registered again under a new id. */
+  decision?: 'APPROVED' | 'DENIED';
+  leaseId?: string;
 }
 
 export type Registration =
@@ -36,6 +39,11 @@ export class ManifestRegistry {
 
   get(manifestId: string): RegisteredManifest | undefined {
     return this.entries.get(manifestId);
+  }
+
+  /** The change most recently registered for a task. */
+  latestFor(taskId: string): RegisteredManifest | undefined {
+    return [...this.entries.values()].reverse().find((e) => e.manifest.taskId === taskId);
   }
 
   register(input: unknown, now: Date): Registration {

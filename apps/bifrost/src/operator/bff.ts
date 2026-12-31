@@ -14,9 +14,10 @@ import {
   type TestRunResult,
 } from './contracts';
 import type { VerifyContext, VerifyResult } from './sentinel';
-import { GIDEON_UNAVAILABLE, verdictFor } from './gideon';
+import { verdictFor } from './gideon';
 import { FIXTURES, snapshotFor, type FixtureName } from './fixtures';
-import type { EvidenceChecker } from './evidence';
+import type { EvidenceGate } from './evidence';
+import { liveSnapshot } from './live-snapshot';
 import { createManifestRouter } from './manifest-routes';
 import { ManifestRegistry } from './manifests';
 
@@ -61,9 +62,9 @@ export interface OperatorBffDeps {
   store: EventStore;
   verifyManifest: (manifest: EffectManifest, ctx: VerifyContext) => VerifyResult;
   issueLease: (manifestId: string, ttlMs?: number) => { leaseId: string };
+  revokeLease: (leaseId: string) => boolean;
   now: () => Date;
-  checkEvidence: EvidenceChecker;
-  gideonVerdict: () => 'pass' | 'fail' | 'pending' | 'unavailable';
+  evidence: EvidenceGate;
   broadcastWs?: (envelope: EvidenceEnvelope) => void;
 }
 
@@ -85,21 +86,6 @@ function fixtureSnapshot(taskId: string): OperatorTaskSnapshot {
   const fixture = (process.env.OPERATOR_FIXTURE_TASK ?? 'operator-console-approval') as FixtureName;
   if (!FIXTURES.includes(fixture)) return snapshotFor(taskId, 'operator-console-approval');
   return snapshotFor(taskId, fixture);
-}
-
-/** While Gideon is unavailable, tell the console so instead of offering an
- * approval that would be refused (design: "Gideon unavailable"). Demo mode
- * keeps its scripted states; it can never issue a lease. */
-function withGideonState(
-  snapshot: OperatorTaskSnapshot,
-  verdict: ReturnType<OperatorBffDeps['gideonVerdict']>,
-): OperatorTaskSnapshot {
-  if (verdict !== 'unavailable' || process.env.OPERATOR_FIXTURE_TASK) return snapshot;
-  return {
-    ...snapshot,
-    approval: { ...GIDEON_UNAVAILABLE },
-    diffs: snapshot.diffs.map((diff) => ({ ...diff, gideonVerdict: 'unavailable' as const })),
-  };
 }
 
 // ── Live Dispatch Pub-Sub Spine ──────────────────────────────────────────
@@ -150,25 +136,29 @@ export function broadcastTaskEvidence(
 export function createOperatorBff(deps: OperatorBffDeps): Router {
   const router = Router();
   const manifests = new ManifestRegistry();
-  const { checkEvidence, now } = deps;
-  router.use(createManifestRouter({ manifests, checkEvidence, authorize, now }));
+  const { evidence, store, now } = deps;
+  router.use(createManifestRouter({ manifests, evidence, authorize, now }));
+
+  /** Scripted data only in demo mode, which can never issue a lease. */
+  const currentSnapshot = async (taskId: string) => {
+    const { gideonConnected } = evidence;
+    const snapshot = process.env.OPERATOR_FIXTURE_TASK
+      ? fixtureSnapshot(taskId)
+      : await liveSnapshot(taskId, { manifests, store, gideonConnected, now: now() });
+    return redactSensitive(snapshot) as OperatorTaskSnapshot;
+  };
 
   router.get('/session', (_req, res) => {
     res.json({ authenticated: Boolean(process.env.OPERATOR_SESSION_TOKEN) });
   });
 
-  router.get('/tasks/:taskId/snapshot', (req, res) => {
+  router.get('/tasks/:taskId/snapshot', async (req, res) => {
     if (!authorize(req)) return auth(res);
-    const taskId = req.params.taskId as string;
-    const snapshot = redactSensitive(
-      withGideonState(fixtureSnapshot(taskId), deps.gideonVerdict()),
-    ) as OperatorTaskSnapshot;
-    void deps.store.verifyChain(taskId);
-    res.json(snapshot);
+    res.json(await currentSnapshot(req.params.taskId as string));
   });
 
   // ── SSE Live Streaming Route ───────────────────────────────────────────
-  router.get('/tasks/:taskId/events', (req, res) => {
+  router.get('/tasks/:taskId/events', async (req, res) => {
     if (!authorize(req)) return auth(res);
     const taskId = req.params.taskId as string;
     res.setHeader('content-type', 'text/event-stream');
@@ -177,9 +167,7 @@ export function createOperatorBff(deps: OperatorBffDeps): Router {
     res.flushHeaders();
 
     // 1. Initial full snapshot
-    const first = redactSensitive(
-      withGideonState(fixtureSnapshot(taskId), deps.gideonVerdict()),
-    ) as OperatorTaskSnapshot;
+    const first = await currentSnapshot(taskId);
     res.write(
       `event: operator.evidence\ndata: ${JSON.stringify({ type: 'snapshot', payload: first })}\n\n`,
     );
@@ -252,6 +240,11 @@ export function createOperatorBff(deps: OperatorBffDeps): Router {
   // ── Gideon Evaluation Dispatch Route ──────────────────────────────────
   router.post('/tasks/:taskId/gideon/evaluate', async (req, res) => {
     if (!authorize(req)) return auth(res);
+    // The caller supplies these test results, so outside demo mode they prove
+    // nothing. A real verdict is offered as evidence for a registered change.
+    if (!process.env.OPERATOR_FIXTURE_TASK) {
+      return res.status(409).json({ error: 'SIGNED_GIDEON_VERDICT_REQUIRED' });
+    }
     const taskId = req.params.taskId as string;
     const snapshot = fixtureSnapshot(taskId);
     const diff = (req.body?.diff ?? snapshot.diffs[0]) as DiffEvidence | undefined;
@@ -261,10 +254,7 @@ export function createOperatorBff(deps: OperatorBffDeps): Router {
       return res.status(400).json({ error: 'NO_DIFF_FOUND_FOR_EVALUATION' });
     }
 
-    // The caller supplies these test results, so on their own they prove nothing.
-    const verdict = verdictFor(diff, testRuns, {
-      unavailable: deps.gideonVerdict() === 'unavailable',
-    });
+    const verdict = verdictFor(diff, testRuns);
     const passed = verdict === 'pass';
     const eventId = `evt_gideon_${Date.now()}`;
 
@@ -317,7 +307,8 @@ export function createOperatorBff(deps: OperatorBffDeps): Router {
 
     if (decision === 'deny') {
       const entry = manifests.get(manifestId);
-      if (entry) entry.denied = true;
+      if (entry) entry.decision = 'DENIED';
+      if (entry?.leaseId) deps.revokeLease(entry.leaseId);
       const denied = entry?.manifest;
       const stored = await deps.store.append({
         eventId: `evt_deny_${Date.now()}`,
@@ -363,23 +354,25 @@ export function createOperatorBff(deps: OperatorBffDeps): Router {
       return res.status(403).json({ status: 'BLOCKED', reasons: ['manifest_not_registered'] });
     }
     const { manifest } = entry;
-    const evidence = await deps.checkEvidence(entry, deps.now());
+    const result = await evidence.check(entry, now());
     // Read after the wait above, in case the denial arrived during it.
-    if (entry.denied) {
+    if (entry.decision === 'DENIED') {
       return res.status(403).json({ status: 'BLOCKED', reasons: ['manifest_denied'] });
     }
     const verdict = deps.verifyManifest(manifest, {
       now: deps.now,
       seenNonces: new Set<string>(),
-      requiredEvidencePresent: (ref) => evidence.present.has(ref),
-      gideonVerdict: deps.gideonVerdict(),
-      vfsEvidenceOk: evidence.vfsOk,
+      requiredEvidencePresent: (ref) => result.present.has(ref),
+      gideonVerdict: result.gideon,
+      vfsEvidenceOk: result.vfsOk,
     });
     if (!verdict.approved) {
-      const { problems } = evidence;
+      const { problems } = result;
       return res.status(403).json({ status: 'BLOCKED', reasons: verdict.reasons, problems });
     }
+    entry.decision = 'APPROVED';
     const lease = deps.issueLease(manifestId);
+    entry.leaseId = lease.leaseId;
     const stored = await deps.store.append({
       eventId: `evt_approve_${Date.now()}`,
       taskId: manifest.taskId,

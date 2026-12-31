@@ -10,21 +10,8 @@ export const GIDEON_UNAVAILABLE = {
   lastVerifiedTimestamp: null,
 } as const;
 
-/**
- * Gideon's verdict on work awaiting approval. No verifier is connected, so
- * there is nothing to pass. Sentinel issues a lease only on `pass`, so
- * approvals stay blocked until a real adapter replaces this function.
- */
-export function currentGideonVerdict(): GideonVerdict {
-  return 'unavailable';
-}
-
-/**
- * Deterministic verdict composition for slice #2. The real PEER Gideon
- * adapter (design §17 Q2) replaces the body when it ships; the contract —
- * returning one of the four verdicts and never crashing on outage — is the
- * stable surface the BFF and panels depend on.
- */
+/** Verdict for demo mode, from scripted test results. Real approvals use
+ * Gideon's signed verdict instead (see gideon-verdict.ts). */
 export function verdictFor(
   diff: DiffEvidence,
   testRuns: TestRunResult[],

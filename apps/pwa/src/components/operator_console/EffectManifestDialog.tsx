@@ -55,7 +55,7 @@ export function EffectManifestDialog({
         </div>
       </dl>
       <div className="mt-3">
-        <p className="mb-1 text-[10px] uppercase tracking-widest text-white/40">Changed paths</p>
+        <p className="mb-1 text-[10px] uppercase tracking-widest text-white/40">Allowed paths</p>
         <ul className="max-h-28 overflow-auto border border-white/10 p-2 font-mono text-[10px] text-white/60">
           {manifest.allowedPaths.map((p) => (
             <li key={p}>+ {p}</li>

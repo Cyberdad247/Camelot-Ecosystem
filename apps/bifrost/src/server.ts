@@ -27,9 +27,9 @@ import { routeOmniVoice } from './omniVoice';
 import { OperatorAccess } from './operator-auth';
 import { createOperatorBff } from './operator/bff';
 import { InMemoryEventStore } from './operator/receipts';
-import { currentGideonVerdict } from './operator/gideon';
-import { evidenceCheckerFrom } from './operator/evidence';
-import { issueLease, verifyManifest } from './operator/sentinel';
+import { allowConsole, parseOrigins } from './operator/console-origin';
+import { evidenceGateFrom } from './operator/evidence';
+import { issueLease, revokeLease, verifyManifest } from './operator/sentinel';
 import { type RouteOutcome, route } from './router';
 import { SignatureError, verifyActionSignature, verifyWebhookSignature } from './security';
 import { createSmsGatewayRouter } from './sms_gateway_adapter';
@@ -152,13 +152,17 @@ app.use(
 // serves deterministic task data for the operator console; production data
 // binding is additive (see docs/architecture/OPERATOR_CONSOLE_DESIGN.md §8).
 const operatorStore = new InMemoryEventStore();
+const operatorEvidence = evidenceGateFrom(process.env);
+if (operatorEvidence.offBecause) {
+  console.warn(`[Bifrost/operator] approvals are off: ${operatorEvidence.offBecause}`);
+}
 const operatorBff = createOperatorBff({
   store: operatorStore,
   verifyManifest,
   issueLease,
+  revokeLease,
   now: () => new Date(),
-  checkEvidence: evidenceCheckerFrom(process.env),
-  gideonVerdict: currentGideonVerdict,
+  evidence: operatorEvidence,
   broadcastWs: (envelope) => {
     const msg = JSON.stringify({ type: 'OPERATOR_EVIDENCE', payload: envelope });
     for (const client of wss.clients) {
@@ -168,7 +172,8 @@ const operatorBff = createOperatorBff({
     }
   },
 });
-app.use('/v1/operator', operatorBff);
+const consoleOrigins = parseOrigins(process.env.OPERATOR_CONSOLE_ORIGIN);
+app.use('/v1/operator', allowConsole(consoleOrigins), operatorBff);
 app.use('/htmx', htmxRouter);
 app.use('/v1/oasis', createOasisRouter());
 app.use('/v1/sms', createSmsGatewayRouter());

@@ -5,6 +5,14 @@ import { createPublicKey, verify } from 'node:crypto';
 /** DER header that turns 32 raw bytes into an Ed25519 public key. */
 const ED25519_SPKI_PREFIX = Buffer.from('302a300506032b6570032100', 'hex');
 const MIN_DISTINCT_KEY_BYTES = 8;
+const MAX_AGE_MS = 15 * 60_000;
+const CLOCK_SKEW_MS = 60_000;
+
+/** Whether a signed statement is fresh enough to act on. */
+export function isRecent(timestamp: string, now: Date): boolean {
+  const age = now.getTime() - Date.parse(timestamp);
+  return age >= -CLOCK_SKEW_MS && age <= MAX_AGE_MS;
+}
 
 /** Rejects malformed keys and obvious placeholders such as all zeros. */
 export function isUsablePublicKey(hex: string): boolean {
