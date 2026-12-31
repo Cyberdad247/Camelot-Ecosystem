@@ -29,8 +29,7 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
         with:
           components: rustfmt, clippy
-      # arthur is not in this repo. gideon has no Clippy step because it does not
-      # read manifest_hash yet, and Clippy reports that.
+      # arthur is not in this repo.
       - name: Format
         working-directory: apps/camelot-vps-hub
         run: cargo fmt --package gideon -- --check
@@ -40,6 +39,9 @@ jobs:
       - name: Test
         working-directory: apps/camelot-vps-hub
         run: cargo test --locked -p gideon
+      - name: Clippy
+        working-directory: apps/camelot-vps-hub
+        run: cargo clippy --locked -p gideon --all-targets -- -D warnings
       - name: Contracts
         run: jq empty contracts/gideon-verdict.schema.json contracts/arthur-resolution.schema.json
 
