@@ -1,8 +1,8 @@
 # Native engine
 
 Runs a small language model on your own computer: [llama.cpp](https://github.com/ggml-org/llama.cpp)
-in C++, on the GPU through Vulkan. Bifrost sends it chat, classify and extract
-requests, and uses 9router when it is off.
+in C++, on the GPU through Vulkan. Bifrost sends it chat, classify, extract,
+summarize and plan requests, and uses 9router when it is off.
 
 | Fixed by hash | Version |
 | --- | --- |
