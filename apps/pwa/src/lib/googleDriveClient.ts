@@ -1,9 +1,9 @@
 /**
  * Google Drive API Client & Service Utility
- * Initialized with OAuth Client ID and credentials from firebase-applet-config.json
+ * Initialized with OAuth Client ID and credentials from the NEXT_PUBLIC_FIREBASE_* variables
  */
 
-import firebaseAppletConfig from '../../../../firebase-applet-config.json';
+import { firebaseConfig } from './firebaseClient';
 import {
   DRIVE_SCOPES,
   getDriveAccessToken,
@@ -42,7 +42,7 @@ export interface ListRecentRootFilesResult {
  * Retrieves the Google Drive OAuth configuration loaded from firebase-applet-config.json
  */
 export function getGoogleDriveClientConfig(): GoogleDriveConfig {
-  const { oAuthClientId, projectId, apiKey, authDomain } = firebaseAppletConfig;
+  const { oAuthClientId, projectId, apiKey, authDomain } = firebaseConfig;
 
   if (!oAuthClientId) {
     console.warn(
@@ -255,7 +255,7 @@ export async function listRecentRootTextAndMarkdownFiles(
   accessToken?: string,
   pageSize = 25,
 ): Promise<ListRecentRootFilesResult> {
-  const token = accessToken || getDriveAccessToken();
+  const token = accessToken || getDriveAccessToken() || undefined;
   const [textResult, mdResult] = await Promise.all([
     listRecentRootFiles(token, { pageSize, categoryFilter: 'text' }),
     listRecentRootFiles(token, { pageSize, categoryFilter: 'markdown' }),

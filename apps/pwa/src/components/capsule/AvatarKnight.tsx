@@ -76,7 +76,7 @@ export function AvatarKnight() {
         <div className="mt-4 flex flex-wrap items-center justify-center gap-3">
           <button
             type="button"
-            onClick={openConfig}
+            onClick={() => openConfig()}
             className="flex items-center gap-2 rounded-xl border border-[#FFD700] bg-[#FFD700]/15 px-4 py-2 text-xs font-bold uppercase tracking-[0.15em] text-[#FFD700] shadow-[0_0_15px_rgba(255,215,0,0.2)] transition-all hover:bg-[#FFD700]/25 hover:scale-105"
           >
             <span>⚙️</span>

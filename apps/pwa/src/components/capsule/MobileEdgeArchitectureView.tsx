@@ -14,7 +14,8 @@ import { HardwareAndEmbeddingModal } from '../gateway/HardwareAndEmbeddingModal'
 export function MobileEdgeArchitectureView() {
   const { activeTenant, activeCartridge, isKnightSwitchAllowed, setShowAvatarKnightScreen } =
     useTenant();
-  const { connected, isReconnecting, reconnectNow, latencyMs } = useBifrost();
+  const { connected, isReconnecting, reconnectNow, state } = useBifrost();
+  const latencyMs = state?.lastLatencyMs ?? null;
   const { listening, speaking, toggleListening, input, setInput, dispatch } = useLakishaVoice();
   const { openMacroModal, activeMacros = [] } = useMacros();
   const hw = useHardwareCompatibility();
@@ -43,7 +44,9 @@ export function MobileEdgeArchitectureView() {
               />
               <span className="text-white/60">
                 {connected
-                  ? `Bifröst (${latencyMs || 12}ms)`
+                  ? latencyMs === null
+                    ? 'Bifröst'
+                    : `Bifröst (${latencyMs}ms)`
                   : isReconnecting
                     ? 'Reconnecting...'
                     : 'Offline Enclave'}
@@ -370,7 +373,7 @@ export function MobileEdgeArchitectureView() {
             setShowAvatarKnightScreen(true);
           } else if (tab === 'cinematic') {
             setActiveTab('tactical');
-          } else if (tab === 'dashboard' || tab === 'hardware') {
+          } else if (tab === 'dashboard') {
             setActiveTab('hardware');
           }
         }}
