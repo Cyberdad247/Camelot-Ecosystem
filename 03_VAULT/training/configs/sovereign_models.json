@@ -59,7 +59,7 @@
       "inference_scope": "bifrost_hub",
       "bifrost_route": "/bifrost/models/deepseek-flash",
       "bifrost_endpoint": "http://127.0.0.1:8000/v1",
-      "notes": "VPS Bifrost hub vLLM endpoint; not a local control-plane model"
+      "notes": "Too big for the hub. Needs a rented multi-GPU server; set VLLM_BASE_URL to its address"
     },
     "deepseek-ai/DeepSeek-V4.1-Flash": {
       "backend": "vllm",
@@ -68,7 +68,7 @@
       "inference_scope": "bifrost_hub",
       "bifrost_route": "/bifrost/models/deepseek-flash",
       "bifrost_endpoint": "http://127.0.0.1:8000/v1",
-      "notes": "Full identifier for the VPS Bifrost hub vLLM service"
+      "notes": "Full identifier for deepseek-flash; too big for the hub"
     }
   }
 }

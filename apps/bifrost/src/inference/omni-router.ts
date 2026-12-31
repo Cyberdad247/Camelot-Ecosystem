@@ -7,6 +7,7 @@ import type {
   RegistrySnapshot,
   SelectedRoute,
 } from './contracts';
+import { type LlamaServer, registerLlamaServer } from './llama-server-adapter';
 import { ModelRegistry } from './model-registry';
 import {
   type NineRouterAdapter,
@@ -27,7 +28,7 @@ export interface OmniRouterOptions {
   registry: ModelRegistry;
   adapters: ProviderAdapter[];
   policy?: SentinelPolicyBundle;
-  /** TTL in ms for cached healthy adapter probes (avoids serial hot-path RTTs). */
+  /** TTL in ms for cached adapter probes (avoids serial hot-path RTTs). */
   healthCacheTtlMs?: number;
   /** Clock override for deterministic testing. */
   now?: () => number;
@@ -94,11 +95,8 @@ export class OmniRouter {
       checkedAt: report.checkedAt,
       queueDepth: report.queueDepth,
     });
-    if (report.api === 'pass' && report.status !== 'unhealthy') {
-      this.healthCache.set(adapterKey, { report, cachedAt: now });
-    } else {
-      this.healthCache.delete(adapterKey);
-    }
+    // Failures are cached too, so an offline provider costs one probe per TTL, not one per request.
+    this.healthCache.set(adapterKey, { report, cachedAt: now });
     return report;
   }
 
@@ -268,6 +266,8 @@ export function registerNineRouter(
 export interface DefaultOmniRouterOptions {
   registry?: ModelRegistry;
   nineRouterAdapter?: NineRouterAdapter;
+  /** Local model server. Registered first, so local aliases prefer it over 9router. */
+  llamaServer?: LlamaServer;
   extraAdapters?: ProviderAdapter[];
   policy?: SentinelPolicyBundle;
   healthCacheTtlMs?: number;
@@ -282,11 +282,13 @@ export interface DefaultOmniRouterOptions {
 export function createDefaultOmniRouter(options: DefaultOmniRouterOptions = {}): OmniRouter {
   const registry = options.registry ?? new ModelRegistry();
   const nineRouter = options.nineRouterAdapter ?? createEnvironmentNineRouterAdapter();
+  if (options.llamaServer) registerLlamaServer(registry, options.llamaServer);
   registerNineRouter(registry, nineRouter);
+  const local = options.llamaServer ? [options.llamaServer.adapter] : [];
 
   return new OmniRouter({
     registry,
-    adapters: [nineRouter, ...(options.extraAdapters ?? [])],
+    adapters: [...local, nineRouter, ...(options.extraAdapters ?? [])],
     policy: options.policy,
     healthCacheTtlMs: options.healthCacheTtlMs,
     now: options.now,

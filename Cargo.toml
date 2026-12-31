@@ -35,6 +35,7 @@ members = [
     "crates/camelot-web-sanitize",
     "crates/camelot-tinyfish",
     "crates/camelot-research-agency",
+    "crates/camelot-native-engine",
     "crates/camelot-node-diagnostic",
     "crates/camelot-reforge",
     "crates/camelot-edge-mcp",

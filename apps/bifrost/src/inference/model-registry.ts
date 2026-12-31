@@ -51,6 +51,7 @@ export class ModelRegistry {
     return structuredClone(alias);
   }
 
+  /** Nodes that could serve an alias. Health is the router's check, so a node can recover. */
   resolveCandidates(
     aliasName: string,
     providerAllowed?: ProviderId[],
@@ -67,7 +68,6 @@ export class ModelRegistry {
       if (!manifest || !['admitted', 'active', 'canary'].includes(manifest.status)) continue;
       for (const node of this.nodes.values()) {
         if (node.role !== 'inference' || node.status !== 'active') continue;
-        if (node.health.status === 'unhealthy' || node.health.api === 'fail') continue;
         if (!node.modelIds.includes(manifest.modelId)) continue;
         if (target.provider && node.provider !== target.provider) continue;
         if (providerAllowed && !providerAllowed.includes(node.provider)) continue;

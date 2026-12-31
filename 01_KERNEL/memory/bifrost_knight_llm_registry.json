@@ -127,7 +127,8 @@
       "inference_scope": "bifrost_hub",
       "bifrost_route": "/bifrost/models/deepseek-flash",
       "cloudbrain_uuid": "876f30c4-efce-415d-8098-cad500de159c",
-      "endpoint": "http://127.0.0.1:8000/v1"
+      "endpoint": "http://127.0.0.1:8000/v1",
+      "notes": "Too big for the hub. Needs a rented multi-GPU server"
     }
   ]
 }
