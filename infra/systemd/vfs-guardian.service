@@ -16,6 +16,8 @@ Environment=CAMELOT_VFS_PORT=3003
 Environment=CAMELOT_VFS_SIGNING_KEY=/var/lib/camelot/vfs-guardian/attestation-ed25519.key
 Environment=CAMELOT_SENTINEL_ISSUER=camelot-sentinel
 Environment=CAMELOT_AUTHORITY_EPOCH=1
+# Set CAMELOT_SENTINEL_PUBLIC_KEY in this file, using the value Sentinel logs at
+# startup. Without it the guardian runs but refuses every request.
 EnvironmentFile=-/etc/camelot/vfs-guardian.env
 Restart=on-failure
 RestartSec=3

@@ -72,6 +72,17 @@ pub fn verify_detached_hex(
         .map_err(|error| format!("Ed25519 signature verification failed: {error}"))
 }
 
+/// Rejects keys that are malformed or so weak that anyone could sign for them,
+/// such as a placeholder of all zeros.
+pub fn check_public_key_hex(value: &str) -> Result<(), String> {
+    let key = VerifyingKey::from_bytes(&decode_hex_32(value)?)
+        .map_err(|error| format!("invalid Ed25519 public key: {error}"))?;
+    if key.is_weak() {
+        return Err("Ed25519 public key is too weak to trust".into());
+    }
+    Ok(())
+}
+
 pub fn hash_payload(payload: &str) -> String {
     let mut hasher = Sha256::new();
     hasher.update(payload);
