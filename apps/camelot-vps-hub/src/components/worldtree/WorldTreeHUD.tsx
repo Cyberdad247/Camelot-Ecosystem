@@ -114,6 +114,8 @@ export const WorldTreeHUD: React.FC<WorldTreeHUDProps> = ({ onOpenModal, classNa
     // Opt-in off => the stage stays 2D-only: reconcile any stale 3D mode.
     if (!enable3D) {
       setMode('2D');
+      setMorphProgress(0);
+      setIsAutoMorphing(false);
     }
 
     const c2d = container2DRef.current;
@@ -211,7 +213,7 @@ export const WorldTreeHUD: React.FC<WorldTreeHUDProps> = ({ onOpenModal, classNa
 
   // 5. Auto-Morphing Sinusoidal Loop
   useEffect(() => {
-    if (!isAutoMorphing) return;
+    if (!enable3D || !isAutoMorphing) return;
     let animId: number;
     let t = 0;
     const loop = () => {
@@ -222,7 +224,7 @@ export const WorldTreeHUD: React.FC<WorldTreeHUDProps> = ({ onOpenModal, classNa
     };
     animId = requestAnimationFrame(loop);
     return () => cancelAnimationFrame(animId);
-  }, [isAutoMorphing]);
+  }, [isAutoMorphing, enable3D]);
 
   // 6. Search Filter Propagation
   useEffect(() => {
@@ -279,6 +281,7 @@ export const WorldTreeHUD: React.FC<WorldTreeHUDProps> = ({ onOpenModal, classNa
         e.preventDefault();
         toggleMode();
       } else if (e.key === 'm' || e.key === 'M') {
+        if (!enable3D) return;
         e.preventDefault();
         setIsAutoMorphing((prev) => !prev);
       } else if (e.key === 'Escape') {
@@ -289,7 +292,7 @@ export const WorldTreeHUD: React.FC<WorldTreeHUDProps> = ({ onOpenModal, classNa
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [mode]);
+  }, [mode, enable3D]);
 
   // Dismiss context menu on window click
   useEffect(() => {
@@ -434,18 +437,20 @@ export const WorldTreeHUD: React.FC<WorldTreeHUDProps> = ({ onOpenModal, classNa
           )}
 
           {/* Auto-Morph Sinusoidal Scrubber */}
-          <button
-            onClick={() => setIsAutoMorphing((prev) => !prev)}
-            className={`px-2.5 py-1 rounded-xl text-[10px] font-mono border flex items-center gap-1.5 transition-all ${
-              isAutoMorphing
-                ? 'bg-[#D4AF37]/20 border-[#D4AF37] text-[#D4AF37] animate-pulse'
-                : 'bg-black/50 border-slate-700 text-slate-400 hover:text-white'
-            }`}
-            title="Continuous Sinusoidal Morphing Loop [Key 'M']"
-          >
-            {isAutoMorphing ? <Pause className="w-3 h-3" /> : <Play className="w-3 h-3" />}
-            <span>Auto-Morph</span>
-          </button>
+          {enable3D && (
+            <button
+              onClick={() => setIsAutoMorphing((prev) => !prev)}
+              className={`px-2.5 py-1 rounded-xl text-[10px] font-mono border flex items-center gap-1.5 transition-all ${
+                isAutoMorphing
+                  ? 'bg-[#D4AF37]/20 border-[#D4AF37] text-[#D4AF37] animate-pulse'
+                  : 'bg-black/50 border-slate-700 text-slate-400 hover:text-white'
+              }`}
+              title="Continuous Sinusoidal Morphing Loop [Key 'M']"
+            >
+              {isAutoMorphing ? <Pause className="w-3 h-3" /> : <Play className="w-3 h-3" />}
+              <span>Auto-Morph</span>
+            </button>
+          )}
         </div>
 
         {/* Center: Continuous Dimension Slider */}

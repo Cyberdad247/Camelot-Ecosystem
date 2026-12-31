@@ -1,6 +1,7 @@
 'use client';
 
-import { WorldTree } from '@camelot/worldtree';
+import { WebGLOptInView } from '@/components/worldtree/WebGLOptInView';
+import { WorldTree, shouldEnableWebGLDepth } from '@camelot/worldtree';
 import type { GraphTransport, WorldTreeGraphData } from '@camelot/worldtree';
 import '@camelot/worldtree/tokens.css';
 import '@camelot/worldtree/worldtree.css';
@@ -61,9 +62,15 @@ const staticTransport: GraphTransport = {
   async fetchGraph() {
     return STATIC_GRAPH;
   },
+  // P3 lane consumed: no live Forge substrate yet, so metrics stay NOT WIRED.
+  async fetchForgeMetrics() {
+    return { metrics: [] };
+  },
 };
 
 export default function WorldTreePage() {
+  const enableWebGLDepth = shouldEnableWebGLDepth(STATIC_GRAPH.nodes.length);
+
   return (
     <main>
       <WorldTree
@@ -71,6 +78,11 @@ export default function WorldTreePage() {
         initialChapterId="overture"
         vitals={{ source: 'unavailable' }}
       />
+      {enableWebGLDepth && (
+        <div className="h-[480px] border-t border-[#D4AF37]/30">
+          <WebGLOptInView nodes={STATIC_GRAPH.nodes} enable />
+        </div>
+      )}
     </main>
   );
 }
