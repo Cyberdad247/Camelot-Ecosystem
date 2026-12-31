@@ -4,10 +4,7 @@ import { z } from 'zod';
 import { sha256Hex } from './chain';
 import type { HubTrust } from './hub-trust';
 import type { RegisteredManifest } from './manifests';
-import { signedText, verifyEd25519 } from './signed';
-
-const MAX_AGE_MS = 15 * 60_000;
-const CLOCK_SKEW_MS = 60_000;
+import { isRecent, signedText, verifyEd25519 } from './signed';
 
 const AttestationSchema = z
   .object({
@@ -38,14 +35,14 @@ function isWriteOf(attestation: VfsAttestation, contentHash: string): boolean {
   return attestation.operation_hash === sha256Hex(operation);
 }
 
-/** Throws unless the VFS guardian recently allowed this task to write exactly
- * the diff named in the manifest. */
+/** Returns the attestation's id. Throws unless the VFS guardian recently allowed
+ * this task to write exactly the diff named in the manifest. */
 export function checkAttestation(
   trust: HubTrust,
   { manifest, vfsAttestation }: RegisteredManifest,
   epoch: number,
   now: Date,
-): void {
+): string {
   if (!vfsAttestation) throw new Error('no attestation was offered');
   const parsed = AttestationSchema.safeParse(vfsAttestation);
   if (!parsed.success) throw new Error('the attestation is not in the vfs-attestation/2 format');
@@ -67,6 +64,6 @@ export function checkAttestation(
     throw new Error('the attestation does not cover writing this diff');
   }
   if (attestation.epoch !== epoch) throw new Error('the attestation is from another epoch');
-  const age = now.getTime() - Date.parse(attestation.timestamp);
-  if (!(age >= -CLOCK_SKEW_MS && age <= MAX_AGE_MS)) throw new Error('the attestation is too old');
+  if (!isRecent(attestation.timestamp, now)) throw new Error('the attestation is too old');
+  return attestation.attestation_id;
 }

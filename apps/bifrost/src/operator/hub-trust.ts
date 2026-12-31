@@ -9,6 +9,8 @@ export interface HubTrust {
   receiptUrl: string;
   receiptKey: string;
   vfsKey: string;
+  /** Approvals stay off while this is missing. */
+  gideonKey: string | undefined;
   currentEpoch: () => Promise<number>;
 }
 
@@ -49,6 +51,9 @@ export function hubTrustFrom(env: Env): HubTrust {
     receiptUrl: url.href.replace(/\/+$/, ''),
     receiptKey: publicKey(env, 'CAMELOT_RECEIPT_PUBLIC_KEY'),
     vfsKey: publicKey(env, 'CAMELOT_VFS_PUBLIC_KEY'),
+    gideonKey: env.CAMELOT_GIDEON_PUBLIC_KEY?.trim()
+      ? publicKey(env, 'CAMELOT_GIDEON_PUBLIC_KEY')
+      : undefined,
     currentEpoch: epochSource(env),
   };
 }

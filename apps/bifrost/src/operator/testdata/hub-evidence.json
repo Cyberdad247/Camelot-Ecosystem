@@ -1,14 +1,15 @@
 {
   "comment": "Signed by the real Camelot-VPS services in a test run. Holds public keys only.",
   "keys": {
-    "receipt": "0ccb47a11c72b492af00c6c96f233df969adcc076b4d9b2c4141e851daef4e06",
-    "vfs": "1254b4e7da944ace212aad4408fb06101a7095f9578c968ab5a7368b86a4b3b4",
+    "receipt": "534f00ad9b59bcf804f8378a11b137ff7a2e3036dad4b10466daa60dee6c192b",
+    "vfs": "1aa6461bfb704ce375784ae2adb583352d898cdbe7fe51953ea7cd4c04a2afd6",
+    "gideon": "9c7177f36df7ea552bd6507b00025ef9161b8025c1ac2c9798e2a6def20af5fa",
     "epoch": "f30b39be4fd0656fba4ed2189c5548dcbef917d008b9d044920cc314813a64b8"
   },
   "manifest": {
     "schemaVersion": "effect-manifest/1",
     "manifestId": "eff_live",
-    "taskId": "aef1eecb-31db-454b-805f-6b163eddf9e8",
+    "taskId": "7ce409ff-7415-40b5-a9ff-f3b3cee22330",
     "correlationId": "cor_live",
     "kind": "worktree.patch.promote",
     "baseRevision": "b",
@@ -17,63 +18,129 @@
     "allowedPaths": ["apps/**"],
     "requiredEvidence": ["receipt://vfs/no-escape/1"],
     "policyClass": "engineering.write",
-    "expiresAt": "2026-12-31T02:36:02.041Z",
-    "oneTimeNonce": "f912b038-c996-4819-813a-5a78a0148b5e",
+    "expiresAt": "2026-12-31T02:55:35.694Z",
+    "oneTimeNonce": "70d01b6e-db45-4c1b-aadf-b3675aed9886",
     "effectClass": "workspace.patch",
     "declaredRiskTier": "T2",
     "declarationHash": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
   },
-  "manifestHash": "sha256:227a2b1224a0f379465ab4790810968715821bfa94bbaa610a0edc0b1c01e5ef",
+  "manifestHash": "sha256:b1b32474e21a498708c15d282a3f380f613bad184a6ce2ea38b91f61f2ed3cdd",
   "receipt": {
     "schemaVersion": "receipt/2",
-    "receiptId": "47842e06-2963-438d-abc3-f7e19d29b9f4",
+    "receiptId": "ce3f2c4d-0873-4d8b-acc5-2d16bda31edf",
     "sequence": 0,
-    "timestamp": "2026-12-31T02:26:02.143173748Z",
+    "timestamp": "2026-12-31T02:45:35.786493709Z",
     "tenantId": "t",
-    "workspaceId": "aef1eecb-31db-454b-805f-6b163eddf9e8",
+    "workspaceId": "7ce409ff-7415-40b5-a9ff-f3b3cee22330",
     "missionId": "m \"q\" é",
-    "taskId": "aef1eecb-31db-454b-805f-6b163eddf9e8",
+    "taskId": "7ce409ff-7415-40b5-a9ff-f3b3cee22330",
     "actorId": "sir_codex",
     "actionType": "vfs/no-escape/1",
-    "resourceUri": "vfs://aef1eecb-31db-454b-805f-6b163eddf9e8/x",
-    "manifestHash": "sha256:227a2b1224a0f379465ab4790810968715821bfa94bbaa610a0edc0b1c01e5ef",
+    "resourceUri": "vfs://7ce409ff-7415-40b5-a9ff-f3b3cee22330/x",
+    "manifestHash": "sha256:b1b32474e21a498708c15d282a3f380f613bad184a6ce2ea38b91f61f2ed3cdd",
     "capabilityLeaseId": null,
     "approvalId": null,
-    "vfsAttestationId": "598dbaf4-359a-452e-8087-616d0f088c44",
+    "vfsAttestationId": "30899b1f-57dd-4c36-a1ce-1c90f22d31df",
     "gideonVerdictId": null,
     "arthurResolutionId": null,
     "resultHash": "sha256:a0d363c9fe322b179dd395d886a76e02b6493d3d416956584e638d2dbf31c37d",
     "authorityEpoch": 4,
     "parentReceiptHash": null,
-    "receiptHash": "sha256:2fde597926da81b555740854a049041e5c8839aa09d9c40a58019c57312eef77",
-    "signerPublicKey": "0ccb47a11c72b492af00c6c96f233df969adcc076b4d9b2c4141e851daef4e06",
-    "signature": "ed25519:1ffca486025a3c714566d75386dcdd548f36c78a7dabc6aec15d903417d1cf48eeab11f28177f4fd630c5cd6b9cc447799255665a0bb4bb6197146cd0f1d2105"
+    "receiptHash": "sha256:9fdb4ebe92f5e6dd60e25672e93fb3af94b370d61dbb1eb48cb3b9b0bcb4b0a1",
+    "signerPublicKey": "534f00ad9b59bcf804f8378a11b137ff7a2e3036dad4b10466daa60dee6c192b",
+    "signature": "ed25519:b4a95a3cd8c2acf907e9a4ba4046cc08c3019eaa75ff7a38289dc719c6a1339917480bd47c4ea7e04c63334da7a6e33a17d46b7167d2f67c81af91a108dd1c05"
   },
   "attestation": {
     "schema_version": "vfs-attestation/2",
-    "attestation_id": "598dbaf4-359a-452e-8087-616d0f088c44",
-    "workspace_id": "aef1eecb-31db-454b-805f-6b163eddf9e8",
-    "lease_id": "05acafda-10a5-444c-bb88-1198a1ef00b7",
+    "attestation_id": "30899b1f-57dd-4c36-a1ce-1c90f22d31df",
+    "workspace_id": "7ce409ff-7415-40b5-a9ff-f3b3cee22330",
+    "lease_id": "c5f1556c-8081-4880-abdb-b2637c512844",
     "epoch": 4,
-    "resource_uri": "vfs://aef1eecb-31db-454b-805f-6b163eddf9e8/worktree/change-é.patch",
+    "resource_uri": "vfs://7ce409ff-7415-40b5-a9ff-f3b3cee22330/worktree/change-é.patch",
     "operation_hash": "sha256:f0580bd9b49b209de787737b1b3cbdab71e4d455283f5ca8ef62d5ebb7a30c9b",
     "content_hash": "sha256:a0d363c9fe322b179dd395d886a76e02b6493d3d416956584e638d2dbf31c37d",
-    "timestamp": "2026-12-31T02:26:02.113317360Z",
-    "signer_public_key": "1254b4e7da944ace212aad4408fb06101a7095f9578c968ab5a7368b86a4b3b4",
-    "vfs_signature": "69e19501ac47da85f49d89ee713cfa252b4467d092f106a78c3d3addf985f676b382fd86367aecc8843fa00a9fbf02596c72ba967eb3e3f2d800014330c5fa02"
+    "timestamp": "2026-12-31T02:45:35.754426388Z",
+    "signer_public_key": "1aa6461bfb704ce375784ae2adb583352d898cdbe7fe51953ea7cd4c04a2afd6",
+    "vfs_signature": "d7a7aabd98121a7cf37d1f9009cab9678ad9cb8886084924544bd6178fb464841be73b33903909d601c87653238d94fe86d7c7f00c17e8a7a16825fd60fd5a07"
   },
   "readAttestation": {
     "schema_version": "vfs-attestation/2",
-    "attestation_id": "f90ffc32-15e0-4053-acec-a5ea72c30d91",
-    "workspace_id": "aef1eecb-31db-454b-805f-6b163eddf9e8",
-    "lease_id": "05acafda-10a5-444c-bb88-1198a1ef00b7",
+    "attestation_id": "df7d469f-e5df-420c-aa0a-c7ba4b7d6fa1",
+    "workspace_id": "7ce409ff-7415-40b5-a9ff-f3b3cee22330",
+    "lease_id": "c5f1556c-8081-4880-abdb-b2637c512844",
     "epoch": 4,
-    "resource_uri": "vfs://aef1eecb-31db-454b-805f-6b163eddf9e8/worktree/change-é.patch",
+    "resource_uri": "vfs://7ce409ff-7415-40b5-a9ff-f3b3cee22330/worktree/change-é.patch",
     "operation_hash": "sha256:3e10eb2577a3ec479bf09e910a5b0b18136376af6eddfd257f8215d5c1509d1f",
     "content_hash": "sha256:a0d363c9fe322b179dd395d886a76e02b6493d3d416956584e638d2dbf31c37d",
-    "timestamp": "2026-12-31T02:26:02.131980273Z",
-    "signer_public_key": "1254b4e7da944ace212aad4408fb06101a7095f9578c968ab5a7368b86a4b3b4",
-    "vfs_signature": "2132c40b7af54116e74fefbf51f7dd0ae94e733fdce699542d90b19abc078fb9a1e993329d4ac86ae9766c2f749495ad4594bc49f8705d25abe2b8cd31d0c00d"
+    "timestamp": "2026-12-31T02:45:35.774346849Z",
+    "signer_public_key": "1aa6461bfb704ce375784ae2adb583352d898cdbe7fe51953ea7cd4c04a2afd6",
+    "vfs_signature": "809b144e5e42319b4d8dca98f9fe55ab16e50a1ffb145f86627ce8d8263cef0cba6d10d1c19bcb9088901e5ca13625dc82ae9049f825554dcad7ff3bf0a4f204"
+  },
+  "gideon": {
+    "verdict": {
+      "schemaVersion": "gideon-verdict/1",
+      "verdictId": "bb007ae2-9964-4fa5-8db7-5dd4219788cc",
+      "timestamp": "2026-12-31T02:45:36.010431535Z",
+      "tenantId": "t",
+      "workspaceId": "7ce409ff-7415-40b5-a9ff-f3b3cee22330",
+      "missionId": "m é",
+      "taskId": "7ce409ff-7415-40b5-a9ff-f3b3cee22330",
+      "manifestHash": "sha256:b1b32474e21a498708c15d282a3f380f613bad184a6ce2ea38b91f61f2ed3cdd",
+      "resultHash": "sha256:a0d363c9fe322b179dd395d886a76e02b6493d3d416956584e638d2dbf31c37d",
+      "vfsAttestationId": "30899b1f-57dd-4c36-a1ce-1c90f22d31df",
+      "authorityEpoch": 4,
+      "verdict": "PASS",
+      "reason": "all supplied required checks passed under the current authority epoch",
+      "evidenceHash": "sha256:3312a46e85706cd2e6dfc29d95447420a39e8ff86e6e236836a655abdcbea41e",
+      "verificationMode": "evidence-gate",
+      "formalProof": false,
+      "signerPublicKey": "9c7177f36df7ea552bd6507b00025ef9161b8025c1ac2c9798e2a6def20af5fa",
+      "signature": "ed25519:d9c33dc150d1d06d884a7548b3961fab186c18db77a6baaa2ef137d85e6a95f3fdef413fe3be0a3198842fbb7c660a6963355e06b04f95a114100bcc146fec07"
+    },
+    "checks": [
+      {
+        "name": "receipt://vfs/no-escape/1",
+        "passed": true,
+        "required": true,
+        "evidenceHash": "sha256:a0d363c9fe322b179dd395d886a76e02b6493d3d416956584e638d2dbf31c37d"
+      },
+      {
+        "name": "lint \"é\"",
+        "passed": true,
+        "required": false,
+        "evidenceHash": null
+      }
+    ]
+  },
+  "bareClaims": {
+    "verdict": {
+      "schemaVersion": "gideon-verdict/1",
+      "verdictId": "d5d39c8b-b697-41c6-befa-a420779d0013",
+      "timestamp": "2026-12-31T02:45:37.453287069Z",
+      "tenantId": "t",
+      "workspaceId": "7ce409ff-7415-40b5-a9ff-f3b3cee22330",
+      "missionId": "m é",
+      "taskId": "7ce409ff-7415-40b5-a9ff-f3b3cee22330",
+      "manifestHash": "sha256:b1b32474e21a498708c15d282a3f380f613bad184a6ce2ea38b91f61f2ed3cdd",
+      "resultHash": "sha256:a0d363c9fe322b179dd395d886a76e02b6493d3d416956584e638d2dbf31c37d",
+      "vfsAttestationId": "30899b1f-57dd-4c36-a1ce-1c90f22d31df",
+      "authorityEpoch": 4,
+      "verdict": "PASS",
+      "reason": "all supplied required checks passed under the current authority epoch",
+      "evidenceHash": "sha256:282490d48e116b04c67e333a7ffb6a86675e3ac4f4c7a7395b2a905e10651e33",
+      "verificationMode": "evidence-gate",
+      "formalProof": false,
+      "signerPublicKey": "9c7177f36df7ea552bd6507b00025ef9161b8025c1ac2c9798e2a6def20af5fa",
+      "signature": "ed25519:a13fa0f598caf715800fd830cf113efe12d3b8a95b6327475c694c6742a7bfe1f0e74ecbabb07d45303edde84c0e185403d72c7a02dc88ca549dd684f664ec0b"
+    },
+    "checks": [
+      {
+        "name": "trust me",
+        "passed": true,
+        "required": true,
+        "evidenceHash": null
+      }
+    ]
   },
   "epochCertificate": {
     "schemaVersion": "authority-epoch/1",

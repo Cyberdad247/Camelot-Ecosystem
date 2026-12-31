@@ -157,4 +157,34 @@ test.describe('operator console', () => {
     // Panels render real data; empty-state appears only for genuinely empty panels.
     await expect(page.getByText('No verified records yet.')).toBeVisible();
   });
+
+  test('opens the task named in the address, and ignores anything but a plain id', async ({
+    page,
+  }) => {
+    const asked: string[] = [];
+    await page.route(`${BFF_PREFIX}/tasks/**`, (route) => {
+      asked.push(new URL(route.request().url()).pathname);
+      return route.abort();
+    });
+    await page.goto('/console?task=task_real-1');
+    await expect.poll(() => asked).toContain('/v1/operator/tasks/task_real-1/snapshot');
+    asked.length = 0;
+    await page.goto('/console?task=..%2F..%2Fadmin');
+    await expect.poll(() => asked).toContain('/v1/operator/tasks/task_01J/snapshot');
+    expect(asked.join()).not.toContain('admin');
+  });
+
+  for (const [state, message] of [
+    ['NO_PENDING_CHANGE', 'Nothing is waiting for approval'],
+    ['APPROVED', 'This change was approved'],
+    ['DENIED', 'This change was denied'],
+    ['EXPIRED', 'This change expired'],
+  ]) {
+    test(`${state} offers no decision`, async ({ page }) => {
+      await interceptSnapshot(page, snapshotPayload({ approval: { state } }));
+      await page.goto('/console');
+      await expect(page.getByText(message)).toBeVisible();
+      await expect(page.getByRole('button', { name: 'Approve' })).toHaveCount(0);
+    });
+  }
 });

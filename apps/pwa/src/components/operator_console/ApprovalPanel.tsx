@@ -8,6 +8,14 @@ import type { EffectManifest } from '../../lib/operator_console/schemas';
 import { ApprovalConfirmationDialog } from './ApprovalConfirmationDialog';
 import { EffectManifestDialog } from './EffectManifestDialog';
 
+/** States with nothing left to decide. */
+const SETTLED: Record<string, string> = {
+  NO_PENDING_CHANGE: 'Nothing is waiting for approval on this task.',
+  APPROVED: 'This change was approved.',
+  DENIED: 'This change was denied. No lease is active.',
+  EXPIRED: 'This change expired before it was decided.',
+};
+
 export function ApprovalPanel({
   approval,
   taskId,
@@ -82,6 +90,10 @@ export function ApprovalPanel({
         </p>
       </div>
     );
+  }
+
+  if (!outcome && SETTLED[state]) {
+    return <p className="text-xs text-white/60">{SETTLED[state]}</p>;
   }
 
   if (outcome?.status === 'APPROVED') {

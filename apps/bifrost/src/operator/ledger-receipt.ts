@@ -37,7 +37,7 @@ const ReceiptSchema = z
   })
   .strict();
 
-type LedgerReceipt = z.infer<typeof ReceiptSchema>;
+export type LedgerReceipt = z.infer<typeof ReceiptSchema>;
 const FIELD_ORDER = Object.keys(ReceiptSchema.shape);
 
 async function fetchReceipt(trust: HubTrust, receiptId: string): Promise<LedgerReceipt> {
@@ -72,7 +72,7 @@ export async function checkReceipt(
   entry: RegisteredManifest,
   ref: string,
   epoch: number,
-): Promise<void> {
+): Promise<LedgerReceipt> {
   const receiptId = entry.receiptIds.get(ref);
   if (!receiptId) throw new Error('no receipt was offered');
   const receipt = await fetchReceipt(trust, receiptId);
@@ -87,4 +87,5 @@ export async function checkReceipt(
     throw new Error('the receipt records a different kind of evidence');
   }
   if (receipt.authorityEpoch !== epoch) throw new Error('the receipt is from another epoch');
+  return receipt;
 }
