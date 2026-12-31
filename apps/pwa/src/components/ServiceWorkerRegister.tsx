@@ -10,7 +10,7 @@ export function ServiceWorkerRegister() {
       'serviceWorker' in navigator &&
       process.env.NODE_ENV === 'production'
     ) {
-      window.addEventListener('load', () => {
+      const register = () => {
         navigator.serviceWorker
           .register('/sw.js')
           .then((registration) => {
@@ -34,7 +34,10 @@ export function ServiceWorkerRegister() {
           .catch((error) => {
             console.error('[Sovereign SW] Registration failed:', error);
           });
-      });
+      };
+      // The page has often finished loading before this effect runs.
+      if (document.readyState === 'complete') register();
+      else window.addEventListener('load', register, { once: true });
     }
   }, []);
 

@@ -6,6 +6,7 @@ import dynamic from 'next/dynamic';
 import type { ReactNode } from 'react';
 import { LakeishaVideoHUD } from '../components/hud/LakeishaVideoHUD';
 import { BifrostProvider } from './BifrostContext';
+import { MacroProvider } from './MacroContext';
 
 const SpatialBackground = dynamic(
   () => import('../components/3d/SpatialBackground').then((mod) => mod.SpatialBackground),
@@ -18,11 +19,13 @@ const SpatialBackground = dynamic(
 export function KoARealmProvider({ children }: { children: ReactNode }) {
   return (
     <BifrostProvider>
-      <div className="relative min-h-screen bg-[#050505] text-white">
-        <SpatialBackground />
-        {children}
-        <LakeishaVideoHUD />
-      </div>
+      <MacroProvider>
+        <div className="relative min-h-screen bg-[#050505] text-white">
+          <SpatialBackground />
+          {children}
+          <LakeishaVideoHUD />
+        </div>
+      </MacroProvider>
     </BifrostProvider>
   );
 }

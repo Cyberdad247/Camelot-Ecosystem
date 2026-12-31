@@ -9,7 +9,10 @@ const __dirname = path.dirname(__filename);
 
 export default defineConfig({
   define: {
-    'process.env': {},
+    // Only the public settings; anything else would end up in the browser bundle.
+    'process.env': Object.fromEntries(
+      Object.entries(process.env).filter(([name]) => name.startsWith('NEXT_PUBLIC_')),
+    ),
   },
   plugins: [
     react(),
