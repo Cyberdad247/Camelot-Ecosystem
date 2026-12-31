@@ -52,6 +52,11 @@ export async function submitDecision(
     body: JSON.stringify({ decision, reason }),
   });
   if (res.status === 401) throw new OperatorApiError(401, 'operator session required');
+  // A refusal is an answer, so keep its reasons.
+  if (res.status === 403) {
+    const body = (await res.json().catch(() => ({}))) as { reasons?: string[] };
+    return { status: 'BLOCKED', manifestId, reasons: body.reasons ?? ['approval refused'] };
+  }
   if (!res.ok) throw new OperatorApiError(res.status, `decision failed: ${res.status}`);
   return (await res.json()) as DecisionResponse;
 }

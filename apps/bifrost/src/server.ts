@@ -27,6 +27,7 @@ import { routeOmniVoice } from './omniVoice';
 import { OperatorAccess } from './operator-auth';
 import { createOperatorBff } from './operator/bff';
 import { InMemoryEventStore } from './operator/receipts';
+import { currentGideonVerdict } from './operator/gideon';
 import { issueLease, verifyManifest } from './operator/sentinel';
 import { type RouteOutcome, route } from './router';
 import { SignatureError, verifyActionSignature, verifyWebhookSignature } from './security';
@@ -156,7 +157,7 @@ const operatorBff = createOperatorBff({
   issueLease,
   now: () => new Date(),
   requiredEvidencePresent: (ref: string) => ref.startsWith('receipt://'),
-  gideonVerdict: () => 'pass' as const,
+  gideonVerdict: currentGideonVerdict,
   vfsEvidenceOk: () => true,
   broadcastWs: (envelope) => {
     const msg = JSON.stringify({ type: 'OPERATOR_EVIDENCE', payload: envelope });
