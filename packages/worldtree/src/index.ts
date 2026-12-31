@@ -9,6 +9,8 @@ export {
 } from './chapters.js';
 export type { Chapter, ChapterId, LLevel, Stratum } from './chapters.js';
 
+export { WEBGL_MIN_NODE_COUNT, shouldEnableWebGLDepth } from './depth/optIn.js';
+
 export type {
   GraphTransport,
   NodeKind,
