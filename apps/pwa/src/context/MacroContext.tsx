@@ -4,8 +4,9 @@ import type React from 'react';
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { dispatchPlumberAction } from '../actions/propertyActions';
 import { DEFAULT_ENCLAVE_MACROS } from '../lib/defaultMacros';
+import { findMacro, isMacroApproved } from '../lib/macroMatch';
 import { speak } from '../lib/voice';
-import type { Macro, MacroExecutionLog } from '../types/macro';
+import type { Macro, MacroCategory, MacroExecutionLog } from '../types/macro';
 import { useBifrost } from './BifrostContext';
 
 const STORAGE_KEY = 'koa.macros.v1';
@@ -83,14 +84,6 @@ function dispatchKeyCombination(comboStr: string) {
       detail: { combo: comboStr, ctrlKey, altKey, shiftKey, metaKey, key: rawKey },
     }),
   );
-}
-
-function normalizeText(text: string): string {
-  return text
-    .toLowerCase()
-    .replace(/[.,/#!$%^&*;:{}=\-_`~()?'"]/g, '')
-    .replace(/\s+/g, ' ')
-    .trim();
 }
 
 export function MacroProvider({ children }: { children: React.ReactNode }) {
@@ -268,28 +261,10 @@ export function MacroProvider({ children }: { children: React.ReactNode }) {
   );
 
   // Match voice phrase against active macros
-  const matchMacro = useCallback((transcript: string): Macro | null => {
-    if (!transcript) return null;
-    const cleanInput = normalizeText(transcript);
-    if (!cleanInput) return null;
-
-    // Search active macros
-    const activeMacros = macrosRef.current.filter((m) => m.enabled);
-
-    // 1. Exact normalized phrase match
-    const exact = activeMacros.find((m) => normalizeText(m.phrase) === cleanInput);
-    if (exact) return exact;
-
-    // 2. Starts with / prefix match ("morning briefing please", "hey lakisha emergency lockdown")
-    const prefixOrContains = activeMacros.find((m) => {
-      const cleanPhrase = normalizeText(m.phrase);
-      if (cleanPhrase.length >= 4 && cleanInput.includes(cleanPhrase)) return true;
-      if (cleanInput.length >= 4 && cleanPhrase.includes(cleanInput)) return true;
-      return false;
-    });
-
-    return prefixOrContains || null;
-  }, []);
+  const matchMacro = useCallback(
+    (transcript: string): Macro | null => findMacro(macrosRef.current, transcript),
+    [],
+  );
 
   // Execute a macro step-by-step
   const executeMacro = useCallback(
@@ -318,6 +293,16 @@ export function MacroProvider({ children }: { children: React.ReactNode }) {
         timestamp: new Date().toISOString(),
         latencyMs: 0,
       };
+
+      if (!isMacroApproved(macro, (question) => window.confirm(question))) {
+        const refused: MacroExecutionLog = {
+          ...newLog,
+          status: 'failed',
+          details: 'Not approved. No steps ran.',
+        };
+        setExecutionLogs((prev) => [refused, ...prev.slice(0, 49)]);
+        return false;
+      }
 
       setExecutionLogs((prev) => [newLog, ...prev.slice(0, 49)]);
 

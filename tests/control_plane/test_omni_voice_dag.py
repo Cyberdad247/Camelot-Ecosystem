@@ -484,6 +484,16 @@ def test_module_self_test_reports_node_count(capsys) -> None:
 # ---------------------------------------------------------------------------
 
 
+def _rounded(value):
+    if isinstance(value, float):
+        return round(value, 12)
+    if isinstance(value, dict):
+        return {key: _rounded(item) for key, item in value.items()}
+    if isinstance(value, list):
+        return [_rounded(item) for item in value]
+    return value
+
+
 def test_parity_fixture_is_in_sync_with_this_generator() -> None:
     """The gateway's TypeScript port is pinned by a fixture generated from HERE.
 
@@ -497,7 +507,8 @@ def test_parity_fixture_is_in_sync_with_this_generator() -> None:
 
     checked_in = json.loads(fixture_path.read_text(encoding="utf-8"))
     regenerated = ovd.build_parity_fixture()
-    assert checked_in == regenerated, (
+    # The last digit of a softmax differs between Windows and Linux maths libraries.
+    assert _rounded(checked_in) == _rounded(regenerated), (
         "apps/bifrost/src/omniVoice.crystal.json is stale; regenerate it with "
         "`python -m control_plane.omni_voice_dag --write-vectors "
         "apps/bifrost/src/omniVoice.crystal.json`"

@@ -1,5 +1,8 @@
 name: Cloudbrain NotebookLM Integration Gate
 
+# Packages: cloudbrain-broker is not in this repo. sentinel is checked by
+# the "VPS Hub Workspace" job in vps-hub-convergence.yml.
+
 on:
   pull_request:
     paths:
@@ -31,13 +34,13 @@ jobs:
         with:
           components: rustfmt, clippy
       - name: Format
-        run: cargo fmt --check --package camelot-cloudbrain --package cloudbrain-broker --package sentinel
+        run: cargo fmt --check --package camelot-cloudbrain
       - name: Check
-        run: cargo check --package camelot-cloudbrain --package cloudbrain-broker --package sentinel
+        run: cargo check --package camelot-cloudbrain
       - name: Test
-        run: cargo test --package camelot-cloudbrain --package cloudbrain-broker --package sentinel
+        run: cargo test --package camelot-cloudbrain
       - name: Clippy
-        run: cargo clippy --package camelot-cloudbrain --package cloudbrain-broker --package sentinel --all-targets -- -D warnings
+        run: cargo clippy --package camelot-cloudbrain --all-targets -- -D warnings
       - name: Validate contracts and provider lock
         run: |
           jq empty contracts/actor.schema.json contracts/context-packet.schema.json infra/notebooklm-mcp/provider.lock.json

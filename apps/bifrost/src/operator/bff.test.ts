@@ -1,13 +1,14 @@
 // SPDX-License-Identifier: MIT
 
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import express from 'express';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { createOperatorBff, redactSensitive } from './bff';
-import { InMemoryEventStore } from './receipts';
-import { verifyManifest, issueLease } from './sentinel';
 import type { EffectManifest } from './contracts';
+import { currentGideonVerdict } from './gideon';
+import { InMemoryEventStore } from './receipts';
+import { issueLease, verifyManifest } from './sentinel';
 
 let server: Server;
 let base: string;
@@ -230,5 +231,84 @@ describe('operator BFF', () => {
     expect(secondText).toContain('receipt://vfs/attestation/123');
 
     controller.abort();
+  });
+});
+
+describe('operator BFF while Gideon is unavailable', () => {
+  let outage: Server;
+  let url: string;
+  let leases: string[];
+  const headers = { 'x-operator-token': 'test-token', 'content-type': 'application/json' };
+  const post = (path: string, body: unknown) =>
+    fetch(`${url}/v1/operator${path}`, { method: 'POST', headers, body: JSON.stringify(body) });
+
+  beforeAll(async () => {
+    vi.stubEnv('OPERATOR_SESSION_TOKEN', 'test-token');
+    vi.stubEnv('OPERATOR_FIXTURE_TASK', '');
+    leases = [];
+    const app = express();
+    app.use(express.json());
+    app.use(
+      '/v1/operator',
+      createOperatorBff({
+        store: new InMemoryEventStore(),
+        verifyManifest,
+        issueLease: (id) => {
+          leases.push(id);
+          return issueLease(id);
+        },
+        now: () => new Date(),
+        requiredEvidencePresent: () => true,
+        gideonVerdict: currentGideonVerdict,
+        vfsEvidenceOk: () => true,
+      }),
+    );
+    outage = app.listen(0);
+    await new Promise<void>((resolve) => outage.once('listening', () => resolve()));
+    url = `http://127.0.0.1:${(outage.address() as AddressInfo).port}`;
+  });
+
+  afterAll(async () => {
+    vi.unstubAllEnvs();
+    await new Promise<void>((resolve) => outage.close(() => resolve()));
+  });
+
+  it('refuses approval and issues no lease', async () => {
+    const res = await post('/effect-manifests/eff_1/decision', { decision: 'approve' });
+    expect(res.status).toBe(403);
+    expect(await res.json()).toEqual({ status: 'BLOCKED', reasons: ['gideon_verdict_not_pass'] });
+    expect(leases).toEqual([]);
+  });
+
+  it('still records a denial', async () => {
+    const res = await post('/effect-manifests/eff_1/decision', { decision: 'deny' });
+    expect(res.status).toBe(200);
+  });
+
+  it('shows the console that the audit is suspended', async () => {
+    const res = await fetch(`${url}/v1/operator/tasks/task_1/snapshot`, { headers });
+    const body = (await res.json()) as {
+      approval: { state: string };
+      diffs: Array<{ gideonVerdict: string }>;
+    };
+    expect(body.approval.state).toBe('AUDIT_SUSPENDED');
+    expect(body.diffs.map((d) => d.gideonVerdict)).toEqual(['unavailable']);
+  });
+
+  it('does not pass work on test results the caller reported', async () => {
+    const res = await post('/tasks/task_1/gideon/evaluate', {});
+    const body = (await res.json()) as {
+      verdict: string;
+      envelope: { payload: { passed: boolean } };
+    };
+    expect(body.verdict).toBe('unavailable');
+    expect(body.envelope.payload.passed).toBe(false);
+  });
+
+  it.each([
+    { kind: 'gideon.verdict', payload: { verdict: 'pass' } },
+    { kind: 'note', actorRole: 'gideon', payload: { verdict: 'pass' } },
+  ])('refuses evidence that claims to come from Gideon', async (evidence) => {
+    expect((await post('/tasks/task_1/evidence', evidence)).status).toBe(403);
   });
 });

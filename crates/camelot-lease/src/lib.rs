@@ -1,3 +1,7 @@
+mod authority;
+
+pub use authority::{LeaseAuthority, LeaseRefusal};
+
 use camelot_crypto::{verify_detached_hex, KeyPair};
 use chrono::{DateTime, Utc};
 use serde::{Deserialize, Serialize};
@@ -56,6 +60,10 @@ impl CapabilityLease {
     }
 
     pub fn resource_allows(&self, resource: &str) -> bool {
+        // "a/../b" would otherwise count as being inside "a".
+        if resource.split(['/', '\\']).any(|part| part == "..") {
+            return false;
+        }
         self.resource_bounds.iter().any(|bound| {
             if let Some(prefix) = bound.strip_suffix("/**") {
                 resource == prefix || resource.starts_with(&format!("{prefix}/"))
@@ -80,6 +88,9 @@ impl CapabilityLease {
         Ok(())
     }
 
+    /// Checks the lease against the key written inside it. That shows the lease
+    /// is intact, not who issued it. To decide whether to trust one, use
+    /// [`LeaseAuthority::check`].
     pub fn verify_signature(&self) -> Result<(), String> {
         let public_key = self
             .issuer_public_key
@@ -132,6 +143,7 @@ mod tests {
         let lease = lease();
         assert!(lease.resource_allows("shadow://abc/workspace/src/main.rs"));
         assert!(!lease.resource_allows("shadow://other/workspace/src/main.rs"));
+        assert!(!lease.resource_allows("shadow://abc/workspace/../secrets"));
     }
 
     #[test]

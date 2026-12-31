@@ -14,7 +14,7 @@ import {
   type TestRunResult,
 } from './contracts';
 import type { VerifyContext, VerifyResult } from './sentinel';
-import { verdictFor } from './gideon';
+import { GIDEON_UNAVAILABLE, verdictFor } from './gideon';
 import { FIXTURES, snapshotFor, type FixtureName } from './fixtures';
 
 // Keys are stored lowercase so the case-insensitive match (`k.toLowerCase()`)
@@ -85,6 +85,21 @@ function fixtureSnapshot(taskId: string): OperatorTaskSnapshot {
   return snapshotFor(taskId, fixture);
 }
 
+/** While Gideon is unavailable, tell the console so instead of offering an
+ * approval that would be refused (design: "Gideon unavailable"). Demo mode
+ * keeps its scripted states; it can never issue a lease. */
+function withGideonState(
+  snapshot: OperatorTaskSnapshot,
+  verdict: ReturnType<OperatorBffDeps['gideonVerdict']>,
+): OperatorTaskSnapshot {
+  if (verdict !== 'unavailable' || process.env.OPERATOR_FIXTURE_TASK) return snapshot;
+  return {
+    ...snapshot,
+    approval: { ...GIDEON_UNAVAILABLE },
+    diffs: snapshot.diffs.map((diff) => ({ ...diff, gideonVerdict: 'unavailable' as const })),
+  };
+}
+
 // ── Live Dispatch Pub-Sub Spine ──────────────────────────────────────────
 const subscribersByTask = new Map<string, Set<(envelope: EvidenceEnvelope) => void>>();
 
@@ -140,7 +155,9 @@ export function createOperatorBff(deps: OperatorBffDeps): Router {
   router.get('/tasks/:taskId/snapshot', (req, res) => {
     if (!authorize(req)) return auth(res);
     const taskId = req.params.taskId as string;
-    const snapshot = redactSensitive(fixtureSnapshot(taskId)) as OperatorTaskSnapshot;
+    const snapshot = redactSensitive(
+      withGideonState(fixtureSnapshot(taskId), deps.gideonVerdict()),
+    ) as OperatorTaskSnapshot;
     void deps.store.verifyChain(taskId);
     res.json(snapshot);
   });
@@ -155,7 +172,9 @@ export function createOperatorBff(deps: OperatorBffDeps): Router {
     res.flushHeaders();
 
     // 1. Initial full snapshot
-    const first = redactSensitive(fixtureSnapshot(taskId)) as OperatorTaskSnapshot;
+    const first = redactSensitive(
+      withGideonState(fixtureSnapshot(taskId), deps.gideonVerdict()),
+    ) as OperatorTaskSnapshot;
     res.write(
       `event: operator.evidence\ndata: ${JSON.stringify({ type: 'snapshot', payload: first })}\n\n`,
     );
@@ -184,6 +203,10 @@ export function createOperatorBff(deps: OperatorBffDeps): Router {
       return res.status(400).json({ error: 'INVALID_EVIDENCE_BODY', issues: parsed.error.issues });
     }
     const { kind, actorId, actorRole, payload, receiptRef, integrity } = parsed.data;
+    // A verdict has to come from Gideon, not from whoever holds the token.
+    if (actorRole === 'gideon' || kind.toLowerCase().startsWith('gideon.')) {
+      return res.status(403).json({ error: 'GIDEON_EVIDENCE_NOT_ACCEPTED' });
+    }
     const redactedPayload = redactSensitive(payload) as Record<string, unknown>;
     const eventId = `evt_${Date.now()}_${Math.random().toString(36).substring(2, 8)}`;
 
@@ -230,7 +253,10 @@ export function createOperatorBff(deps: OperatorBffDeps): Router {
       return res.status(400).json({ error: 'NO_DIFF_FOUND_FOR_EVALUATION' });
     }
 
-    const verdict = verdictFor(diff, testRuns);
+    // The caller supplies these test results, so on their own they prove nothing.
+    const verdict = verdictFor(diff, testRuns, {
+      unavailable: deps.gideonVerdict() === 'unavailable',
+    });
     const passed = verdict === 'pass';
     const eventId = `evt_gideon_${Date.now()}`;
 

@@ -198,6 +198,196 @@ export const BASE_KNIGHT_VOICE_PERSONAS: readonly KnightVoicePersona[] = [
       sampleRateHz: 22050,
     },
   },
+  {
+    knightId: 'SIR_BOB',
+    displayName: 'Sir BoB',
+    aliases: ['BOB', 'LISAS_CHAMBERLAIN'],
+    role: "Artisan Account Manager & Master LLM Harness (Lisa's Custom Keychains)",
+    style: {
+      voiceTone: 'warm, artisan, executive, zero-emoji',
+      speakingCadence: 'plain, unhurried, verified-only',
+      humorLevel: 'low',
+      directness: 'balanced',
+      formality: 'executive',
+    },
+    voice: {
+      voiceId: 'sir_bob_artisan_v1',
+      preferredLocalEngine: 'kokoro_onnx',
+      billSafe: true,
+      sampleRateHz: 24000,
+    },
+  },
+  {
+    knightId: 'SIR_BORIS',
+    displayName: 'Sir Boris',
+    aliases: ['BORIS', 'CRUCIBLE'],
+    role: 'Lead Architect, UI/UX & Anti-Slop Vanguard',
+    style: {
+      voiceTone: 'decisive, craft-obsessed, brutalist',
+      speakingCadence: 'direct structural critiques',
+      humorLevel: 'low',
+      directness: 'blunt',
+      formality: 'operator',
+    },
+    voice: {
+      voiceId: 'sir_boris_crucible_v1',
+      preferredLocalEngine: 'kokoro_onnx',
+      billSafe: true,
+      sampleRateHz: 24000,
+    },
+  },
+  {
+    knightId: 'SIR_CODEX',
+    displayName: 'Sir Codex',
+    aliases: ['CODEX', 'Z3_PROVER'],
+    role: 'Kinetic Implementer & Z3 Formal Verifier',
+    style: {
+      voiceTone: 'precise, deterministic, proof-oriented',
+      speakingCadence: 'compact verification logs',
+      humorLevel: 'none',
+      directness: 'blunt',
+      formality: 'operator',
+    },
+    voice: {
+      voiceId: 'sir_codex_z3_v1',
+      preferredLocalEngine: 'piper',
+      billSafe: true,
+      sampleRateHz: 22050,
+    },
+  },
+  {
+    knightId: 'LUKAS_OMEGA',
+    displayName: 'Lukas Ω',
+    aliases: ['LUKAS', 'REYA'],
+    role: 'L2 Kinetic Actuator & Bare-Metal Daemon Governor',
+    style: {
+      voiceTone: 'kinetic, bare-metal, sub-5ms',
+      speakingCadence: 'rapid operational telemetry',
+      humorLevel: 'low',
+      directness: 'blunt',
+      formality: 'operator',
+    },
+    voice: {
+      voiceId: 'lukas_kinetic_v1',
+      preferredLocalEngine: 'voxtral_realtime',
+      billSafe: true,
+      sampleRateHz: 24000,
+    },
+  },
+  {
+    knightId: 'JEV_OMEGA',
+    displayName: 'Jev Ω',
+    aliases: ['JEV', 'OFFLINE_CORE'],
+    role: 'Offline System-2 Orchestrator (1.58-bit Ternary Core)',
+    style: {
+      voiceTone: 'calm, offline-resilient, reflective',
+      speakingCadence: 'measured step-by-step reasoning',
+      humorLevel: 'low',
+      directness: 'balanced',
+      formality: 'operator',
+    },
+    voice: {
+      voiceId: 'jev_ternary_v1',
+      preferredLocalEngine: 'piper',
+      billSafe: true,
+      sampleRateHz: 22050,
+    },
+  },
+  {
+    knightId: 'LADY_MNEMOSYNE',
+    displayName: 'Lady Mnemosyne',
+    aliases: ['MNEMOSYNE', 'ARCH_LIBRARIAN'],
+    role: 'WorldTree Living Memory & 24D Leech Lattice Librarian',
+    style: {
+      voiceTone: 'clear, archival, associative',
+      speakingCadence: 'structured recall bursts',
+      humorLevel: 'none',
+      directness: 'balanced',
+      formality: 'executive',
+    },
+    voice: {
+      voiceId: 'mnemosyne_worldtree_v1',
+      preferredLocalEngine: 'kokoro_onnx',
+      billSafe: true,
+      sampleRateHz: 24000,
+    },
+  },
+  {
+    knightId: 'LADY_APIS',
+    displayName: 'Lady Apis',
+    aliases: ['APIS', 'FORAGER'],
+    role: 'Bio-Kinetic Swarm Conductor & BASHR Forager',
+    style: {
+      voiceTone: 'energetic, signal-focused, swarm-coordinated',
+      speakingCadence: 'brief forage digests',
+      humorLevel: 'low',
+      directness: 'balanced',
+      formality: 'operator',
+    },
+    voice: {
+      voiceId: 'apis_swarm_v1',
+      preferredLocalEngine: 'voxtral_realtime',
+      billSafe: true,
+      sampleRateHz: 24000,
+    },
+  },
+  {
+    knightId: 'LADY_AURELIA_OMEGA',
+    displayName: 'Lady Aurelia Ω',
+    aliases: ['AURELIA', 'LADY_AURELIA'],
+    role: 'Sovereign Olfactory Concierge & Artisan Alchemist (HeadArtworks.com)',
+    style: {
+      voiceTone: 'refined, sensory, bespoke luxury',
+      speakingCadence: 'poised editorial prose',
+      humorLevel: 'low',
+      directness: 'soft',
+      formality: 'executive',
+    },
+    voice: {
+      voiceId: 'aurelia_atelier_v1',
+      preferredLocalEngine: 'kokoro_onnx',
+      billSafe: true,
+      sampleRateHz: 24000,
+    },
+  },
+  {
+    knightId: 'SIR_LUCAS',
+    displayName: 'Sir Lucas',
+    aliases: ['LUCAS', 'TELEMETRY_HERALD'],
+    role: 'Herald of Telemetry & Visual Verification',
+    style: {
+      voiceTone: 'observant, diagnostic, factual',
+      speakingCadence: 'evidence-first status checks',
+      humorLevel: 'none',
+      directness: 'blunt',
+      formality: 'operator',
+    },
+    voice: {
+      voiceId: 'lucas_telemetry_v1',
+      preferredLocalEngine: 'piper',
+      billSafe: true,
+      sampleRateHz: 22050,
+    },
+  },
+  {
+    knightId: 'SIR_GHOST',
+    displayName: 'Sir Ghost',
+    aliases: ['GHOST', 'AIRGAP'],
+    role: 'Privacy Scanner & Local Air-Gap Vault',
+    style: {
+      voiceTone: 'silent, zero-cloud, redacted',
+      speakingCadence: 'minimal secret-safe alerts',
+      humorLevel: 'none',
+      directness: 'blunt',
+      formality: 'operator',
+    },
+    voice: {
+      voiceId: 'ghost_airgap_v1',
+      preferredLocalEngine: 'piper',
+      billSafe: true,
+      sampleRateHz: 22050,
+    },
+  },
 ];
 
 export function applyPersonaOverride(
@@ -273,7 +463,10 @@ export function routeMultiVoicePersona(options: {
   }
 
   if (!persona) {
-    omniVoice = routeOmniVoice(options.input, options.tau);
+    omniVoice = routeOmniVoice(
+      options.input,
+      options.tau !== undefined ? { tau: options.tau } : {},
+    );
     if (omniVoice.knight) {
       persona = findPersona(omniVoice.knight, overrides);
       if (persona) routingSource = 'omni_voice_dag';

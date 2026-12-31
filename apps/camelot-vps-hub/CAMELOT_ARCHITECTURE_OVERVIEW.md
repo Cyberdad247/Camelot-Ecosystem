@@ -23,7 +23,7 @@ Think of Camelot-OS as a highly secure, specialized research facility. Every pie
 * **What they are:** Security checkpoints written in ultra-safe Rust.
 * **Their Job:** We operate on a "Zero-Trust" policy. 
   * **Sentinel** checks the ID badge. It ensures that whoever is asking the AI to do a task has a valid, temporary "lease" (permission slip).
-  * **Gideon** is the mathematical safety inspector. Before any code is allowed to run, Gideon calculates all possible outcomes to mathematically prove the task won't break the system or leak private data. If it can't prove it's safe, the task is denied.
+  * **Gideon** is the mathematical safety inspector. Before any code is allowed to run, Gideon calculates all possible outcomes to mathematically prove the task won't break the system or leak private data. If it can't prove it's safe, the task is denied. **Status:** the prover is not built yet, so for now Gideon refuses every task.
 
 ### 3. The Blast-Proof Sandbox (Node-Agent & Wasmtime)
 * **What it is:** The execution arena.

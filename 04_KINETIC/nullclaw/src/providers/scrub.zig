@@ -318,7 +318,7 @@ test "setApiErrorLimitOverride rejects out-of-range values" {
 
 test "scrubSecretPatterns redacts ghp_ GitHub tokens" {
     const allocator = std.testing.allocator;
-    const result = try scrubSecretPatterns(allocator, "token is ghp_ABCDef123456789012345678901234567890");
+    const result = try scrubSecretPatterns(allocator, "token is ghp_ABCDef123456789012345678901234567890"); // pragma: allowlist secret
     defer allocator.free(result);
     try std.testing.expect(std.mem.indexOf(u8, result, "ghp_") == null);
     try std.testing.expect(std.mem.indexOf(u8, result, "[REDACTED]") != null);

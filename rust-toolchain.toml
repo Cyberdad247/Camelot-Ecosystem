@@ -8,6 +8,11 @@
 # ouroboros_engine 12/12 tests claim against the new pin.
 channel = "1.85.0"
 
+# Listed explicitly because CI runners install toolchains with the `minimal`
+# profile, which leaves these out. `cargo fmt` then fails before any code is
+# checked.
+components = ["rustfmt", "clippy"]
+
 # Cross-compile targets for the workspace (kernel_api_bridge + WASM actor host
 # in the kinetic family). Without explicit targets, rust-toolchain.toml defaults
 # to host-only and cross-compile fails silently.

@@ -21,12 +21,9 @@ jobs:
   governance:
     name: Instruction Governance
     runs-on: windows-latest
-    # Non-blocking: copyright-header coverage is tracked debt (~347 first-party
-    # 01_KERNEL/*.py still lack headers). Reported, not gating. Burn down with a
-    # deliberate pass that distinguishes first-party from any vendored code.
+    # Blocking: every 01_KERNEL/*.py file has a copyright header now.
     # (The former "Check governance files" step ran scripts/check_instruction_
     #  governance.py — a file never committed to the repo — and was removed.)
-    continue-on-error: true
     steps:
       - uses: actions/checkout@v7
 
@@ -59,13 +56,14 @@ jobs:
 
   # ── Stage 2: Lint & Type Check ──────────────────────────────────
   lint:
-    name: Lint & Format
+    name: Lint & Format (report only)
     runs-on: windows-latest
     # Pre-existing repo-wide lint debt — report but do not block the suite.
     # Auto-fixed 392 issues (921 → 534 remaining) as of 2026-07-28.
     # Largest remaining category: B904 (raise-without-from, 329 issues) requires
     # manual per-file review. Burn this down separately; do not gate merges on it.
-    continue-on-error: true
+    # `continue-on-error` sits on the steps, not the job, so this check is not
+    # permanently red. "Python lint ratchet" below is the one that blocks.
     steps:
       - uses: actions/checkout@v7
 
@@ -80,9 +78,11 @@ jobs:
       # why unformatted/unlinted code in those trees could sit indefinitely
       # without anyone seeing it. Both trees are now reported.
       - name: Ruff check
+        continue-on-error: true
         run: ruff check 01_KERNEL/ scripts/ .camelot/ control_plane/ tests/ --config pyproject.toml
 
       - name: Black format check
+        continue-on-error: true
         run: black --check 01_KERNEL/ scripts/ .camelot/ control_plane/ tests/ --config pyproject.toml
 
   # ── Stage 2b: Lint ratchet (BLOCKING) ───────────────────────────
@@ -221,6 +221,19 @@ jobs:
       - name: Check for exposed secrets
         run: python scripts/scan_secrets.py .
 
+      # The scanner ignores bare PEM headers, so prove it still catches a key.
+      - name: Verify the scanner catches a real key
+        shell: bash
+        run: |
+          canary="$RUNNER_TEMP/scan-canary"
+          mkdir -p "$canary" && cd "$canary" && git init -q
+          openssl genpkey -algorithm ed25519 -out canary.txt
+          git add canary.txt
+          if python "$GITHUB_WORKSPACE/scripts/scan_secrets.py" .; then
+            echo "::error::scan_secrets.py missed a real private key."
+            exit 1
+          fi
+
   # ── Stage 4: Unit Tests ─────────────────────────────────────────
   test-kernel:
     name: Kernel Tests
@@ -233,8 +246,7 @@ jobs:
           python-version: ${{ env.PYTHON_VERSION }}
 
       - name: Install dependencies
-        run: |
-          pip install pytest pytest-rerunfailures pyyaml pydantic
+        run: pip install -r requirements-ci.txt
 
       - name: Test MGV Engine
         run: |
@@ -284,7 +296,6 @@ jobs:
 
       - name: Verify Hyperbolic Chamber & Gideon Verdict Engine
         run: |
-          pip install jsonschema
           python -m pytest tests/control_plane/test_evaluation_chamber.py -v
 
       # Blocking gate over the WHOLE control_plane suite. Previously only the
@@ -292,8 +303,26 @@ jobs:
       # that gap is how a JSX syntax error (which broke `next build`), two stale
       # CloudBrain UUIDs and a reload/alias failure all sat in the tree unnoticed.
       # `-p no:cacheprovider` keeps the run from writing data/.pytest_cache.
+      #
+      # needs-operator-machine.txt lists the tests that can't pass here, because
+      # they read files under 03_VAULT/runtime_state (gitignored) or call live
+      # Modal services. Take a line out when its test can run anywhere.
+      #
+      # The voice router's manifest is also gitignored, so a fresh checkout gets
+      # the last committed copy.
+      - name: Provide the voice router manifest
+        shell: bash
+        run: |
+          mkdir -p 03_VAULT/runtime_state
+          cp tests/control_plane/fixtures/omni_voice_dag_vmax_crystal.json 03_VAULT/runtime_state/
+
       - name: Control plane suite (blocking)
-        run: python -m pytest tests/control_plane -q -p no:cacheprovider
+        shell: bash
+        env:
+          CAMELOT_OS_HOME: ${{ github.workspace }}
+        run: >-
+          python -m pytest tests/control_plane -q -p no:cacheprovider --timeout 120
+          @tests/control_plane/needs-operator-machine.txt
 
       # ── Quantum-finality metric (P1-T03) ──────────────────────────────
       # finality_consecutive_runs: consecutive successful test-kernel runs.
@@ -371,7 +400,7 @@ jobs:
           python-version: ${{ env.PYTHON_VERSION }}
 
       - name: Install CLI dependencies
-        run: pip install pyyaml pydantic networkx colorama httpx psutil
+        run: pip install -r requirements-ci.txt
 
       - name: Setup CLI path
         run: |
@@ -413,7 +442,7 @@ jobs:
           python-version: ${{ env.PYTHON_VERSION }}
 
       - name: Install dependencies
-        run: pip install pyyaml pydantic networkx colorama httpx psutil
+        run: pip install -r requirements-ci.txt
 
       # Bifrost gate: align CAMELOT_OWNER with the runner's OS user (see CLI job).
       - name: Align Bifrost owner with CI runner
@@ -811,7 +840,9 @@ jobs:
 
       - name: Install TypeScript into an isolated prefix
         run: |
-          TS_VERSION="$(node -p "require('./package.json').devDependencies.typescript.replace(/^[^0-9]/, '')")"
+          # The lockfile version is the one that builds the committed files. The
+          # range in package.json only gives the oldest version allowed.
+          TS_VERSION="$(node -p "require('./package-lock.json').packages['node_modules/typescript'].version")"
           echo "Pinning parity toolchain to typescript@${TS_VERSION}"
           npm install --no-save --no-audit --no-fund --prefix .parity-toolchain "typescript@${TS_VERSION}"
           test -f .parity-toolchain/node_modules/typescript/bin/tsc

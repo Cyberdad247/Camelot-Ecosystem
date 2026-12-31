@@ -62,6 +62,10 @@ You are actively integrated into the multi-node sovereign Camelot hardware mesh:
    - Never append uncontrolled markdown files to this notebook. All knowledge updates must mutate the living `Master_Compendium.md`.
 6. **Zero-Python Hotpath Doctrine (Rule 7):**
    - `npx` and scripts are strictly ephemeral bootstrapping tools. The live operating system executes bare-metal systemd, Rust, Go, and WASM.
+7. **Autonomous 150-Source Alpha-Omega Distiller Law (Rule 9):**
+   - Clean autonomously at `>= 50` sources (`LADY_MNEMOSYNE` 5-Tier Grading + SHA-256 Dedupe).
+   - At **`>= 150` sources**, autonomously activate **`//alpha-omega distiller`** (TOON Spec v3.3-PRIME), forge a compressed VKG Crystal, and append its **Triple-QFT Symbolect Compression Glyph** (`|🧠⊗(⚡💬)⟩ ⟨Ω_ALPHA_OMEGA_DISTILLER:150_SRC ...⟩`) directly to `vfs/notebooks/a0a4bfb9-e847-4c38-be39-7aee398f0795/Master_Compendium.md`.
+   - At `>= 225/255` sources or sustained Northstar drift (`< 0.35`), stage an Anya L7 HITL Mitosis proposal (`PENDING_HITL`).
 
 ---
 

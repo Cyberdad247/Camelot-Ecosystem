@@ -587,7 +587,9 @@ def test_htmx_server_serves_cartridges_and_100_hubs():
     assert handler_api.status == 200
     api_data = json.loads(handler_api.response)
     assert api_data["status"] == "ALPHA_OMEGA_100_HUB_SINGULARITY_LOCKED"
-    assert api_data["total_hubs"] == 100
+    manifest = Path(__file__).resolve().parents[2] / "01_KERNEL/memory/NOTEBOOK_MANIFEST.json"
+    expected_hubs = json.loads(manifest.read_text(encoding="utf-8"))["total_notebooks"]
+    assert api_data["total_hubs"] == expected_hubs
     assert api_data["web5_enterprise_cartridges"] == 17
     assert api_data["system_source_capacity"] == 30000
     assert api_data["quarantined_absorbed_count"] == 159

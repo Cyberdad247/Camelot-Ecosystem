@@ -3,10 +3,10 @@
 'use client';
 
 import { useState } from 'react';
-import { submitDecision, type DecisionResponse } from '../../lib/operator_console/operator-api';
+import { type DecisionResponse, submitDecision } from '../../lib/operator_console/operator-api';
 import type { EffectManifest } from '../../lib/operator_console/schemas';
-import { EffectManifestDialog } from './EffectManifestDialog';
 import { ApprovalConfirmationDialog } from './ApprovalConfirmationDialog';
+import { EffectManifestDialog } from './EffectManifestDialog';
 
 export function ApprovalPanel({
   approval,
@@ -106,6 +106,14 @@ export function ApprovalPanel({
 
   return (
     <div className="space-y-3">
+      {outcome?.status === 'BLOCKED' && (
+        <div className="border border-red-400/50 p-3" role="alert">
+          <p className="font-mono text-[11px] uppercase tracking-widest text-red-300">Blocked</p>
+          <p className="mt-1 text-[11px] text-white/60">
+            No lease was issued. {outcome.reasons?.join(', ')}
+          </p>
+        </div>
+      )}
       <EffectManifestDialog
         manifest={manifest}
         disabled={disabled}

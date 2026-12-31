@@ -77,17 +77,49 @@ def should_skip(path: Path) -> bool:
     return False
 
 
+# A PEM header on its own is not a secret: detectors, tests and docs quote it.
+# It counts only when key material follows, either as one long base64 run right
+# after the header or as a body that adds up before the END line. The smallest
+# real keys (Ed25519, P-256) carry 64 or more base64 characters.
+PEM_NAME = "Private Key Block"
+PEM_MIN_BODY = 60
+PEM_GAP = r"(?:\\+[nr]|[\s\"'+,])*"
+PEM_META = r"(?:(?:Proc-Type|DEK-Info|Version|Comment):[^\n\\]*" + PEM_GAP + r")*"
+PEM_RUN = re.compile(PEM_GAP + PEM_META + r"[A-Za-z0-9+/=]{%d,}" % PEM_MIN_BODY)
+PEM_BODY = re.compile(r"((?:\\+[nr]|[\s\"'+,]|[A-Za-z0-9/=])*)-----END ")
+
+
+def has_key_material(after_header: str) -> bool:
+    """True if the text following a PEM header holds an actual key."""
+    if PEM_RUN.match(after_header):
+        return True
+    body = PEM_BODY.match(after_header)
+    if not body:
+        return False
+    return len(re.sub(r"\\+[nr]|[^A-Za-z0-9+/=]", "", body.group(1))) >= PEM_MIN_BODY
+
+
 def scan_file(path: Path) -> list[tuple[int, str]]:
     findings: list[tuple[int, str]] = []
     try:
         text = path.read_text(encoding="utf-8")
     except (UnicodeDecodeError, OSError):
         return findings  # binary or unreadable — skip
-    for lineno, line in enumerate(text.splitlines(), start=1):
+    offset = 0
+    for lineno, raw in enumerate(text.splitlines(keepends=True), start=1):
+        start, offset = offset, offset + len(raw)
+        line = raw.rstrip("\r\n")
         if ALLOWLIST_MARK in line or PLACEHOLDER.search(line):
             continue
         for name, pattern in PATTERNS:
-            if pattern.search(line):
+            if name == PEM_NAME:
+                hit = any(
+                    has_key_material(text[start + m.end() : start + m.end() + 16384])
+                    for m in pattern.finditer(line)
+                )
+            else:
+                hit = pattern.search(line) is not None
+            if hit:
                 findings.append((lineno, name))
                 break
     return findings

@@ -1,0 +1,24 @@
+# What the Python jobs in .github/workflows install.
+#
+# The full pyproject.toml list pulls in browsers and ML packages that these
+# tests never load. If a test needs a new package, add it here as well.
+appwrite>=2.0.0,<25.0.0
+colorama
+cryptography>=41.0
+httpx>=0.25.0
+jsonschema
+mcp>=1.26.0,<2
+modal
+networkx>=3.0
+ollama
+psutil>=5.9.0
+pydantic>=2.0
+pytest
+pytest-rerunfailures>=15.0
+pytest-timeout
+pyyaml>=6.0
+qdrant-client
+requests>=2.28.0
+sqlite-vec>=0.1.6
+tenacity
+z3-solver

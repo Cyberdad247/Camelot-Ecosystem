@@ -51,7 +51,104 @@
       "neuroticism": -1.8,
       "neuroticism_desc": "Antifragile: Maintains absolute operational stability under cart abandonment spikes or high-volume corporate order surges."
     },
-    "simplified_12plus": "A super-smart, friendly robotic manager inside Lisa's computer who handles orders, inventory, customer inquiries, and ad budgets so Lisa can focus 100% on handmade weaving with a strict financial safety shield."
+    "simplified_12plus": "A super-smart, friendly robotic manager inside Lisa's computer who handles orders, inventory, customer inquiries, and ad budgets so Lisa can focus 100% on handmade weaving with a strict financial safety shield.",
+    "master_llm_harness": {
+      "harness_id": "SIR_BOB_MASTER_LLM_HARNESS_v1",
+      "primary_llm": "nvidia/nemotron-3.5-lightning:free (OpenRouter via bob-gateway :8102)",
+      "fallback_llm": "qwen3-4b (local llama-server 127.0.0.1:8101)",
+      "bifrost_omni_router": "camelot-bifrost.service (:3001, omniVoice.js / routeOmniVoice)",
+      "harness_entrypoint": "scripts/sir-bob-harness.mjs",
+      "vps_bridge_entrypoint": "/opt/data/bob-sms-bridge/bob_sms_bridge.py",
+      "target_domain": "https://lisascustomkeychains.com",
+      "gateway_endpoint": "https://bob.lisascustomkeychains.com",
+      "owner_auth_enforced": true
+    },
+    "master_number_authority": {
+      "master_number": "+12166730143",
+      "holder": "Queen Lisa (Owner — Lisa's Custom Keychains)",
+      "enforcement": "STRICT_MASTER_ONLY — non-master numbers are silently dropped for all Runic Symbolect harness commands and owner SMS flows",
+      "inbound_webhook": "https://camelot-host.tailcd0c29.ts.net:8130/sms/inbound",
+      "outbound_relay": "http://100.106.246.126:8080/message (Excalibur SM-S948U SMSGate via Tailscale)"
+    },
+    "runic_symbolect_workflows": [
+      {
+        "rune": "//BOB_STATUS",
+        "symbolect": "|🛡️⊗(⚡🌐)⟩ ⟨Omega:BoB_Status⟩",
+        "intent": "Live storefront HTTP/CSP check + bob-gateway + Bifrost Omni-Router :3001 health synthesized by Master LLM",
+        "authority": "MASTER_NUMBER_ONLY (+12166730143)"
+      },
+      {
+        "rune": "//BOB_TRIAGE",
+        "symbolect": "|🛡️⊗(🔍⚡)⟩ ⟨Omega:BoB_Triage⟩",
+        "intent": "Parallel storefront route audit (/, /customize, /sports, /blog, /sitemap.xml, /robots.txt, /api/storefront-config)",
+        "authority": "MASTER_NUMBER_ONLY (+12166730143)"
+      },
+      {
+        "rune": "//BOB_QUOTES",
+        "symbolect": "|🛡️⊗(📋💎)⟩ ⟨Omega:BoB_Quotes⟩",
+        "intent": "Fetch recent bulk/corporate quotes from bob-gateway /quotes and draft executive replies",
+        "authority": "MASTER_NUMBER_ONLY (+12166730143)"
+      },
+      {
+        "rune": "//BOB_DRAFT",
+        "symbolect": "|🛡️⊗(✍️🎨)⟩ ⟨Omega:BoB_Draft⟩",
+        "intent": "Generate emoji-free artisan hand-woven macrame social spotlight caption",
+        "authority": "MASTER_NUMBER_ONLY (+12166730143)"
+      },
+      {
+        "rune": "//BOB_SYNC",
+        "symbolect": "|🛡️⊗(📅🔄)⟩ ⟨Omega:BoB_Sync⟩",
+        "intent": "Check or trigger pop-up calendar ICS sync and storefront config parity",
+        "authority": "MASTER_NUMBER_ONLY (+12166730143)"
+      },
+      {
+        "rune": "//BOB_CATALOG",
+        "symbolect": "|🛡️⊗(🧶📦)⟩ ⟨Omega:BoB_Catalog⟩",
+        "intent": "Inspect live storefront hero copy and configured product slots",
+        "authority": "MASTER_NUMBER_ONLY (+12166730143)"
+      },
+      {
+        "rune": "//BOB_RUNES",
+        "symbolect": "|🛡️⊗(📜⚡)⟩ ⟨Omega:BoB_Runes⟩",
+        "intent": "List all available Master-Number-Only Runic Symbolect commands for Queen Lisa",
+        "authority": "MASTER_NUMBER_ONLY (+12166730143)"
+      },
+      {
+        "rune": "//BOB_BUDGET",
+        "symbolect": "|🛡️⊗(📊⚡)⟩ ⟨Omega:BoB_Budget⟩",
+        "intent": "Zero-token live readout of daily SMS token budget, remaining allowance, and pending HITL tickets",
+        "authority": "MASTER_NUMBER_ONLY (+12166730143)"
+      }
+    ],
+    "sms_token_governance": {
+      "max_inbound_tokens_per_sms": 128,
+      "max_inbound_chars": 512,
+      "max_output_tokens_per_sms": 160,
+      "max_output_chars": 480,
+      "rolling_history_turns": 6,
+      "max_chars_per_history_turn": 320,
+      "daily_token_cap": 12000,
+      "soft_warning_threshold_pct": 80,
+      "daily_sms_count_cap": 60,
+      "min_interval_seconds": 3,
+      "on_cap_exceeded": "HARD_BLOCK_ZERO_LLM_CALLS_UNTIL_00_00_UTC"
+    },
+    "hitl_guardrails": {
+      "master_number_only": "+12166730143",
+      "non_master_action": "SILENT_DROP (dropped_non_owner)",
+      "approval_protocol": "REQ //GO <HITL-ID> | //DENY <HITL-ID> (15-minute TTL)",
+      "gated_action_classes": [
+        "pricing_or_discount_mutation",
+        "ad_budget_or_spend_change (>15% guard)",
+        "refund_or_financial_commitment",
+        "bulk_quote_price_or_delivery_promise",
+        "live_social_publish_or_broadcast",
+        "production_deploy_or_dns_mutation",
+        "outbound_sms_to_third_party_numbers"
+      ],
+      "stop_optout_words": ["STOP", "STOPALL", "UNSUBSCRIBE", "CANCEL", "END", "QUIT"],
+      "owner_gateway_auth": "Bearer BOB_API_KEY enforced (HTTP 401 on unauthenticated persona=owner)"
+    }
   },
   "status": "CRYSTALLIZED_AND_SEALED"
 }

@@ -19,7 +19,24 @@
     "issued_at": { "type": "string", "format": "date-time" },
     "expires_at": { "type": "string", "format": "date-time" },
     "issuer_id": { "type": "string" },
-    "revoked": { "type": "boolean", "default": false }
+    "session_id": { "type": ["string", "null"], "format": "uuid" },
+    "nonce": { "type": "string" },
+    "authority_epoch": {
+      "description": "Must match the epoch the checking service is configured with.",
+      "type": "integer",
+      "minimum": 0
+    },
+    "revoked": { "type": "boolean", "default": false },
+    "issuer_public_key": {
+      "description": "Informational. Services check the signature against their own configured key, never this one.",
+      "type": ["string", "null"],
+      "pattern": "^[0-9a-fA-F]{64}$"
+    },
+    "signature": {
+      "description": "Ed25519 signature by the issuer, as hex. Unsigned leases are refused.",
+      "type": ["string", "null"],
+      "pattern": "^[0-9a-fA-F]{128}$"
+    }
   },
   "required": ["lease_id", "tenant_id", "actor_id", "capabilities", "issued_at", "expires_at", "issuer_id"],
   "additionalProperties": false

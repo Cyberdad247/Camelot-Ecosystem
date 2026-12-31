@@ -25,7 +25,7 @@ dependencies = [
     "browser-use>=0.1",
 
     # ── MCP / Agent tooling ────────────────────────────────────────────────
-    "mcp>=1.26.0",
+    "mcp>=1.26.0,<2",  # 2.x renamed FastMCP; bin/notebooklm_mcp_server.py needs 1.x
     "typer",
     "tenacity",
     "jinja2",
@@ -33,7 +33,9 @@ dependencies = [
     # ── Memory / Graph ─────────────────────────────────────────────────────
     "faiss-cpu>=1.7.4",
     "networkx>=3.0",
+    "z3-solver",  # control_plane/infra/z3_verify.py blocks every patch without it
     "numpy>=1.24.0",
+    "sqlite-vec>=0.1.6",  # control_plane/infra/memcastle.py exits without it
 
     # ── Data / Config ──────────────────────────────────────────────────────
     "pydantic>=2.0",

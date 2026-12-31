@@ -9,13 +9,24 @@ These tests exercise the ``/api/staged`` endpoints and the Gradio
 from __future__ import annotations
 
 import io
+import sys
 from pathlib import Path
 from unittest.mock import MagicMock
 
 import pytest
-from fastapi.testclient import TestClient
-from gradio_photo_viewer import AppConfig, _stage_uploads, create_app
-from PIL import Image
+
+# Same optional-dependency contract as test_photo_viewer_api.py: the app
+# lives in tools/secret-photo-viewer/ and its deps are not guaranteed.
+_VIEWER_DIR = Path(__file__).resolve().parent.parent / "tools" / "secret-photo-viewer"
+if _VIEWER_DIR.is_dir() and str(_VIEWER_DIR) not in sys.path:
+    sys.path.insert(0, str(_VIEWER_DIR))
+
+try:
+    from fastapi.testclient import TestClient
+    from gradio_photo_viewer import AppConfig, _stage_uploads, create_app
+    from PIL import Image
+except ImportError as _exc:  # pragma: no cover - environment-dependent
+    pytest.skip(f"photo-viewer dependencies unavailable: {_exc}", allow_module_level=True)
 
 
 @pytest.fixture

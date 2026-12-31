@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://camelot-os/schemas/qr-resolution.schema.json",
+  "title": "QR Resolution Event",
+  "description": "The act of consuming a QR pill. Single-use: a second resolution of the same pill fails. Session TTL is capped by the lease bound.",
+  "type": "object",
+  "required": ["schema_version", "pill_id", "session_ttl_seconds", "epoch"],
+  "properties": {
+    "schema_version": { "const": "camelot-qr-resolution/1" },
+    "pill_id": { "type": "string" },
+    "session_ttl_seconds": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Hard cap of 900s (SMT: lease_ttl_seconds <= 900) is enforced by the admission admitter so the rejection names the value."
+    },
+    "epoch": { "type": "integer" },
+    "issued_at": { "type": "string", "format": "date-time" },
+    "receipt_hash": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" },
+    "tenant_id": { "type": "string" },
+    "issuer": { "type": "string" }
+  },
+  "additionalProperties": false
+}

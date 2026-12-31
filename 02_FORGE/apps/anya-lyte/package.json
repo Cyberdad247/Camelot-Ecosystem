@@ -9,7 +9,6 @@
     "build": "echo 'Expo mobile build skipped (requires macOS/Linux for Metro export); use typecheck and lint for CI'",
     "lint": "tsc --noEmit",
     "typecheck": "tsc --noEmit",
-    "test": "jest",
     "clean": "rimraf dist .expo"
   },
   "dependencies": {

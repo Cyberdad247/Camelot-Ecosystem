@@ -1,6 +1,15 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import express, { Router } from 'express';
+import { WHITE_LABEL_BLUEPRINTS } from './whitelabel/generator';
+import {
+  DEFAULT_ALPHA_OMEGA_DISTILL_THRESHOLD,
+  DEFAULT_CLEAN_SOURCE_THRESHOLD,
+  DEFAULT_MITOSIS_WARNING_THRESHOLD,
+  WORLDTREE_ROOT_UUID,
+  checkNotebookLmCookieHealth,
+  createEnvironmentWorldTreeCascade,
+} from './worldtree/index';
 
 // CANONICAL HTMX & HATEOAS ROUTER — Bifrost Gateway & Camelot-Transport
 // Integrates Tier 1 (In-Memory/Hot Cache), Tier 2 (Vector/SQLite-vec), and Pure HATEOAS Hypermedia
@@ -95,6 +104,8 @@ router.get('/dashboard', (_req, res) => {
         <div class="flex items-center space-x-3">
           <a href="/htmx/explorer" class="text-xs bg-[#D4AF37]/20 border border-[#D4AF37]/50 text-[#D4AF37] px-3 py-1.5 rounded hover:bg-[#D4AF37]/30 transition">Code Explorer (Godbolt)</a>
           <a href="/htmx/worldtree" class="text-xs bg-[#38bdf8]/20 border border-[#38bdf8]/50 text-[#38bdf8] px-3 py-1.5 rounded hover:bg-[#38bdf8]/30 transition">WorldTree WebGPU Graph</a>
+          <a href="/htmx/living-cloudbrain" class="text-xs bg-emerald-950/60 border border-emerald-700 text-emerald-300 px-3 py-1.5 rounded hover:bg-emerald-900/60 transition">Living CloudBrain (150-Src)</a>
+          <a href="/htmx/whitelabel" class="text-xs bg-[#D4AF37]/15 border border-[#D4AF37]/60 text-[#D4AF37] px-3 py-1.5 rounded hover:bg-[#D4AF37]/25 transition">White-Label VMAX</a>
           <div id="swarm-metrics" hx-get="/htmx/metrics/swarm" hx-trigger="every 3s" class="text-xs bg-neutral-900 px-3 py-1.5 rounded border border-neutral-800">
             Swarm: Nominal | Ceilings: Law 03 Enforced
           </div>
@@ -312,7 +323,7 @@ function generateDisassembly(
       { text: '.file "solution.rs"', isDirective: true },
       { text: '.text', isDirective: true },
       {
-        text: '.globl ' + (options.demangle ? 'solution::square' : '_ZN8solution6square17h4f2aE'),
+        text: `.globl ${options.demangle ? 'solution::square' : '_ZN8solution6square17h4f2aE'}`,
         isDirective: true,
       },
       {
@@ -1809,6 +1820,134 @@ router.get('/api/chameleon/status', (_req, res) => {
     compiler: 'APEE v6.1',
     softmax_temperature: 0.35,
     rule_7_compliant: true,
+  });
+});
+
+/**
+ * //LIVING_CLOUDBRAIN: Canonical HTMX Island for 4-Tier World Tree CloudBrain,
+ * 50/150-Source Autonomous Alpha-Omega Distiller, Open-Notebook Memory CI/CD, & Cookie Watchdog.
+ */
+router.get('/living-cloudbrain', (_req, res) => {
+  const cascade = createEnvironmentWorldTreeCascade();
+  const manifest = cascade.getManifestSummary();
+  const cookie = checkNotebookLmCookieHealth();
+  const cookieBadgeClass =
+    cookie.status === 'HEALTHY'
+      ? 'bg-emerald-950 text-emerald-300 border-emerald-700'
+      : 'bg-amber-950 text-amber-300 border-amber-700';
+
+  res.setHeader('Content-Type', 'text/html; charset=utf-8');
+  res.send(`
+    <div id="living-cloudbrain-island" class="p-6 bg-[#050507] border border-neutral-800 rounded-lg space-y-5 font-mono text-xs text-neutral-200 max-w-5xl">
+      <div class="flex flex-wrap items-center justify-between gap-3 border-b border-neutral-800 pb-4">
+        <div>
+          <span class="text-[10px] uppercase tracking-widest text-[#D4AF37] font-bold">Living Camelot-OS VMAX // Rule 9 Enforced</span>
+          <h2 class="text-base font-bold text-[#D4AF37] tracking-wide mt-0.5">World Tree 4-Tier CloudBrain &amp; Open-Notebook Memory CI/CD</h2>
+          <p class="text-[11px] text-neutral-400">Root UUID: <code>${escapeHtml(manifest.worldTreeRootUuid)}</code> · Clean @ ${DEFAULT_CLEAN_SOURCE_THRESHOLD} · Alpha-Omega Distiller @ ${DEFAULT_ALPHA_OMEGA_DISTILL_THRESHOLD} · Mitosis @ ${DEFAULT_MITOSIS_WARNING_THRESHOLD}</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <span class="px-2 py-1 text-[10px] font-bold border rounded ${cookieBadgeClass}">TIER4_AUTH: ${escapeHtml(cookie.status)}</span>
+          <button hx-get="/htmx/living-cloudbrain" hx-target="#living-cloudbrain-island" hx-swap="outerHTML" class="px-2.5 py-1 text-[10px] bg-[#D4AF37]/20 border border-[#D4AF37]/60 text-[#D4AF37] rounded hover:bg-[#D4AF37]/30">Refresh</button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+        <div class="p-3 rounded bg-neutral-900/70 border border-neutral-800">
+          <div class="text-[10px] text-neutral-500 uppercase">Live Notebooks</div>
+          <div class="text-lg font-bold text-[#D4AF37] mt-1">${manifest.totalNotebooks}</div>
+          <div class="text-[10px] text-neutral-400">Active Hubs: ${manifest.activeSovereignKnights}</div>
+        </div>
+        <div class="p-3 rounded bg-neutral-900/70 border border-neutral-800">
+          <div class="text-[10px] text-neutral-500 uppercase">Auto-Clean / Distill</div>
+          <div class="text-lg font-bold text-[#00F0FF] mt-1">${DEFAULT_CLEAN_SOURCE_THRESHOLD} / ${DEFAULT_ALPHA_OMEGA_DISTILL_THRESHOLD}</div>
+          <div class="text-[10px] text-neutral-400">//alpha-omega distiller</div>
+        </div>
+        <div class="p-3 rounded bg-neutral-900/70 border border-neutral-800">
+          <div class="text-[10px] text-neutral-500 uppercase">Memory CI/CD</div>
+          <div class="text-lg font-bold text-emerald-400 mt-1">5-STAGE</div>
+          <div class="text-[10px] text-neutral-400">Apis→Alex→M→Merlin→Anya</div>
+        </div>
+        <div class="p-3 rounded bg-neutral-900/70 border border-neutral-800">
+          <div class="text-[10px] text-neutral-500 uppercase">Auth Watchdog</div>
+          <div class="text-lg font-bold text-neutral-100 mt-1">${typeof cookie.hoursRemaining === 'number' ? `${Math.round(cookie.hoursRemaining)}h` : 'N/A'}</div>
+          <div class="text-[10px] text-neutral-400">Zero-Secret Metadata</div>
+        </div>
+      </div>
+
+      <div class="text-[11px] text-neutral-400 border-t border-neutral-800 pt-3 flex flex-wrap justify-between gap-2">
+        <span>VKG Master Crystal: <code class="text-[#D4AF37]">VKG_42D9316FD5454396</code> (95.01% TOON v3.3-PRIME)</span>
+        <span>Endpoints: <code>/v1/worldtree/query</code> · <code>/v1/worldtree/optimizer/sweep</code> · <code>/v1/worldtree/cicd/run</code></span>
+      </div>
+    </div>
+  `);
+});
+
+router.get('/api/living-cloudbrain/status', (_req, res) => {
+  const cascade = createEnvironmentWorldTreeCascade();
+  const manifest = cascade.getManifestSummary();
+  const cookie = checkNotebookLmCookieHealth();
+  res.json({
+    status: 'LIVING_CLOUDBRAIN_OPERATIONAL',
+    worldTreeRootUuid: WORLDTREE_ROOT_UUID,
+    totalNotebooks: manifest.totalNotebooks,
+    cleanThreshold: DEFAULT_CLEAN_SOURCE_THRESHOLD,
+    alphaOmegaDistillThreshold: DEFAULT_ALPHA_OMEGA_DISTILL_THRESHOLD,
+    mitosisWarningThreshold: DEFAULT_MITOSIS_WARNING_THRESHOLD,
+    cookieAuthStatus: cookie.status,
+    vkgMasterCrystal: 'VKG_42D9316FD5454396',
+    rule_6_zero_python: true,
+  });
+});
+
+/**
+ * //WHITELABEL_VMAX: Canonical HTMX Island for Decentralized White-Label Enterprise Generator.
+ */
+router.get('/whitelabel', (_req, res) => {
+  const cards = WHITE_LABEL_BLUEPRINTS.map(
+    (bp) => `
+      <div class="p-4 rounded-lg bg-neutral-900/70 border border-neutral-800 space-y-2">
+        <div class="flex items-center justify-between">
+          <h3 class="text-sm font-bold text-[#D4AF37]">${escapeHtml(bp.name)}</h3>
+          <span class="text-[10px] px-2 py-0.5 rounded bg-neutral-800 text-[#00F0FF] uppercase">${escapeHtml(bp.tier)}</span>
+        </div>
+        <p class="text-[11px] text-neutral-400">${escapeHtml(bp.description)}</p>
+        <div class="text-[10px] text-neutral-500 pt-1">
+          RAM Cap: <span class="text-emerald-400">${bp.ramCeilingMb} MB</span> · Cartridges: <code>${bp.cartridges.join(', ')}</code>
+        </div>
+        <div class="flex items-center gap-2 pt-1 text-[10px]">
+          <span class="inline-block w-3 h-3 rounded-full border border-neutral-700" style="background:${escapeHtml(bp.defaultTheme.primaryHex)}"></span>
+          <span>${escapeHtml(bp.defaultTheme.primaryHex)}</span>
+          <span class="inline-block w-3 h-3 rounded-full border border-neutral-700 ml-2" style="background:${escapeHtml(bp.defaultTheme.accentHex)}"></span>
+          <span>${escapeHtml(bp.defaultTheme.accentHex)}</span>
+        </div>
+      </div>`,
+  ).join('\n');
+
+  res.setHeader('Content-Type', 'text/html; charset=utf-8');
+  res.send(`
+    <div id="whitelabel-vmax-island" class="p-6 bg-[#050507] border border-neutral-800 rounded-lg space-y-5 font-mono text-xs text-neutral-200 max-w-5xl">
+      <div class="flex flex-wrap items-center justify-between gap-3 border-b border-neutral-800 pb-4">
+        <div>
+          <span class="text-[10px] uppercase tracking-widest text-[#D4AF37] font-bold">Living Camelot-OS VMAX // Decentralized Multi-Tenant Factory</span>
+          <h2 class="text-base font-bold text-[#D4AF37] tracking-wide mt-0.5">White-Label Enterprise Generator</h2>
+          <p class="text-[11px] text-neutral-400">Hybrid Tiering · Wildcard TLS (*.camelot-vmax.io) · Per-Tenant Rate Limits &amp; Isolated Open-Notebook VFS</p>
+        </div>
+        <span class="px-2 py-1 text-[10px] font-bold bg-[#D4AF37]/20 text-[#D4AF37] border border-[#D4AF37] rounded">POST /v1/whitelabel/generate</span>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        ${cards}
+      </div>
+    </div>
+  `);
+});
+
+router.get('/api/whitelabel/status', (_req, res) => {
+  res.json({
+    status: 'WHITELABEL_VMAX_GENERATOR_READY',
+    blueprintsCount: WHITE_LABEL_BLUEPRINTS.length,
+    blueprintIds: WHITE_LABEL_BLUEPRINTS.map((b) => b.id),
+    failoverTopology: ['cybertronia:3001', 'vps-camelot-hub:3001', 'offline-edge-sw'],
+    rule_3_ram_enforced: true,
   });
 });
 

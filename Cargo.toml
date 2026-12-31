@@ -49,6 +49,14 @@ members = [
     "crates/hive-ide-cli",
     "crates/omni-forge-cli",
     "crates/camelot-openmontage",
+    "crates/camelot-crypto",
+    "crates/camelot-lease",
+    "crates/camelot-epoch",
+    "crates/camelot-vfs",
+    "crates/camelot-cloudbrain",
+    "crates/camelot-glyph",
+    "crates/camelot-knight",
+    "crates/camelot-receipts",
     "packages/crawler",
     "packages/harness-forge"
 ]

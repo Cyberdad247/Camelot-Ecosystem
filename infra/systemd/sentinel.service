@@ -8,6 +8,8 @@ Slice=camelot-critical.slice
 ExecStart=/opt/camelot/bin/sentinel
 WorkingDirectory=/opt/camelot
 Environment=RUST_LOG=info
+# 64 hex digits. Without this file Sentinel runs but refuses every request.
+# It logs the matching public key at startup.
 Environment=CAMELOT_SENTINEL_SIGNING_KEY=/var/lib/camelot/sentinel/lease-ed25519.key
 Environment=CAMELOT_AUTHORITY_EPOCH=1
 EnvironmentFile=-/etc/camelot/sentinel.env

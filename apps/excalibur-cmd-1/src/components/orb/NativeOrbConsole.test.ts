@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 
 import '@testing-library/jest-dom/vitest';
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import React from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import * as haptics from '../../lib/haptics';
@@ -352,9 +352,11 @@ describe('NativeOrbConsole', () => {
     });
     fireEvent.click(screen.getByRole('button', { name: /Save Note to NB_09/i }));
 
-    expect(fetchSpy).toHaveBeenCalledWith(
-      '/api/cloudbrain/excalibur/note',
-      expect.objectContaining({ method: 'POST' }),
+    await waitFor(() =>
+      expect(fetchSpy).toHaveBeenCalledWith(
+        '/api/cloudbrain/excalibur/note',
+        expect.objectContaining({ method: 'POST' }),
+      ),
     );
     expect(await screen.findByTestId('cloudbrain-gate-banner')).toHaveTextContent(
       /S26 HARDWARE GATE LOCKED/i,
@@ -387,9 +389,11 @@ describe('NativeOrbConsole', () => {
     });
     fireEvent.click(screen.getByRole('button', { name: /Send to S26/i }));
 
-    expect(fetchSpy).toHaveBeenCalledWith(
-      '/api/vps/hermes/dispatch',
-      expect.objectContaining({ method: 'POST' }),
+    await waitFor(() =>
+      expect(fetchSpy).toHaveBeenCalledWith(
+        '/api/vps/hermes/dispatch',
+        expect.objectContaining({ method: 'POST' }),
+      ),
     );
     expect(await screen.findByTestId('phoneclaw-receipt')).toHaveTextContent(/hermes_1_abc/);
   });

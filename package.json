@@ -10,6 +10,7 @@
     "dev": "turbo run dev",
     "typecheck": "turbo run typecheck",
     "lint": "biome check .",
+    "lint:ratchet": "node scripts/ci/biome-ratchet.mjs",
     "lint:fix": "biome check --write .",
     "format": "biome format --write .",
     "test": "vitest run",
@@ -27,6 +28,7 @@
     "deploy:verify": "node scripts/camelot-deploy.mjs verify",
     "deploy:all": "node scripts/camelot-deploy.mjs all",
     "mesh:health": "node scripts/check_mesh_health.mjs",
+    "worldtree:optimize": "node scripts/worldtree-optimize.mjs",
     "omx:camelot": "python scripts/omx-camelot.py"
   },
   "devDependencies": {

@@ -1,5 +1,8 @@
 name: Twin-Brain Authority Fencing Gate
 
+# Packages: epoch-fencer is not in this repo. sentinel and receipt-service
+# are checked by the "VPS Hub Workspace" job in vps-hub-convergence.yml.
+
 on:
   pull_request:
     paths:
@@ -35,12 +38,12 @@ jobs:
         with:
           components: rustfmt, clippy
       - name: Format
-        run: cargo fmt --package camelot-epoch --package epoch-fencer --package sentinel --package receipt-service -- --check
+        run: cargo fmt --package camelot-epoch -- --check
       - name: Check
-        run: cargo check -p camelot-epoch -p epoch-fencer -p sentinel -p receipt-service
+        run: cargo check -p camelot-epoch
       - name: Test
-        run: cargo test -p camelot-epoch -p epoch-fencer -p sentinel -p receipt-service
+        run: cargo test -p camelot-epoch
       - name: Clippy
-        run: cargo clippy -p camelot-epoch -p epoch-fencer -p sentinel -p receipt-service --all-targets -- -D warnings
+        run: cargo clippy -p camelot-epoch --all-targets -- -D warnings
       - name: Validate authority epoch contract
         run: jq empty contracts/authority-epoch.schema.json

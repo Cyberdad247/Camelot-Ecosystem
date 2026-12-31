@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://camelot-os/schemas/cartridge-pill.schema.json",
+  "title": "Camelot Cartridge — Executable Pill (RP)",
+  "description": "Runtime pill object. The doc specifies; the pill executes. WASM/native, RSS-capped, capability-leased with no ambient authority. denied_boundary must be a superset of the doc's denied boundary.",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "cartridge_id",
+    "uuid",
+    "binary_hash",
+    "abi",
+    "rss_cap_mb",
+    "capability_lease",
+    "denied_boundary",
+    "epoch_min",
+    "compat_shell_api",
+    "doc_ref"
+  ],
+  "properties": {
+    "schema_version": { "const": "camelot-cartridge-pill/1" },
+    "cartridge_id": { "type": "string", "pattern": "^NB_[0-9]{2}$" },
+    "uuid": { "type": "string", "format": "uuid" },
+    "binary_hash": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" },
+    "abi": { "type": "string", "enum": ["wasm32-wasip1", "native-rust", "native-go"] },
+    "rss_cap_mb": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "MiB. Hard cap of 72 (SMT: pill_microvm_allocation_mb <= 72) is enforced by the admission admitter so the rejection names the value. Null Squire enforces via MADV_DONTNEED at 4 Hz."
+    },
+    "capability_lease": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "Explicit allow-list. No ambient authority."
+    },
+    "denied_boundary": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "Reroute-to-Hopper list. Must be a superset of the doc's denied boundary."
+    },
+    "epoch_min": { "type": "integer", "minimum": 0 },
+    "compat_shell_api": { "type": "string", "pattern": "^\\d+\\.\\d+$" },
+    "doc_ref": {
+      "type": "string",
+      "pattern": "^camelot-cartridge-doc/NB_[0-9]{2}$"
+    },
+    "signature": { "type": "string" }
+  },
+  "additionalProperties": false
+}

@@ -2,6 +2,7 @@
 
 import type { Metadata, Viewport } from 'next';
 import { Inter, Source_Serif_4 } from 'next/font/google';
+import { ActivityLogProvider } from '../context/ActivityLogContext';
 import { KoARealmProvider } from '../context/KoARealmProvider';
 import { ServiceWorkerRegister } from '../components/ServiceWorkerRegister';
 import '../styles/globals.css';
@@ -62,7 +63,9 @@ export default function RootLayout({
     <html lang="en" className={`${inter.variable} ${serif.variable}`}>
       <body>
         <ServiceWorkerRegister />
-        <KoARealmProvider>{children}</KoARealmProvider>
+        <ActivityLogProvider>
+          <KoARealmProvider>{children}</KoARealmProvider>
+        </ActivityLogProvider>
       </body>
     </html>
   );

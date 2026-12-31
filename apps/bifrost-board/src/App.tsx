@@ -6,7 +6,9 @@ import MeshTelemetryGrid from './components/MeshTelemetryGrid';
 import OmniForgeStudio from './components/OmniForgeStudio';
 import PolyglotAscensionGrid from './components/PolyglotAscensionGrid';
 import SovereignCommandDashboard from './components/SovereignCommandDashboard';
+import { TenantCartridgeManager } from './components/TenantCartridgeManager';
 import VoiceHUD from './components/VoiceHUD';
+import { type BifrostHealth, fetchBifrostHealth } from './lib/bifrostClient';
 
 // Zustand Store for Zero-Prop-Drilling State Management
 interface SystemState {
@@ -32,6 +34,22 @@ const useSystemStore = create<SystemState>((set) => ({
 
 export default function BifrostBoard() {
   const { ramUsage, activeVMs, ledgerHashes, addHash } = useSystemStore();
+  const [liveHealth, setLiveHealth] = useState<BifrostHealth | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    const poll = () => {
+      void fetchBifrostHealth().then((h) => {
+        if (active) setLiveHealth(h);
+      });
+    };
+    poll();
+    const timer = setInterval(poll, 10_000);
+    return () => {
+      active = false;
+      clearInterval(timer);
+    };
+  }, []);
 
   return (
     <div className="min-h-screen bg-obsidian-void text-gray-300 font-sans selection:bg-camelot-violet">
@@ -47,6 +65,19 @@ export default function BifrostBoard() {
           </span>
         </div>
         <div className="flex items-center gap-4 text-sm font-mono">
+          <div className="flex items-center gap-2">
+            <span
+              className={`h-2 w-2 rounded-full ${liveHealth?.status === 'ok' ? 'bg-green-400' : 'bg-amber-400'}`}
+            />
+            <span>
+              BIFROST:{' '}
+              <span className={liveHealth?.status === 'ok' ? 'text-green-400' : 'text-amber-400'}>
+                {liveHealth?.status === 'ok'
+                  ? `ONLINE (${liveHealth.clients} WS)`
+                  : 'STANDBY'}
+              </span>
+            </span>
+          </div>
           <div className="flex items-center gap-2">
             <Cpu className="h-4 w-4 text-camelot-cyan" />
             <span>
@@ -93,6 +124,9 @@ export default function BifrostBoard() {
 
         {/* Right Panel: Omni-Forge Visual Studio + Mesh Telemetry + Live Provenance Ledger */}
         <div className="col-span-12 lg:col-span-8 space-y-6">
+          {/* Multi-Tenant Cartridge Hypervisor (Live Bifrost /v1/tenants sync) */}
+          <TenantCartridgeManager />
+
           {/* Invisioned Command Nexus — Swarm Topology */}
           <SovereignCommandDashboard />
 

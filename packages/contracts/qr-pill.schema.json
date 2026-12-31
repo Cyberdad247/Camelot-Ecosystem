@@ -1,0 +1,45 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://camelot-os/schemas/qr-pill.schema.json",
+  "title": "QR Pill — Signed Resolver Pointer",
+  "description": "A QR pill is a signed pointer, never a credential. It grants nothing by itself and must never carry a secret. capability_summary is human-readable only.",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "pill_id",
+    "issuer",
+    "issuer_signature",
+    "epoch",
+    "registry_handle",
+    "capability_summary",
+    "revocation_endpoint",
+    "expires_at",
+    "single_use"
+  ],
+  "properties": {
+    "schema_version": { "const": "camelot-qr-pill/1" },
+    "pill_id": { "type": "string", "pattern": "^pill:[0-9a-f-]{36}$" },
+    "issuer": { "type": "string" },
+    "issuer_signature": {
+      "type": "string",
+      "description": "Ed25519 over pill_id|epoch|registry_handle|expires_at."
+    },
+    "epoch": { "type": "integer" },
+    "registry_handle": {
+      "type": "string",
+      "description": "URN/URL. Resolved against VPS_MAX registry. Grants nothing by itself."
+    },
+    "capability_summary": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "HUMAN-READABLE SUMMARY ONLY. Never the actual grant."
+    },
+    "revocation_endpoint": { "type": "string", "format": "uri" },
+    "expires_at": { "type": "string", "format": "date-time" },
+    "single_use": { "type": "boolean" },
+    "knight_ref": { "type": "string" },
+    "contract_ref": { "type": "string" },
+    "tenant_id": { "type": "string" }
+  },
+  "additionalProperties": false
+}

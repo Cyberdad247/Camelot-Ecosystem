@@ -42,6 +42,18 @@ describe('Bifrost WebSocket gateway', () => {
     });
     expect(response.status).toBe(401);
   });
+  it('refuses operator approvals because no Gideon verifier is connected', async () => {
+    const response = await fetch(
+      `${url.replace(/^ws/, 'http')}/v1/operator/effect-manifests/eff_1/decision`,
+      {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', 'x-operator-token': 'gateway-test-token' },
+        body: JSON.stringify({ decision: 'approve' }),
+      },
+    );
+    expect(response.status).toBe(403);
+    expect(await response.json()).toMatchObject({ status: 'BLOCKED' });
+  });
   it('rejects anonymous mesh telemetry requests', async () => {
     const response = await fetch(
       `http://127.0.0.1:${(server.address() as AddressInfo).port}/api/mesh/nodes`,
@@ -91,5 +103,116 @@ describe('Bifrost WebSocket gateway', () => {
     expect(typeof frame.payload.portfolioValuation).toBe('number');
     expect(frame.payload.portfolioValuation).toBe(14_200_000);
     expect(typeof frame.payload.updatedAt).toBe('string');
+  });
+
+  it('supports HiveIDE/VFS SUBSCRIBE and UNSUBSCRIBE topic control frames', async () => {
+    const ws = new WebSocket(url, { headers: { 'x-operator-token': 'gateway-test-token' } });
+
+    const frames: Array<{ type: string; payload: { topics?: string[] } }> = [];
+    await new Promise<void>((resolve, reject) => {
+      const timer = setTimeout(() => reject(new Error('timed out waiting for SUBSCRIBED')), 4000);
+      ws.on('message', (data) => {
+        const parsed = JSON.parse(data.toString());
+        frames.push(parsed);
+        if (frames.length === 1 && parsed.type === 'STATE_UPDATE') {
+          ws.send(
+            JSON.stringify({
+              type: 'SUBSCRIBE',
+              topics: ['vfs://worldtree/knights/inspira', 'ast://workspace/main'],
+            }),
+          );
+        } else if (frames.length === 2 && parsed.type === 'SUBSCRIBED') {
+          ws.send(JSON.stringify({ type: 'UNSUBSCRIBE', topics: ['ast://workspace/main'] }));
+        } else if (frames.length === 3 && parsed.type === 'SUBSCRIBED') {
+          clearTimeout(timer);
+          resolve();
+        }
+      });
+      ws.on('error', reject);
+    });
+    ws.close();
+
+    expect(frames[1].payload.topics).toContain('vfs://worldtree/knights/inspira');
+    expect(frames[1].payload.topics).toContain('ast://workspace/main');
+    expect(frames[2].payload.topics).toContain('vfs://worldtree/knights/inspira');
+    expect(frames[2].payload.topics).not.toContain('ast://workspace/main');
+  });
+
+  it('provisions a tenant via /v1/tenants and namespaces WS topics per realm', async () => {
+    const base = url.replace(/^ws/, 'http');
+    const createRes = await fetch(`${base}/v1/tenants`, {
+      method: 'POST',
+      headers: {
+        'content-type': 'application/json',
+        'x-operator-token': 'gateway-test-token',
+      },
+      body: JSON.stringify({
+        realm: 'headartworks-test',
+        name: 'Head Artworks Test',
+        tier: 'sovereign',
+        ramCeilingMb: 512,
+      }),
+    });
+    expect(createRes.status).toBe(201);
+    const created = (await createRes.json()) as { realm: string; keyConfigured: boolean };
+    expect(created.realm).toBe('headartworks-test');
+    expect(created.keyConfigured).toBe(true);
+    expect('signingSecret' in created).toBe(false);
+
+    const ws = new WebSocket(url, { headers: { 'x-operator-token': 'gateway-test-token' } });
+    const ack = await new Promise<{ type: string; payload: { realm?: string; topics?: string[] } }>(
+      (resolve, reject) => {
+        const timer = setTimeout(() => reject(new Error('timed out')), 4000);
+        ws.on('message', (data) => {
+          const parsed = JSON.parse(data.toString());
+          if (parsed.type === 'STATE_UPDATE') {
+            ws.send(
+              JSON.stringify({
+                type: 'SUBSCRIBE',
+                realm: 'headartworks-test',
+                topics: ['vfs://storefront'],
+              }),
+            );
+          } else if (parsed.type === 'SUBSCRIBED') {
+            clearTimeout(timer);
+            resolve(parsed);
+          }
+        });
+        ws.on('error', reject);
+      },
+    );
+    ws.close();
+    expect(ack.payload.realm).toBe('headartworks-test');
+    expect(ack.payload.topics).toContain('tenant:headartworks-test:vfs://storefront');
+  });
+
+  it('exposes the 9router health probe contract at /api/bifrost/9router/health', async () => {
+    const base = url.replace(/^ws/, 'http');
+    const res = await fetch(`${base}/api/bifrost/9router/health`);
+    expect([200, 503]).toContain(res.status);
+    const body = (await res.json()) as {
+      endpoint: string;
+      keyConfigured: boolean;
+      health: { provider: string; nodeId: string; status: string };
+    };
+    expect(body.endpoint).toMatch(/^https?:\/\//);
+    expect(typeof body.keyConfigured).toBe('boolean');
+    expect(body.health.provider).toBe('9router');
+    expect(body.health.nodeId).toBe('nine-router-20128');
+  });
+
+  it('exposes the OmniRouter registry with 9router wired at /v1/inference/registry', async () => {
+    const base = url.replace(/^ws/, 'http');
+    const res = await fetch(`${base}/v1/inference/registry`, {
+      headers: { 'x-operator-token': 'gateway-test-token' },
+    });
+    expect(res.status).toBe(200);
+    const snap = (await res.json()) as {
+      nodes: Array<{ provider: string; nodeId: string }>;
+      aliases: Array<{ alias: string }>;
+    };
+    expect(snap.nodes.some((n) => n.provider === '9router')).toBe(true);
+    expect(snap.aliases.some((a) => a.alias === 'code.primary')).toBe(true);
+    expect(snap.aliases.some((a) => a.alias === 'local.small.chat')).toBe(true);
   });
 });

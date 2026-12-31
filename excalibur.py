@@ -80,3 +80,7 @@ def main() -> None:
 
 # Alias for the PyInstaller spec's Analysis target.
 excalibur_main = main
+
+
+if __name__ == "__main__":
+    main()

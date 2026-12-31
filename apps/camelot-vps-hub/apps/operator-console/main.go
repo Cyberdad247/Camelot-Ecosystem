@@ -146,7 +146,7 @@ func main() {
 	mux.HandleFunc("/api/omarchy/status", func(w http.ResponseWriter, r *http.Request) {
 		metrics := omarchy.GetHealth()
 		w.Header().Set("Content-Type", "text/html")
-		
+
 		for _, m := range metrics {
 			statusColor := "text-emerald-400"
 			if m.Status != "ACTIVE" {
@@ -193,8 +193,8 @@ func main() {
         `))
 	})
 
-    // SSE Proxy to simulate World Tree API stream in the sandbox
-    mux.HandleFunc("/api/graph/stream", func(w http.ResponseWriter, r *http.Request) {
+	// SSE Proxy to simulate World Tree API stream in the sandbox
+	mux.HandleFunc("/api/graph/stream", func(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Type", "text/event-stream")
 		w.Header().Set("Cache-Control", "no-cache")
 		w.Header().Set("Connection", "keep-alive")
@@ -204,16 +204,16 @@ func main() {
 			http.Error(w, "Streaming unsupported", http.StatusInternalServerError)
 			return
 		}
-        
-        // Mocking the stream that would normally come from apps/world-tree-api
-        // Send a few simulated node events to trigger the 3D camera zoom
-        for i := 0; i < 3; i++ {
-            msg := fmt.Sprintf(`{"event": "graph_update", "node_id": "N-MOCK-%d", "type": "memory.promoted"}`, i)
-            fmt.Fprintf(w, "data: %s\n\n", msg)
-            flusher.Flush()
-            time.Sleep(3 * time.Second)
-        }
-    })
+
+		// Mocking the stream that would normally come from apps/world-tree-api
+		// Send a few simulated node events to trigger the 3D camera zoom
+		for i := 0; i < 3; i++ {
+			msg := fmt.Sprintf(`{"event": "graph_update", "node_id": "N-MOCK-%d", "type": "memory.promoted"}`, i)
+			fmt.Fprintf(w, "data: %s\n\n", msg)
+			flusher.Flush()
+			time.Sleep(3 * time.Second)
+		}
+	})
 
 	log.Println("Operator Console UI starting on :3004")
 	if err := http.ListenAndServe(":3004", mux); err != nil {
