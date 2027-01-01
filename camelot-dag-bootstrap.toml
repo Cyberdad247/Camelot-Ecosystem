@@ -109,16 +109,36 @@ knight = "SIR_GIDEON"
 status = "confirmed"
 inputs = [
   "CONTRACTS.lock",
+  "scripts/build_and_verify_bifrost.sh",
   "scripts/verify_contracts_lock.sh",
   "scripts/run_go_race_checks.sh",
   ".githooks/pre-push",
 ]
 verify = [
   "./scripts/verify_contracts_lock.sh",
-  "bash -n .githooks/pre-push .githooks/install-hooks.sh",
+  "bash -n scripts/build_and_verify_bifrost.sh .githooks/pre-push .githooks/install-hooks.sh",
   "./scripts/run_go_race_checks.sh",
 ]
 barrier = "sha256_lock_in_pre_push_hook"
+
+[[dag_lanes]]
+id = "L6_ukg_nano_substrate"
+knight = "SIR_HELIOS"
+status = "confirmed"
+inputs = [
+  "crates/camelot-substrate",
+  "crates/camelot-ukg-nano",
+  "crates/camelot-kernel",
+  "03_VAULT/UKG/UKG_NANO_MANIFEST.json",
+  "deploy/omarchy",
+]
+verify = [
+  "cargo test -p camelot-substrate -j 1",
+  "cargo test -p camelot-ukg-nano -j 1",
+  "cargo test -p camelot-kernel -j 1",
+  "cargo run -p camelot-ukg-nano -j 1 -- verify 03_VAULT/UKG/UKG_NANO_MANIFEST.json",
+]
+barrier = "ed25519_log_keyring_durable_epoch_omarchy_slices_and_ukg_nano_closure"
 
 [known_limits]
 - "bifrost-router serves HTTP on :4433 behind the host firewall/tailscale0; embedding Tailscale tsnet is not included, so no live tailnet integration test runs here."

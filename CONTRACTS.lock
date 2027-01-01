@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: MIT
 # SHA-256 lock over Camelot-OS contract files.
 # Regenerate with: ./scripts/verify_contracts_lock.sh --generate
-a852f635117f626907e124e4d868f9825b605e3a9c71f679a93ceb8f00da154e *camelot-dag-bootstrap.toml
+62988d4aea12118d8eb9b0116cbc39dea9a8eeddacf97e770a2a1772a56f8d64 *camelot-dag-bootstrap.toml
 b52db8fb0ee30d1b24a130f39b9528666864632b7a2361d8d8c80aee54268180 *01_KERNEL/sonus/testdata/sac_frames.txt
 bbff324dbb2a9accf1a89cb22b2673ee3b1353786c005ba7b0bbc1d8850e8953 *crates/camelot-sonus/src/golay.rs
 58c4cea65f341946af7865937ad13961666abf44c96424e166befa687aa81802 *crates/camelot-sonus/src/sac_frame.rs
@@ -29,4 +29,6 @@ c9a3bcbc0872f77a1dab7cd6942199a1180664211b7ea3db924ab3f59d8626b7 *systemd/camelo
 03f3da915b525917405fe102a2637e778440d501510d00c27e7c102da6835fcb *systemd/camelot-doctor.service
 61b821b9c5f4cb95352017d095bf9f2dd335bb30626fa5426d4bf4f84e960fec *systemd/camelot-hermes-wal-verify.service
 b5668cb120a17654fefa1095e2e6bf6f790e9c8831a5f58dc804fdd7bed9c654 *systemd/camelot-doctor.timer
+5ced3d3bcf7fb980d9e24ba3c7df8ca371a2a08f08e7c569601a4904e696d608 *scripts/build_and_verify_bifrost.sh
+87ffebba1e11cf86f92591b4466cc3a28d82618f43e025632921655b8022855c *03_VAULT/UKG/UKG_NANO_MANIFEST.json
 212717fafba8b0982c1164b7216f138151267f17ebe74fa3c9a8f5aa45733b4e *.github/workflows/go-race.yml

@@ -38,6 +38,8 @@ FILES=(
   "systemd/camelot-doctor.service"
   "systemd/camelot-hermes-wal-verify.service"
   "systemd/camelot-doctor.timer"
+  "scripts/build_and_verify_bifrost.sh"
+  "03_VAULT/UKG/UKG_NANO_MANIFEST.json"
   ".github/workflows/go-race.yml"
 )
 
