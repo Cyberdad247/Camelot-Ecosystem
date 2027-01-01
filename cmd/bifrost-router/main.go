@@ -20,6 +20,8 @@ package main
 
 import (
 	"context"
+	"crypto/sha256"
+	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"log"
@@ -27,6 +29,7 @@ import (
 	"os"
 	"os/signal"
 	"strconv"
+	"sync"
 	"syscall"
 	"time"
 
@@ -45,6 +48,18 @@ func NewHandler(gate *bifrost.Gate) http.Handler {
 			return
 		}
 		writeJSON(w, http.StatusOK, map[string]string{"status": "ok", "service": serviceName})
+	})
+	mux.HandleFunc("/verify_local", func(w http.ResponseWriter, r *http.Request) {
+		if r.Method != http.MethodGet {
+			w.WriteHeader(http.StatusMethodNotAllowed)
+			return
+		}
+		writeJSON(w, http.StatusOK, map[string]any{
+			"status":   "verified_local",
+			"service":  serviceName,
+			"contract": "ADR-0003",
+			"plane":    "RP2",
+		})
 	})
 	mux.HandleFunc("/metrics", func(w http.ResponseWriter, r *http.Request) {
 		if r.Method != http.MethodGet {
@@ -67,6 +82,44 @@ func NewHandler(gate *bifrost.Gate) http.Handler {
 		})
 	})
 	mux.Handle("/ffi/echo", gate.Middleware(echo))
+
+	var idemMu sync.Mutex
+	seenIdem := make(map[string]struct{})
+	goldenAudit := http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.Method != http.MethodPost {
+			w.WriteHeader(http.StatusMethodNotAllowed)
+			return
+		}
+		idemKey := r.Header.Get("X-Idempotency-Key")
+		if idemKey == "" {
+			writeJSON(w, http.StatusBadRequest, map[string]string{"error": "X-Idempotency-Key header required"})
+			return
+		}
+		idemMu.Lock()
+		if _, dup := seenIdem[idemKey]; dup {
+			idemMu.Unlock()
+			writeJSON(w, http.StatusConflict, map[string]string{
+				"error":           "REPLAY_REJECTED",
+				"idempotency_key": idemKey,
+			})
+			return
+		}
+		seenIdem[idemKey] = struct{}{}
+		idemMu.Unlock()
+
+		knight := r.Header.Get("X-Camelot-Knight")
+		capName := r.Header.Get("X-Camelot-Capability")
+		sum := sha256.Sum256([]byte(serviceName + "|" + idemKey + "|" + knight + "|" + capName))
+		writeJSON(w, http.StatusOK, map[string]any{
+			"status":          "VERIFIED_RECEIPT",
+			"mission":         "golden_read_only_audit_v1",
+			"idempotency_key": idemKey,
+			"knight":          knight,
+			"capability":      capName,
+			"receipt_hash":    "sha256:" + hex.EncodeToString(sum[:]),
+		})
+	})
+	mux.Handle("/v1/mission/golden/audit", gate.Middleware(goldenAudit))
 	return mux
 }
 

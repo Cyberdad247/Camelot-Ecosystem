@@ -110,3 +110,49 @@ func TestMetricsRoute(t *testing.T) {
 		t.Fatalf("metrics after 403: %q", rec.Body.String())
 	}
 }
+
+func TestVerifyLocalAndGoldenMissionAudit(t *testing.T) {
+	now := time.Unix(1_800_000_000, 0)
+	h, leases := testRouter(t, now)
+
+	// 1. /verify_local returns 200 with ADR-0003 metadata
+	rec := httptest.NewRecorder()
+	h.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/verify_local", nil))
+	if rec.Code != http.StatusOK || !strings.Contains(rec.Body.String(), `"ADR-0003"`) {
+		t.Fatalf("verify_local failed: %d %s", rec.Code, rec.Body.String())
+	}
+
+	// 2. Unauthenticated Golden Mission request rejected by Gate 1
+	rec = httptest.NewRecorder()
+	h.ServeHTTP(rec, httptest.NewRequest(http.MethodPost, "/v1/mission/golden/audit", nil))
+	if rec.Code != http.StatusForbidden {
+		t.Fatalf("expected 403 without lease, got %d", rec.Code)
+	}
+
+	// 3. Valid leased request succeeds with receipt_hash
+	tok := issue(t, leases, now, "SIR_HELIOS", "mission:read_only")
+	makeReq := func(idem string) *http.Request {
+		req := httptest.NewRequest(http.MethodPost, "/v1/mission/golden/audit", nil)
+		req.Header.Set("X-Camelot-Knight", "SIR_HELIOS")
+		req.Header.Set("X-Camelot-Capability", "mission:read_only")
+		req.Header.Set("X-Camelot-Lease", tok)
+		req.Header.Set("X-Camelot-Risk", "10")
+		if idem != "" {
+			req.Header.Set("X-Idempotency-Key", idem)
+		}
+		return req
+	}
+
+	rec = httptest.NewRecorder()
+	h.ServeHTTP(rec, makeReq("gm-001"))
+	if rec.Code != http.StatusOK || !strings.Contains(rec.Body.String(), `"VERIFIED_RECEIPT"`) {
+		t.Fatalf("golden audit failed: %d %s", rec.Code, rec.Body.String())
+	}
+
+	// 4. Replay with same X-Idempotency-Key rejected with 409 Conflict
+	rec = httptest.NewRecorder()
+	h.ServeHTTP(rec, makeReq("gm-001"))
+	if rec.Code != http.StatusConflict || !strings.Contains(rec.Body.String(), `"REPLAY_REJECTED"`) {
+		t.Fatalf("expected 409 replay rejection, got %d %s", rec.Code, rec.Body.String())
+	}
+}

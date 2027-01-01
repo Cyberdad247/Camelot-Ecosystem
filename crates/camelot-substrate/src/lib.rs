@@ -1,12 +1,14 @@
 //! Camelot-OS v0.5 Scalable Substrate (Native Pentad Rust)
 //! =======================================================
 
+pub mod golden_mission;
 pub mod gossip;
 pub mod keyring;
 pub mod log;
 pub mod segmented_store;
 pub mod signer;
 pub mod snapshot;
+pub mod threshold;
 pub mod verify_cache;
 
 #[cfg(test)]
