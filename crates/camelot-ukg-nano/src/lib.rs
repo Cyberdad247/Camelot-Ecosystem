@@ -6,16 +6,17 @@ pub mod distiller;
 pub mod manifest;
 pub mod registry;
 pub mod render;
+pub mod tiers;
 pub mod verify;
 
 pub use core::{Alpha, Gamma, Gap, OmegaElement, Status};
 pub use distiller::{distill, DistillationResult};
 pub use manifest::{
     build_canonical_manifest, build_manifest, diff_manifests, load_manifest, save_manifest,
-    IntegrityAttestation, LossyDisclosure, ManifestDiff, ManifestSummary, UkgNanoManifest,
-    DISTILLER_PROTOCOL,
+    AuditDimension, AuditVerdict, IntegrityAttestation, LossyDisclosure, ManifestDiff,
+    ManifestSummary, UkgNanoManifest, DISTILLER_PROTOCOL,
 };
-pub use render::{render_glyph, render_nano_card, NANO_GAP_TOKENS};
+pub use render::{render_glyph, render_glyth, render_nano_card, NANO_GAP_TOKENS};
 pub use verify::verify_manifest;
 
 #[cfg(test)]
@@ -115,5 +116,20 @@ mod tests {
         let res = distill(&manifest.alpha, &manifest.gamma, &manifest.omega, &[]);
         assert!(!res.honest);
         assert!(res.violations.iter().any(|v| v.starts_with("HONESTY:")));
+    }
+
+    #[test]
+    fn audit_verdict_and_glyth_diagram_are_complete() {
+        let (manifest, _) = build_canonical_manifest();
+        assert_eq!(manifest.audit_verdict.dimensions.len(), 10);
+        assert_eq!(manifest.audit_verdict.critical_path.len(), 7);
+        assert_eq!(
+            manifest.audit_verdict.overall,
+            "architecture-ready, implementation-early"
+        );
+        let glyth = render_glyth();
+        assert!(glyth.contains("ALPHA-OMEGA GLYTH"));
+        assert!(glyth.contains("NON-SOVEREIGN"));
+        assert!(glyth.contains("(A1..A5) ∘ (G1..G5)"));
     }
 }

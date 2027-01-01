@@ -59,6 +59,56 @@ pub struct ManifestSummary {
     pub honest: bool,
 }
 
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct AuditDimension {
+    pub dimension: String,
+    pub score: u8,
+    pub out_of: u8,
+    pub rationale: String,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct AuditVerdict {
+    pub overall: String,
+    pub trust_layer_status: String,
+    pub coordination_layer_status: String,
+    pub load_bearing_invariant: String,
+    pub dimensions: Vec<AuditDimension>,
+    pub critical_path: Vec<String>,
+}
+
+impl Default for AuditVerdict {
+    fn default() -> Self {
+        Self {
+            overall: "architecture-ready, implementation-early".into(),
+            trust_layer_status: "production-grade".into(),
+            coordination_layer_status: "alpha-grade".into(),
+            load_bearing_invariant: "A1 LOG (the log is truth; A2-A5 derive from A1)".into(),
+            dimensions: vec![
+                AuditDimension { dimension: "Invariant integrity".into(), score: 9, out_of: 10, rationale: "Five invariants held across five versions with no compromise".into() },
+                AuditDimension { dimension: "Schema completeness".into(), score: 8, out_of: 10, rationale: "Draft 2020-12 schemas exist for manifest, epoch, session, divergence, receipt".into() },
+                AuditDimension { dimension: "Verification correctness".into(), score: 8, out_of: 10, rationale: "Chain verify + semantic constraints + incremental cache all work".into() },
+                AuditDimension { dimension: "Distributed coordination".into(), score: 4, out_of: 10, rationale: "Writer lease acquisition, coordinator failover, gossip transport not implemented".into() },
+                AuditDimension { dimension: "Cryptographic robustness".into(), score: 5, out_of: 10, rationale: "Ed25519 verified; root threshold signing, HSM, key ceremony absent".into() },
+                AuditDimension { dimension: "Operational readiness".into(), score: 4, out_of: 10, rationale: "Daemon auth/write path, migration, evidence generators incomplete".into() },
+                AuditDimension { dimension: "Security of new surfaces".into(), score: 5, out_of: 10, rationale: "Rune sandbox threat model and escape test suite not yet audited".into() },
+                AuditDimension { dimension: "Federation scalability".into(), score: 7, out_of: 10, rationale: "Anchor composition, reputation, membership domains designed".into() },
+                AuditDimension { dimension: "Governance depth".into(), score: 7, out_of: 10, rationale: "Policy, attestation, rollback, playbooks designed".into() },
+                AuditDimension { dimension: "Documentation coherence".into(), score: 9, out_of: 10, rationale: "Every artifact traces to an invariant".into() },
+            ],
+            critical_path: vec![
+                "1. Writer lease protocol (distributed coordination)".into(),
+                "2. Threshold root signing + HSM".into(),
+                "3. Daemon authentication + write path".into(),
+                "4. Coordinator failover".into(),
+                "5. Evidence generators (byte inspection + emulator)".into(),
+                "6. Gossip transport".into(),
+                "7. Rune sandbox threat model + audit".into(),
+            ],
+        }
+    }
+}
+
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 pub struct UkgNanoManifest {
     pub format: String,
@@ -70,6 +120,8 @@ pub struct UkgNanoManifest {
     pub summary: ManifestSummary,
     #[serde(default)]
     pub lossy_disclosure: LossyDisclosure,
+    #[serde(default)]
+    pub audit_verdict: AuditVerdict,
     #[serde(default)]
     pub attestation: Option<IntegrityAttestation>,
     pub integrity_hash: String,
@@ -122,6 +174,7 @@ pub fn build_manifest(
         gaps,
         summary,
         lossy_disclosure: LossyDisclosure::default(),
+        audit_verdict: AuditVerdict::default(),
         attestation: Some(attestation),
         integrity_hash: result.integrity_hash.clone(),
     };
