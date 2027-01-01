@@ -23,7 +23,7 @@
   designed  = 16
   gap       = 22
   conf      = 52%
-  hash      = sha256:c3d2d74ac521437e6691646a9a0a149e45b56cfe960ee8946e0430bd403091c5
+  hash      = sha256:b8c56408438b196d1a29703452e5292214a12f99d3b9d3c831b574628012c075
 
   ⟹  trust = reproducible(log + root-key)
   ⚑  risk  = LEASE-PROTO ∧ THRESH-KEY

@@ -1,0 +1,12 @@
+[package]
+name = "camelot-substrate"
+version = "0.5.0"
+edition = "2021"
+description = "Camelot-OS v0.5 Scalable Substrate: Ed25519 asymmetric signing, log-derived keyring, snapshot anchors, incremental verify cache, segmented log store, and O(log n) gossip fork localization"
+
+[dependencies]
+base64 = "0.22"
+ed25519-dalek = { version = "2", default-features = false }
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+sha2 = "0.10"

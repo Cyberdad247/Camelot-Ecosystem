@@ -85,7 +85,7 @@
         "A1"
       ],
       "artifacts": [
-        "crates/camelot-kernel/src/ledger.rs"
+        "crates/camelot-substrate/src/log.rs"
       ]
     },
     {
@@ -97,7 +97,7 @@
         "G1"
       ],
       "artifacts": [
-        "crates/camelot-kernel/src/signature.rs"
+        "crates/camelot-substrate/src/signer.rs"
       ]
     },
     {
@@ -110,7 +110,7 @@
         "G1"
       ],
       "artifacts": [
-        "apps/camelot-vps-hub/crates/camelot-crypto/src/lib.rs"
+        "crates/camelot-substrate/src/keyring.rs"
       ]
     },
     {
@@ -123,7 +123,7 @@
         "A2"
       ],
       "artifacts": [
-        "crates/camelot-journal/src/lib.rs"
+        "crates/camelot-substrate/src/log.rs"
       ]
     },
     {
@@ -163,7 +163,7 @@
         "G4"
       ],
       "artifacts": [
-        "crates/camelot-vkg-crystal/src/main.rs"
+        "crates/camelot-substrate/src/snapshot.rs"
       ]
     },
     {
@@ -176,7 +176,7 @@
         "A2"
       ],
       "artifacts": [
-        "crates/camelot-ukg-nano/src/verify.rs"
+        "crates/camelot-substrate/src/verify_cache.rs"
       ]
     },
     {
@@ -189,7 +189,7 @@
         "G1"
       ],
       "artifacts": [
-        "crates/camelot-layerfs/src/lib.rs"
+        "crates/camelot-substrate/src/segmented_store.rs"
       ]
     },
     {
@@ -228,7 +228,7 @@
         "A1"
       ],
       "artifacts": [
-        "crates/camelot-transport/src/router.rs"
+        "crates/camelot-substrate/src/gossip.rs"
       ]
     },
     {
@@ -738,7 +738,7 @@
     "labelled": true,
     "honest": true,
     "verifiable": true,
-    "symbolect_seal": "|🧠⊗(⚡💬)⟩ ⟨Ω_ALPHA_OMEGA_DISTILLER:UKG_NANO_v1.0|sha256:c3d2d74ac521437e⟩"
+    "symbolect_seal": "|🧠⊗(⚡💬)⟩ ⟨Ω_ALPHA_OMEGA_DISTILLER:UKG_NANO_v1.0|sha256:b8c56408438b196d⟩"
   },
-  "integrity_hash": "sha256:c3d2d74ac521437e6691646a9a0a149e45b56cfe960ee8946e0430bd403091c5"
+  "integrity_hash": "sha256:b8c56408438b196d1a29703452e5292214a12f99d3b9d3c831b574628012c075"
 }

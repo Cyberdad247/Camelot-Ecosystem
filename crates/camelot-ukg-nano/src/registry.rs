@@ -63,19 +63,19 @@ pub fn canonical_gamma() -> Vec<Gamma> {
 
 pub fn canonical_omega() -> Vec<OmegaElement> {
     let mut omega = vec![
-        // Tier 0 — built trust layer (17 elements)
-        OmegaElement::new("B01", 0, "signed log", Status::Built, &["G1", "A1"], &["crates/camelot-kernel/src/ledger.rs"]),
-        OmegaElement::new("B02", 0, "ed25519 signer", Status::Built, &["G1"], &["crates/camelot-kernel/src/signature.rs"]),
-        OmegaElement::new("B03", 0, "derived keyring", Status::Built, &["G4", "G1"], &["apps/camelot-vps-hub/crates/camelot-crypto/src/lib.rs"]),
-        OmegaElement::new("B04", 0, "state fold", Status::Built, &["A1", "A2"], &["crates/camelot-journal/src/lib.rs"]),
+        // Tier 0 — built trust layer (17 elements, Native Pentad Rust v0.5 substrate)
+        OmegaElement::new("B01", 0, "signed log", Status::Built, &["G1", "A1"], &["crates/camelot-substrate/src/log.rs"]),
+        OmegaElement::new("B02", 0, "ed25519 signer", Status::Built, &["G1"], &["crates/camelot-substrate/src/signer.rs"]),
+        OmegaElement::new("B03", 0, "derived keyring", Status::Built, &["G4", "G1"], &["crates/camelot-substrate/src/keyring.rs"]),
+        OmegaElement::new("B04", 0, "state fold", Status::Built, &["A1", "A2"], &["crates/camelot-substrate/src/log.rs"]),
         OmegaElement::new("B05", 0, "semantic constraints SC-1..SC-11", Status::Built, &["G3", "A5"], &["crates/camelot-kernel/src/invariants.rs"]),
         OmegaElement::new("B06", 0, "epoch chain admission GP-A9/A10", Status::Built, &["G2", "A4"], &["crates/camelot-kernel/src/epoch.rs"]),
-        OmegaElement::new("B07", 0, "snapshot anchors", Status::Built, &["A2", "G1", "G4"], &["crates/camelot-vkg-crystal/src/main.rs"]),
-        OmegaElement::new("B08", 0, "incremental verify cache", Status::Built, &["A3", "A2"], &["crates/camelot-ukg-nano/src/verify.rs"]),
-        OmegaElement::new("B09", 0, "segmented log store", Status::Built, &["A1", "G1"], &["crates/camelot-layerfs/src/lib.rs"]),
+        OmegaElement::new("B07", 0, "snapshot anchors", Status::Built, &["A2", "G1", "G4"], &["crates/camelot-substrate/src/snapshot.rs"]),
+        OmegaElement::new("B08", 0, "incremental verify cache", Status::Built, &["A3", "A2"], &["crates/camelot-substrate/src/verify_cache.rs"]),
+        OmegaElement::new("B09", 0, "segmented log store", Status::Built, &["A1", "G1"], &["crates/camelot-substrate/src/segmented_store.rs"]),
         OmegaElement::new("B10", 0, "lifecycle state machine GP-A11", Status::Built, &["G3", "G1"], &["crates/camelot-supervisor/src/lib.rs"]),
         OmegaElement::new("B11", 0, "HTTP daemon (read path)", Status::Built, &["A3", "G4"], &["apps/bifrost/src/server.ts"]),
-        OmegaElement::new("B12", 0, "gossip primitives (fork)", Status::Built, &["A3", "A1"], &["crates/camelot-transport/src/router.rs"]),
+        OmegaElement::new("B12", 0, "gossip primitives (fork)", Status::Built, &["A3", "A1"], &["crates/camelot-substrate/src/gossip.rs"]),
         OmegaElement::new("B13", 0, "manifest schema", Status::Built, &["A5", "G3", "G1"], &["packages/contracts/effect-manifest.schema.json"]),
         OmegaElement::new("B14", 0, "epoch schema", Status::Built, &["A4", "G2"], &["packages/contracts/authority-epoch.schema.json"]),
         OmegaElement::new("B15", 0, "session schema", Status::Built, &["A5", "G3"], &["packages/contracts/workspace-event.schema.json"]),

@@ -23,6 +23,7 @@ members = [
     "wasm/ledger-engine",
     "crates/camelot-vkg-crystal",
     "crates/camelot-ukg-nano",
+    "crates/camelot-substrate",
     "crates/camelot-kernel",
     "crates/camelot-spawner",
     "crates/camelot-transport",
