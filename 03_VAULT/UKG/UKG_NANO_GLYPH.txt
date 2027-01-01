@@ -1,0 +1,33 @@
+╔══════════════════════════════════════════════════════════════╗
+║  UKG_NANO v1.0  ·  CAMELOT-OS  ·  Universal Knowledge Glyph  ║
+╚══════════════════════════════════════════════════════════════╝
+
+  α  LOG · FOLD · VERIFY · LEASE · NON-SOV
+  γ  ENTRY · EPOCH · EVIDENCE · DERIVE · ANCHOR
+
+  ω  full surface:
+    T0:  17 built · 0 designed
+    T1:  0 built · 4 designed
+    T2:  0 built · 4 designed
+    T3:  0 built · 4 designed
+    T4:  0 built · 4 designed
+
+  ∅  22 gaps · 2 critical
+     critical: Writer lease acquisition protocol · Threshold root signing + HSM
+
+  ✓  closure:     PASS
+  ✓  partition:   PASS
+  ✓  honesty:     PASS
+
+  built     = 17
+  designed  = 16
+  gap       = 22
+  conf      = 52%
+  hash      = sha256:c3d2d74ac521437e6691646a9a0a149e45b56cfe960ee8946e0430bd403091c5
+
+  ⟹  trust = reproducible(log + root-key)
+  ⚑  risk  = LEASE-PROTO ∧ THRESH-KEY
+
+───────────────────────────────────────────────────────────────
+  Everything is a composition of α ∪ γ. The glyph is closed.
+───────────────────────────────────────────────────────────────

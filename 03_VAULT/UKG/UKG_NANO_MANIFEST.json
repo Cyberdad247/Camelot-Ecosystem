@@ -1,0 +1,667 @@
+{
+  "format": "ukg_nano/v1",
+  "target": "camelot-os-vmax",
+  "alpha": [
+    {
+      "id": "A1",
+      "name": "LOG",
+      "statement": "The log is truth: no source of state exists outside the log.",
+      "artifacts": [
+        "crates/camelot-kernel/src/ledger.rs",
+        "crates/camelot-journal/src/lib.rs"
+      ]
+    },
+    {
+      "id": "A2",
+      "name": "FOLD",
+      "statement": "State is a fold: fold_log(entries) is deterministic and total.",
+      "artifacts": [
+        "crates/camelot-kernel/src/lib.rs"
+      ]
+    },
+    {
+      "id": "A3",
+      "name": "VERIFY",
+      "statement": "Verification is defined by the log: log + root key reproduce state.",
+      "artifacts": [
+        "crates/camelot-kernel/src/signature.rs",
+        "crates/camelot-vkg-crystal/src/main.rs"
+      ]
+    },
+    {
+      "id": "A4",
+      "name": "LEASE",
+      "statement": "Single writer per domain: writer identity is epoch-scoped, term-fenced.",
+      "artifacts": [
+        "crates/camelot-kernel/src/epoch.rs",
+        "crates/camelot-kernel/src/lease.rs"
+      ]
+    },
+    {
+      "id": "A5",
+      "name": "NON-SOV",
+      "statement": "Non-sovereign intake: external artifacts never gain sovereign authority.",
+      "artifacts": [
+        "docs/architecture/CAMELOT-OS-vMAX-3.1-SOVEREIGN-ASSIMILATION-MASTER-SUITE.md",
+        "crates/camelot-kernel/src/anya_gate.rs"
+      ]
+    }
+  ],
+  "gamma": [
+    {
+      "id": "G1",
+      "name": "ENTRY",
+      "description": "Signed hash-chained entry — the atom of the log."
+    },
+    {
+      "id": "G2",
+      "name": "EPOCH",
+      "description": "Epoch chain — writer identity scoped to chain."
+    },
+    {
+      "id": "G3",
+      "name": "EVIDENCE",
+      "description": "Named, hashed artifact required for a transition."
+    },
+    {
+      "id": "G4",
+      "name": "DERIVE",
+      "description": "Recompute any claim from log + root key."
+    },
+    {
+      "id": "G5",
+      "name": "ANCHOR",
+      "description": "Commit one domain's state into another domain."
+    }
+  ],
+  "omega": [
+    {
+      "id": "B01",
+      "tier": 0,
+      "name": "signed log",
+      "status": "built",
+      "composes": [
+        "G1",
+        "A1"
+      ],
+      "artifacts": [
+        "crates/camelot-kernel/src/ledger.rs"
+      ]
+    },
+    {
+      "id": "B02",
+      "tier": 0,
+      "name": "ed25519 signer",
+      "status": "built",
+      "composes": [
+        "G1"
+      ],
+      "artifacts": [
+        "crates/camelot-kernel/src/signature.rs"
+      ]
+    },
+    {
+      "id": "B03",
+      "tier": 0,
+      "name": "derived keyring",
+      "status": "built",
+      "composes": [
+        "G4",
+        "G1"
+      ],
+      "artifacts": [
+        "apps/camelot-vps-hub/crates/camelot-crypto/src/lib.rs"
+      ]
+    },
+    {
+      "id": "B04",
+      "tier": 0,
+      "name": "state fold",
+      "status": "built",
+      "composes": [
+        "A1",
+        "A2"
+      ],
+      "artifacts": [
+        "crates/camelot-journal/src/lib.rs"
+      ]
+    },
+    {
+      "id": "B05",
+      "tier": 0,
+      "name": "semantic constraints SC-1..SC-11",
+      "status": "built",
+      "composes": [
+        "G3",
+        "A5"
+      ],
+      "artifacts": [
+        "crates/camelot-kernel/src/invariants.rs"
+      ]
+    },
+    {
+      "id": "B06",
+      "tier": 0,
+      "name": "epoch chain admission GP-A9/A10",
+      "status": "built",
+      "composes": [
+        "G2",
+        "A4"
+      ],
+      "artifacts": [
+        "crates/camelot-kernel/src/epoch.rs"
+      ]
+    },
+    {
+      "id": "B07",
+      "tier": 0,
+      "name": "snapshot anchors",
+      "status": "built",
+      "composes": [
+        "A2",
+        "G1",
+        "G4"
+      ],
+      "artifacts": [
+        "crates/camelot-vkg-crystal/src/main.rs"
+      ]
+    },
+    {
+      "id": "B08",
+      "tier": 0,
+      "name": "incremental verify cache",
+      "status": "built",
+      "composes": [
+        "A3",
+        "A2"
+      ],
+      "artifacts": [
+        "crates/camelot-ukg-nano/src/verify.rs"
+      ]
+    },
+    {
+      "id": "B09",
+      "tier": 0,
+      "name": "segmented log store",
+      "status": "built",
+      "composes": [
+        "A1",
+        "G1"
+      ],
+      "artifacts": [
+        "crates/camelot-layerfs/src/lib.rs"
+      ]
+    },
+    {
+      "id": "B10",
+      "tier": 0,
+      "name": "lifecycle state machine GP-A11",
+      "status": "built",
+      "composes": [
+        "G3",
+        "G1"
+      ],
+      "artifacts": [
+        "crates/camelot-supervisor/src/lib.rs"
+      ]
+    },
+    {
+      "id": "B11",
+      "tier": 0,
+      "name": "HTTP daemon (read path)",
+      "status": "built",
+      "composes": [
+        "A3",
+        "G4"
+      ],
+      "artifacts": [
+        "apps/bifrost/src/server.ts"
+      ]
+    },
+    {
+      "id": "B12",
+      "tier": 0,
+      "name": "gossip primitives (fork)",
+      "status": "built",
+      "composes": [
+        "A3",
+        "A1"
+      ],
+      "artifacts": [
+        "crates/camelot-transport/src/router.rs"
+      ]
+    },
+    {
+      "id": "B13",
+      "tier": 0,
+      "name": "manifest schema",
+      "status": "built",
+      "composes": [
+        "A5",
+        "G3",
+        "G1"
+      ],
+      "artifacts": [
+        "packages/contracts/effect-manifest.schema.json"
+      ]
+    },
+    {
+      "id": "B14",
+      "tier": 0,
+      "name": "epoch schema",
+      "status": "built",
+      "composes": [
+        "A4",
+        "G2"
+      ],
+      "artifacts": [
+        "packages/contracts/authority-epoch.schema.json"
+      ]
+    },
+    {
+      "id": "B15",
+      "tier": 0,
+      "name": "session schema",
+      "status": "built",
+      "composes": [
+        "A5",
+        "G3"
+      ],
+      "artifacts": [
+        "packages/contracts/workspace-event.schema.json"
+      ]
+    },
+    {
+      "id": "B16",
+      "tier": 0,
+      "name": "divergence-review schema",
+      "status": "built",
+      "composes": [
+        "A5",
+        "G3"
+      ],
+      "artifacts": [
+        "packages/contracts/gideon-verdict.schema.json"
+      ]
+    },
+    {
+      "id": "B17",
+      "tier": 0,
+      "name": "delivery-receipt schema",
+      "status": "built",
+      "composes": [
+        "G3",
+        "G1"
+      ],
+      "artifacts": [
+        "packages/contracts/receipt.schema.json"
+      ]
+    },
+    {
+      "id": "D101",
+      "tier": 1,
+      "name": "VC issuance from log",
+      "status": "designed",
+      "composes": [
+        "A5",
+        "G4"
+      ],
+      "artifacts": []
+    },
+    {
+      "id": "D102",
+      "tier": 1,
+      "name": "DID documents from log",
+      "status": "designed",
+      "composes": [
+        "G2",
+        "G4"
+      ],
+      "artifacts": []
+    },
+    {
+      "id": "D103",
+      "tier": 1,
+      "name": "capability leases",
+      "status": "designed",
+      "composes": [
+        "A4",
+        "G4"
+      ],
+      "artifacts": []
+    },
+    {
+      "id": "D104",
+      "tier": 1,
+      "name": "portable state proofs",
+      "status": "designed",
+      "composes": [
+        "A3",
+        "G4"
+      ],
+      "artifacts": []
+    },
+    {
+      "id": "D201",
+      "tier": 2,
+      "name": "parent-child anchors",
+      "status": "designed",
+      "composes": [
+        "G5",
+        "G1"
+      ],
+      "artifacts": []
+    },
+    {
+      "id": "D202",
+      "tier": 2,
+      "name": "cross-domain references",
+      "status": "designed",
+      "composes": [
+        "G5",
+        "A3"
+      ],
+      "artifacts": []
+    },
+    {
+      "id": "D203",
+      "tier": 2,
+      "name": "reputation engine",
+      "status": "designed",
+      "composes": [
+        "G4",
+        "G2"
+      ],
+      "artifacts": []
+    },
+    {
+      "id": "D204",
+      "tier": 2,
+      "name": "federation membership domain",
+      "status": "designed",
+      "composes": [
+        "A5",
+        "G3",
+        "G5"
+      ],
+      "artifacts": []
+    },
+    {
+      "id": "D301",
+      "tier": 3,
+      "name": "assimilation API (orchestrator)",
+      "status": "designed",
+      "composes": [
+        "G3",
+        "G1"
+      ],
+      "artifacts": []
+    },
+    {
+      "id": "D302",
+      "tier": 3,
+      "name": "automatic evidence generators",
+      "status": "designed",
+      "composes": [
+        "G3"
+      ],
+      "artifacts": []
+    },
+    {
+      "id": "D303",
+      "tier": 3,
+      "name": "payload dependency graph",
+      "status": "designed",
+      "composes": [
+        "G4",
+        "G5"
+      ],
+      "artifacts": []
+    },
+    {
+      "id": "D304",
+      "tier": 3,
+      "name": "revocation propagation",
+      "status": "designed",
+      "composes": [
+        "G4",
+        "G3"
+      ],
+      "artifacts": []
+    },
+    {
+      "id": "D401",
+      "tier": 4,
+      "name": "compliance attestations",
+      "status": "designed",
+      "composes": [
+        "G4",
+        "G3"
+      ],
+      "artifacts": []
+    },
+    {
+      "id": "D402",
+      "tier": 4,
+      "name": "rollback safety",
+      "status": "designed",
+      "composes": [
+        "G1",
+        "G3"
+      ],
+      "artifacts": []
+    },
+    {
+      "id": "D403",
+      "tier": 4,
+      "name": "governance-as-runes",
+      "status": "designed",
+      "composes": [
+        "A4",
+        "G3",
+        "G1"
+      ],
+      "artifacts": []
+    },
+    {
+      "id": "D404",
+      "tier": 4,
+      "name": "incident playbooks",
+      "status": "designed",
+      "composes": [
+        "G2",
+        "G3",
+        "G1"
+      ],
+      "artifacts": []
+    }
+  ],
+  "gaps": [
+    {
+      "id": "GAP-01",
+      "severity": "critical",
+      "description": "Writer lease acquisition protocol — distributed coordination under partition not designed.",
+      "blocks": [
+        "B06"
+      ]
+    },
+    {
+      "id": "GAP-02",
+      "severity": "critical",
+      "description": "Threshold root signing + HSM — single root key is total federation loss if compromised.",
+      "blocks": []
+    },
+    {
+      "id": "GAP-03",
+      "severity": "high",
+      "description": "Daemon write path — /lifecycle/* returns 501.",
+      "blocks": [
+        "B11"
+      ]
+    },
+    {
+      "id": "GAP-04",
+      "severity": "high",
+      "description": "Daemon auth — no mTLS, no tokens, no rate limiting.",
+      "blocks": [
+        "B11"
+      ]
+    },
+    {
+      "id": "GAP-05",
+      "severity": "high",
+      "description": "Coordinator failover protocol not designed.",
+      "blocks": []
+    },
+    {
+      "id": "GAP-06",
+      "severity": "high",
+      "description": "Rune sandbox threat model — gVisor/Wasm is an assertion, not an audit.",
+      "blocks": [
+        "D403"
+      ]
+    },
+    {
+      "id": "GAP-07",
+      "severity": "medium",
+      "description": "Gossip transport — algorithm exists, network layer does not.",
+      "blocks": [
+        "B12"
+      ]
+    },
+    {
+      "id": "GAP-08",
+      "severity": "medium",
+      "description": "Evidence generators — byte inspection and emulator are interface-only.",
+      "blocks": [
+        "D302"
+      ]
+    },
+    {
+      "id": "GAP-09",
+      "severity": "medium",
+      "description": "DWNLogStore — every method raises NotImplementedError.",
+      "blocks": []
+    },
+    {
+      "id": "GAP-10",
+      "severity": "medium",
+      "description": "Migration path — v0.3 state file to v0.4/v0.5 log not designed.",
+      "blocks": []
+    },
+    {
+      "id": "GAP-11",
+      "severity": "medium",
+      "description": "Entry-type versioning policy for old/new validator compatibility not designed.",
+      "blocks": []
+    },
+    {
+      "id": "GAP-12",
+      "severity": "medium",
+      "description": "Partial replication — fold assumes full log, not specified for partial.",
+      "blocks": [
+        "B04"
+      ]
+    },
+    {
+      "id": "GAP-13",
+      "severity": "medium",
+      "description": "Bridge review bottleneck — human review is throughput ceiling.",
+      "blocks": [
+        "D301"
+      ]
+    },
+    {
+      "id": "GAP-14",
+      "severity": "medium",
+      "description": "Performance benchmarks — '100M entries' is unmeasured.",
+      "blocks": []
+    },
+    {
+      "id": "GAP-15",
+      "severity": "medium",
+      "description": "Deployment artifacts — Kubernetes, Helm, Terraform absent (systemd/Omarchy native only).",
+      "blocks": []
+    },
+    {
+      "id": "GAP-16",
+      "severity": "medium",
+      "description": "SLOs/RTOs/RPOs and disaster recovery — not specified.",
+      "blocks": []
+    },
+    {
+      "id": "GAP-17",
+      "severity": "medium",
+      "description": "Unified threat model — individual surfaces only, no system analysis.",
+      "blocks": []
+    },
+    {
+      "id": "GAP-18",
+      "severity": "medium",
+      "description": "Federation bootstrap ceremony — how does the first federation form?",
+      "blocks": []
+    },
+    {
+      "id": "GAP-19",
+      "severity": "low",
+      "description": "Cross-domain cycle detection — designed in tier 2, not implemented.",
+      "blocks": [
+        "D202"
+      ]
+    },
+    {
+      "id": "GAP-20",
+      "severity": "low",
+      "description": "Reputation integration — designed, advisory, not wired into epoch admission.",
+      "blocks": [
+        "D203"
+      ]
+    },
+    {
+      "id": "GAP-21",
+      "severity": "low",
+      "description": "Data retention and deletion — log is append-only forever.",
+      "blocks": []
+    },
+    {
+      "id": "GAP-22",
+      "severity": "low",
+      "description": "Compliance regime mapping — which policy satisfies which regulation.",
+      "blocks": []
+    }
+  ],
+  "summary": {
+    "built_count": 17,
+    "designed_count": 16,
+    "gap_count": 22,
+    "critical_gaps": [
+      "GAP-01",
+      "GAP-02"
+    ],
+    "confidence": 0.5152,
+    "closed": true,
+    "partitioned": true,
+    "honest": true
+  },
+  "lossy_disclosure": {
+    "lossless": false,
+    "dropped": [
+      "schema_detail: JSON Schema files and SC-1..SC-11 bodies (existence encoded only)",
+      "entry_type_inventory: 18 entry types collapsed into generator G1 ENTRY",
+      "implementation_detail: source code, tests, and file layouts",
+      "tier_rollouts: sprint plans, ordering, and ownership",
+      "audit_scoring_table: fine-grained scoring collapsed to verdict + named gaps"
+    ],
+    "expansion_pointer": "docs/architecture/CAMELOT-OS-vMAX-3.1-SOVEREIGN-ASSIMILATION-MASTER-SUITE.md"
+  },
+  "attestation": {
+    "artifact": "UKG_NANO v1.0",
+    "protocol": "Alpha-Omega Distiller v1.0",
+    "closed": true,
+    "labelled": true,
+    "honest": true,
+    "verifiable": true,
+    "symbolect_seal": "|🧠⊗(⚡💬)⟩ ⟨Ω_ALPHA_OMEGA_DISTILLER:UKG_NANO_v1.0|sha256:c3d2d74ac521437e⟩"
+  },
+  "integrity_hash": "sha256:c3d2d74ac521437e6691646a9a0a149e45b56cfe960ee8946e0430bd403091c5"
+}

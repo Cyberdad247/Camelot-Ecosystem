@@ -1,0 +1,20 @@
+┌──────────────────────────────────────────────────────────────┐
+│  UKG_NANO v1.0                                               │
+│  CAMELOT-OS · Universal Knowledge Glyph · nano               │
+├──────────────────────────────────────────────────────────────┤
+│                                                              │
+│  α  LOG · FOLD · VERIFY · LEASE · NON-SOV                    │
+│  γ  ENTRY · EPOCH · EVIDENCE · DERIVE · ANCHOR               │
+│  ω  T1 · T2 · T3 · T4                                        │
+│  ∅  LEASE-PROTO · THRESH-KEY · DAEMON-AUTH ·                 │
+│     COORD-FAILOVER · GOSSIP · EVIDENCE-GEN · DWN             │
+│                                                              │
+│  ⟹  built    = α ∘ γ  (protocol · ledger · verify)           │
+│     designed = T1..T4  (compose α∘γ one more way)            │
+│     missing  = ∅       (coordination · ceremony · ops)       │
+│                                                              │
+│  ✓  trust = reproducible(log + root-key)                     │
+│  ⚑  risk  = LEASE-PROTO ∧ THRESH-KEY                         │
+│                                                              │
+│  #  closed=yes · honest=yes · 17 built / 16 designed / 22 gaps │
+└──────────────────────────────────────────────────────────────┘
