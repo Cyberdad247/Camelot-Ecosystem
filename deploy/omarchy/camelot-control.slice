@@ -1,0 +1,11 @@
+[Unit]
+Description=Camelot-OS Omarchy Control & Transport Slice (RP2/RP3)
+Before=slices.target
+
+[Slice]
+MemoryAccounting=true
+CPUAccounting=true
+TasksAccounting=true
+# Global Law 03 Node allocation for RP2/RP3 gateway & orchestration
+MemoryHigh=640M
+MemoryMax=768M

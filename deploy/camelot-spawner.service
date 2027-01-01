@@ -1,15 +1,30 @@
 [Unit]
-Description=Camelot-OS L2 Kinetic Spawner (Firecracker)
-After=camelot-kernel.service
+Description=Camelot-OS RP6 Kinetic Spawner (Firecracker / Wasmtime)
+After=camelot-kernel.service camelot-workers.slice
 
 [Service]
 Type=simple
+Slice=camelot-workers.slice
 ExecStart=/usr/local/bin/camelot-spawner
 Restart=always
 RestartSec=3
-User=root
-# Allocate max 1.5GB for up to ten 128MB Firecracker MicroVMs
+User=camelot
+Group=camelot
+SupplementaryGroups=kvm
+StateDirectory=camelot
+RuntimeDirectory=camelot
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+ProtectKernelModules=true
+LockPersonality=true
+RestrictRealtime=true
+CapabilityBoundingSet=
+AmbientCapabilities=
+# Allocate max 1.5GB for bounded microVM / WASM workers (Global Law 03)
 MemoryMax=1500M
+MemoryHigh=1280M
 
 [Install]
 WantedBy=multi-user.target

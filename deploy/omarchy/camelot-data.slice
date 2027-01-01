@@ -1,0 +1,11 @@
+[Unit]
+Description=Camelot-OS Omarchy Data & Memory Slice (RP4)
+Before=slices.target
+
+[Slice]
+MemoryAccounting=true
+CPUAccounting=true
+TasksAccounting=true
+# Global Law 03 Node allocation for RP4 data/retrieval plane
+MemoryHigh=896M
+MemoryMax=1024M

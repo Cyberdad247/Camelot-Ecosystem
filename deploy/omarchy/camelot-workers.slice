@@ -1,0 +1,11 @@
+[Unit]
+Description=Camelot-OS Omarchy Kinetic Workers Slice (RP6)
+Before=slices.target
+
+[Slice]
+MemoryAccounting=true
+CPUAccounting=true
+TasksAccounting=true
+# Global Law 03 Node allocation for RP6 Firecracker/Wasmtime workers
+MemoryHigh=1280M
+MemoryMax=1536M

@@ -1,15 +1,31 @@
 [Unit]
-Description=Camelot-OS L4 Cognitive Runtime
-After=camelot-spawner.service
+Description=Camelot-OS RP4 Cognitive Runtime (vMAX 3.1)
+After=camelot-spawner.service camelot-control.slice
 
 [Service]
 Type=simple
+Slice=camelot-control.slice
 ExecStart=/usr/local/bin/camelot-runtime
 Restart=always
 RestartSec=3
-User=root
-# Cognitive persona loading and validation
+User=camelot
+Group=camelot
+StateDirectory=camelot
+RuntimeDirectory=camelot
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+LockPersonality=true
+RestrictRealtime=true
+CapabilityBoundingSet=
+AmbientCapabilities=
+# Cognitive persona loading and validation (Global Law 03)
 MemoryMax=256M
+MemoryHigh=192M
 
 [Install]
 WantedBy=multi-user.target

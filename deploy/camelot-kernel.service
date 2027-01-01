@@ -1,15 +1,32 @@
 [Unit]
-Description=Camelot-OS L3 Sovereign Kernel
-After=network.target
+Description=Camelot-OS RP1 Sovereign Authority Kernel (vMAX 3.1)
+After=network.target camelot-critical.slice
 
 [Service]
 Type=simple
+Slice=camelot-critical.slice
 ExecStart=/usr/local/bin/camelot-kernel
 Restart=always
 RestartSec=3
-User=root
-# Restrict Kernel to 256MB RAM
+User=camelot
+Group=camelot
+StateDirectory=camelot
+RuntimeDirectory=camelot
+# Hardened systemd posture (vMAX 3.1 RP0/RP1)
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+LockPersonality=true
+RestrictRealtime=true
+CapabilityBoundingSet=
+AmbientCapabilities=
+# Restrict Kernel to 256MB RAM (Global Law 03)
 MemoryMax=256M
+MemoryHigh=192M
 
 [Install]
 WantedBy=multi-user.target

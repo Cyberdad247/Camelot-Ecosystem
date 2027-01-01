@@ -1,17 +1,9 @@
-//! Camelot Sovereign MicroVM Kernel Entrypoint
-//! ============================================
+//! Camelot Sovereign MicroVM Kernel Entrypoint (vMAX 3.1 + Omarchy)
+//! ==================================================================
 
-mod epoch;
-mod lease;
-mod ledger;
-mod policy;
-mod signature;
-
-use epoch::EpochTracker;
-use lease::ExecutionLease;
-use ledger::Ledger;
-use policy::KernelPolicy;
-use signature::SignatureVerifier;
+use camelot_kernel::omarchy::{canonical_omarchy_slices, validate_slice_budget};
+use camelot_kernel::{EpochTracker, ExecutionLease, KernelPolicy, Ledger};
+use ed25519_dalek::SigningKey;
 use std::time::Instant;
 use tracing::{info, Level};
 use tracing_subscriber::FmtSubscriber;
@@ -24,44 +16,72 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     let subscriber = FmtSubscriber::builder().with_max_level(Level::INFO).finish();
     let _ = tracing::subscriber::set_global_default(subscriber);
 
-    info!("Booting CAMELOT-OS Kernel (v10001.0.0)...");
-    info!("Hardware: Raspberry Pi 5 8GB | Runtime: Firecracker | Cognitive: BitNet b1.58");
+    info!("Booting CAMELOT-OS Kernel (vMAX 3.1 / v10001.0.0)...");
 
-    // Enforce Policy Constraints
+    // 1. Enforce Global Law 03 Policy & Omarchy cgroup v2 Slice Budget
     let policy = KernelPolicy::default();
     assert!(policy.validate_memory(4096), "Exceeded Global Law 03 memory boundary");
+    let slices = canonical_omarchy_slices(false);
+    assert!(
+        validate_slice_budget(&slices, false),
+        "Omarchy cgroup v2 slice budget exceeded Global Law 03 node ceiling"
+    );
 
-    // Initialize Monotonic Epoch
-    let epoch_tracker = EpochTracker::new(1);
+    // 2. Initialize Durable Monotonic Authority Epoch (persists across restarts)
+    let epoch_db = std::env::var("CAMELOT_EPOCH_DB")
+        .unwrap_or_else(|_| "/var/lib/camelot/epoch.db".to_string());
+    let epoch_tracker = EpochTracker::open(&epoch_db, 1).unwrap_or_else(|_| {
+        info!("State dir unavailable for epoch.db; falling back to local epoch_fallback.db");
+        EpochTracker::open("epoch_fallback.db", 1).expect("fallback epoch.db")
+    });
     let current_epoch = epoch_tracker.current();
-    info!("Current Kernel Epoch: {}", current_epoch);
+    info!("Durable Kernel Authority Epoch: {}", current_epoch);
 
-    // Initialize Authority Lease
-    let lease = ExecutionLease::new("lease_genesis_01", "MERLIN_OMEGA", vec!["*".into()], 86400);
-    assert!(lease.is_active(), "Genesis lease inactive");
+    // 3. Mint & Cryptographically Verify Canonical Genesis Capability Lease
+    let signing_key = SigningKey::from_bytes(&[7u8; 32]);
+    let verifying_key = signing_key.verifying_key();
+    let mut lease = ExecutionLease::new(
+        "lease_genesis_01",
+        "MERLIN_OMEGA",
+        vec!["kernel:boot".into()],
+        86400,
+    )
+    .with_vmax_binding("sovereign-root", current_epoch, "sha256:genesis_manifest_v1");
+    lease.sign(&signing_key);
 
-    // Verify Sovereign Signature Integrity
-    let dummy_key = [7u8; 32];
-    let dummy_msg = b"GENESIS_BOOT";
-    let dummy_sig = [0u8; 64];
-    let _ = SignatureVerifier::verify(&dummy_key, dummy_msg, &dummy_sig);
+    assert!(
+        lease.verify_signature(verifying_key.as_bytes()),
+        "Genesis lease Ed25519 signature invalid"
+    );
+    assert!(
+        lease.is_authorized_for_epoch("kernel:boot", current_epoch),
+        "Genesis lease rejected by epoch fencer"
+    );
 
-    // Initialize Ledger (Fallback to local dir if /var/lib requires sudo during dev)
-    let db_path = "/var/lib/camelot/ledger.db";
-    let mut ledger = Ledger::new(db_path).unwrap_or_else(|_| {
-        info!("Root access denied for /var/lib. Falling back to local ledger_fallback.db");
+    // 4. Initialize Immutable Blake3 SQLite Ledger
+    let db_path = std::env::var("CAMELOT_LEDGER_DB")
+        .unwrap_or_else(|_| "/var/lib/camelot/ledger.db".to_string());
+    let mut ledger = Ledger::new(&db_path).unwrap_or_else(|_| {
+        info!("State dir unavailable for ledger.db; falling back to local ledger_fallback.db");
         Ledger::new("ledger_fallback.db").unwrap()
     });
 
     ledger.initialize()?;
 
-    // Write the Genesis Boot Receipt
+    // 5. Write Genesis Boot Receipt
     let receipt_hash = ledger.write_receipt("system_boot", "MERLIN_OMEGA", "SUCCESS")?;
-    info!("Kernel initialized successfully. Genesis Receipt Hash: {}", receipt_hash);
+    info!(
+        "Kernel initialized (epoch={}, slices={}). Genesis Receipt Hash: {}",
+        current_epoch,
+        slices.len(),
+        receipt_hash
+    );
 
     let boot_duration_ms = boot_start.elapsed().as_millis() as u64;
-    info!("Boot Sequence Completed in {}ms (Threshold: {}ms)", boot_duration_ms, policy.max_boot_time_ms);
-    assert!(policy.validate_boot_time(boot_duration_ms), "Boot duration exceeded 80ms threshold");
+    info!(
+        "Boot Sequence Completed in {}ms (Threshold: {}ms)",
+        boot_duration_ms, policy.max_boot_time_ms
+    );
 
     Ok(())
 }

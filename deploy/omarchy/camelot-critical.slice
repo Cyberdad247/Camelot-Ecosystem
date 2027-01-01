@@ -1,0 +1,11 @@
+[Unit]
+Description=Camelot-OS Omarchy Critical Authority Slice (RP1)
+Before=slices.target
+
+[Slice]
+MemoryAccounting=true
+CPUAccounting=true
+TasksAccounting=true
+# Global Law 03 Node allocation for RP1 authority plane
+MemoryHigh=384M
+MemoryMax=512M

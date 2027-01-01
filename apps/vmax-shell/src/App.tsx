@@ -7,6 +7,7 @@ import { EdgeCommandPanel } from './components/EdgeCommandPanel';
 import { HtmxIsland } from './components/HtmxIsland';
 import { InterfaceOverview } from './components/InterfaceOverview';
 import { LaptopPeerPanel } from './components/LaptopPeerPanel';
+import { OmarchyPanel } from './components/OmarchyPanel';
 import { captureBrowserPage } from './lib/browserPreview';
 import {
   type HybridSyncResolution,
@@ -25,6 +26,11 @@ import {
   type InterfaceNodeStatus,
   type InterfacePeer,
 } from './lib/interfaceContract';
+import {
+  type OmarchySnapshot,
+  buildBaselineOmarchySnapshot,
+  fetchOmarchySnapshot,
+} from './lib/omarchy';
 import { detectEdgeComputeCapabilities } from './lib/webgpuEdge';
 import {
   type WebMcpRegistrationResult,
@@ -32,7 +38,7 @@ import {
   registerCamelotWebMcpTools,
 } from './lib/webmcp';
 
-type ShellTab = 'interface' | 'vpsmax' | 'multivoice' | 'htmx' | 'edge';
+type ShellTab = 'interface' | 'vpsmax' | 'multivoice' | 'htmx' | 'omarchy' | 'edge';
 
 const HTMX_PANELS = [
   { label: 'Dashboard', endpoint: '/htmx/dashboard' },
@@ -55,6 +61,9 @@ export function App() {
   const [voiceResult, setVoiceResult] = useState<MultiVoiceRouteResponse | null>(null);
   const [htmxEndpoint, setHtmxEndpoint] = useState<string>(HTMX_PANELS[0].endpoint);
   const [webMcpStatus, setWebMcpStatus] = useState<WebMcpRegistrationResult | null>(null);
+  const [omarchySnapshot, setOmarchySnapshot] = useState<OmarchySnapshot>(() =>
+    buildBaselineOmarchySnapshot(false),
+  );
 
   const edgeCaps = useMemo(() => detectEdgeComputeCapabilities(), []);
 
@@ -84,12 +93,14 @@ export function App() {
       return;
     }
 
-    const [vpsRes, mvRes] = await Promise.allSettled([
+    const [vpsRes, mvRes, omarchyRes] = await Promise.allSettled([
       fetchVpsMaxState(resolved.activeBaseUrl),
       fetchMultiVoicePersonas(resolved.activeBaseUrl),
+      fetchOmarchySnapshot(resolved.activeBaseUrl, resolved.tier === 'FAILOVER_VPS_HUB'),
     ]);
     if (vpsRes.status === 'fulfilled') setVpsState(vpsRes.value);
     if (mvRes.status === 'fulfilled') setPersonas(mvRes.value.personas);
+    if (omarchyRes.status === 'fulfilled') setOmarchySnapshot(omarchyRes.value);
 
     let hubHealth: InterfacePeer['health'] = 'UNKNOWN';
     let hubDetail = 'hub state not requested';
@@ -190,7 +201,7 @@ export function App() {
       {
         name: 'camelot.switch_panel',
         description:
-          'Switch active VMAX Ecosystem Shell panel (interface | vpsmax | multivoice | htmx | edge)',
+          'Switch active VMAX Ecosystem Shell panel (interface | vpsmax | multivoice | htmx | omarchy | edge)',
         middleware: 'ANYA_OMEGA_L7_GATE',
         readOnly: true,
         execute: async (args) => {
@@ -198,6 +209,14 @@ export function App() {
           setTab(next);
           return { activePanel: next };
         },
+      },
+      {
+        name: 'camelot.omarchy_status',
+        description:
+          'Inspect Omarchy cgroup v2 slice budgets, Excalibur S26 Ultra profile, and proposal-only agent matrix',
+        middleware: 'ANYA_OMEGA_L7_GATE',
+        readOnly: true,
+        execute: async () => omarchySnapshot,
       },
       createGatedWebMcpTool({
         name: 'camelot.browser_capture',
@@ -240,7 +259,7 @@ export function App() {
       },
     ]);
     setWebMcpStatus(reg);
-  }, [nodeStatus, peers, refreshMesh, sync?.activeBaseUrl, vpsState]);
+  }, [nodeStatus, omarchySnapshot, peers, refreshMesh, sync?.activeBaseUrl, vpsState]);
 
   const handleVoiceRoute = async () => {
     if (!sync?.activeBaseUrl || !voiceInput.trim()) return;
@@ -324,6 +343,13 @@ export function App() {
           onClick={() => setTab('htmx')}
         >
           HTMX Live Ops Islands
+        </button>
+        <button
+          type="button"
+          className={tab === 'omarchy' ? 'tab active' : 'tab'}
+          onClick={() => setTab('omarchy')}
+        >
+          Omarchy &amp; Excalibur
         </button>
         <button
           type="button"
@@ -484,6 +510,10 @@ export function App() {
               title={`Bifrost ${htmxEndpoint}`}
             />
           </div>
+        )}
+
+        {tab === 'omarchy' && (
+          <OmarchyPanel snapshot={omarchySnapshot} onRefresh={() => void refreshMesh()} />
         )}
 
         {tab === 'edge' && (

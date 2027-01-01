@@ -8,6 +8,10 @@ pub struct CapabilityLease {
     pub lease_id: Uuid,
     pub tenant_id: Uuid,
     pub actor_id: String,
+    #[serde(default = "default_authority_epoch")]
+    pub authority_epoch: u64,
+    #[serde(default)]
+    pub manifest_hash: String,
     pub capabilities: Vec<String>,
     pub resource_bounds: Vec<String>,
     pub issued_at: DateTime<Utc>,
@@ -15,6 +19,10 @@ pub struct CapabilityLease {
     pub issuer_id: String,
     pub revoked: bool,
     pub signature: Option<String>, // Ed25519 signature of the serialized lease body
+}
+
+fn default_authority_epoch() -> u64 {
+    1
 }
 
 #[derive(Debug, Serialize, Deserialize, Clone)]
@@ -34,7 +42,13 @@ impl CapabilityLease {
         let now = Utc::now();
         !self.revoked && self.issued_at <= now && self.expires_at >= now
     }
-    
+
+    pub fn is_valid_for_epoch(&self, current_epoch: u64) -> bool {
+        self.is_valid()
+            && self.authority_epoch >= current_epoch
+            && !self.manifest_hash.is_empty()
+    }
+
     pub fn has_capability(&self, cap: &str) -> bool {
         self.capabilities.contains(&cap.to_string())
     }
