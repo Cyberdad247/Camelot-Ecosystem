@@ -15,6 +15,7 @@ import { hermesChatRouter } from './hermesChat';
 import { hermesKnightRouter } from './hermesKnight';
 import { htmxHybridRouter } from './htmxHybrid';
 import { hubFabricRouter } from './hubFabric';
+import { interfaceNodeRouter } from './interfaceNode';
 import { type MobileEdgeOptions, createMobileEdgeRouter } from './mobileEdge';
 import { excaliburRedAlertRouter, omniRouterBridgeRouter } from './omniRouterBridge';
 import { plannotatorBridgeRouter } from './plannotatorBridge';
@@ -104,6 +105,7 @@ export function createExcaliburApiApp(options: ExcaliburApiAppOptions = {}): Exp
   app.use('/api/alerts', excaliburRedAlertRouter);
   app.use('/api/ag-ui', agUiRouter);
   app.use('/api/console', consoleOsRouter);
+  app.use('/api/interface', interfaceNodeRouter);
   app.get('/.well-known/agent-card.json', (_req, res) => {
     res.setHeader('Cache-Control', 'no-store');
     res.status(200).json(buildAgentCard());
@@ -112,6 +114,10 @@ export function createExcaliburApiApp(options: ExcaliburApiAppOptions = {}): Exp
 
   app.get('/api/health', (_req, res) => {
     res.json({ status: 'ok', time: new Date().toISOString() });
+  });
+  app.get('/health', (_req, res) => {
+    res.setHeader('Cache-Control', 'no-store');
+    res.json({ status: 'ok', nodeId: 'edge-command-center', time: new Date().toISOString() });
   });
 
   return app;

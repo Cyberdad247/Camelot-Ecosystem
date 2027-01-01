@@ -14,9 +14,12 @@
 .PARAMETER McpPort     Local port for mcp-query (default 7800).
 .PARAMETER SkipVercel  Do not touch Vercel env / redeploy on URL change.
 .PARAMETER Rebuild     Force a clean rebuild even if dist/ already exists.
+.PARAMETER InterfaceMode  Laptop-server interface mode: skip Vercel rewires and use
+                        $env:BIFROST_PUBLIC_URL as the stable tailnet/Funnel URL when set.
 
 .EXAMPLE
   ./start-bifrost.ps1
+  ./start-bifrost.ps1 -InterfaceMode
   $env:MULTIVOICE_URL = 'http://localhost:8790'; ./start-bifrost.ps1
 #>
 [CmdletBinding()]
@@ -24,7 +27,8 @@ param(
   [int]$Port = 3001,
   [int]$McpPort = 7800,
   [switch]$SkipVercel,
-  [switch]$Rebuild
+  [switch]$Rebuild,
+  [switch]$InterfaceMode
 )
 
 $ErrorActionPreference = 'Stop'
@@ -41,6 +45,17 @@ $BifrostLog  = Join-Path $LogDir 'bifrost.log'
 $McpLog      = Join-Path $LogDir 'mcp-query.log'
 
 New-Item -ItemType Directory -Force -Path $BinDir, $LogDir | Out-Null
+
+function Test-TailnetHost([string]$url) {
+  if (-not $url) { return $true }
+  try {
+    $u = [System.Uri]$url
+    $h = $u.Host
+    if ($h -match '^100\.(6[4-9]|[7-9][0-9]|1[01][0-9]|12[0-7])\.') { return $true }
+    if ($h -like '*.ts.net') { return $true }
+  } catch {}
+  return $false
+}
 
 function Log($msg) {
   $line = "{0}  {1}" -f (Get-Date -Format 'yyyy-MM-dd HH:mm:ss'), $msg
@@ -104,9 +119,14 @@ function Start-Bifrost {
     $env:DATABASE_URL = 'postgresql://placeholder:placeholder@localhost:5432/placeholder?schema=public'
   }
   $tip = Get-TailnetIp
-  if ($tip) { $env:REMOTE_MCP_URL = "http://${tip}:$McpPort" }
+  if ($tip) {
+    $env:REMOTE_MCP_URL = "http://${tip}:$McpPort"
+  } elseif ($env:REMOTE_MCP_URL -and -not (Test-TailnetHost $env:REMOTE_MCP_URL)) {
+    Log 'WARNING: REMOTE_MCP_URL is not a tailnet host -- clearing it to keep the zero-trust gate.'
+    Remove-Item Env:REMOTE_MCP_URL -ErrorAction SilentlyContinue
+  }
   $env:PORT = "$Port"
-  Log "Starting Bifrost on port $Port (REMOTE_MCP_URL=$env:REMOTE_MCP_URL)..."
+  Log "Starting Bifrost on port $Port (REMOTE_MCP_URL=$env:REMOTE_MCP_URL, interfaceMode=$InterfaceMode)..."
   return Start-Process -FilePath 'node' -ArgumentList 'dist\server.js' `
     -WorkingDirectory $BifrostDir -PassThru -WindowStyle Hidden `
     -RedirectStandardOutput $BifrostLog -RedirectStandardError ($BifrostLog + '.err')
@@ -138,8 +158,8 @@ function Update-Vercel($httpsUrl) {
   $last = if (Test-Path $StateFile) { (Get-Content $StateFile -Raw).Trim() } else { '' }
   if ($wss -eq $last) { Log "Tunnel URL unchanged -- no redeploy needed."; return }
 
-  if ($SkipVercel) {
-    Log "URL changed to $wss (Vercel rewire skipped via -SkipVercel)."
+  if ($SkipVercel -or $InterfaceMode) {
+    Log "URL changed to $wss (Vercel rewire skipped via InterfaceMode/SkipVercel)."
     Set-Content -Path $StateFile -Value $wss
     return
   }
@@ -178,17 +198,30 @@ function Update-Vercel($httpsUrl) {
 }
 
 # Supervisor loop
-Ensure-Cloudflared
+$stableUrl = if ($env:BIFROST_PUBLIC_URL) { $env:BIFROST_PUBLIC_URL.Trim() } else { '' }
+if ($InterfaceMode -and $stableUrl -and -not (Test-TailnetHost $stableUrl)) {
+  Log "WARNING: BIFROST_PUBLIC_URL is not a tailnet host; ignoring $stableUrl for interface mode."
+  $stableUrl = ''
+}
+if (-not ($InterfaceMode -and $stableUrl)) {
+  Ensure-Cloudflared
+}
 Ensure-Build
 
 $mcp     = Start-Mcp
 $bifrost = Start-Bifrost
-$tunnel  = Start-Tunnel
-$url     = Get-TunnelUrl
-if ($url) { Log "Public tunnel: $url"; Update-Vercel $url }
-else { Log "WARNING: could not detect tunnel URL yet." }
+$tunnel  = $null
+if ($InterfaceMode -and $stableUrl) {
+  Log "Interface mode using stable public URL: $stableUrl (cloudflared skipped; Vercel rewire disabled)."
+  Set-Content -Path $StateFile -Value $stableUrl
+} else {
+  $tunnel = Start-Tunnel
+  $url = Get-TunnelUrl
+  if ($url) { Log "Public tunnel: $url"; Update-Vercel $url }
+  else { Log "WARNING: could not detect tunnel URL yet." }
+}
 
-Log "Supervisor running. mcp=$($mcp.Id) bifrost=$($bifrost.Id) tunnel=$($tunnel.Id). Ctrl+C to stop."
+Log "Supervisor running. mcp=$($mcp.Id) bifrost=$($bifrost.Id) tunnel=$($tunnel.Id) interfaceMode=$InterfaceMode. Ctrl+C to stop."
 try {
   while ($true) {
     Start-Sleep -Seconds 5
@@ -200,7 +233,7 @@ try {
       Log "Bifrost exited (code $($bifrost.ExitCode)) -- restarting..."
       $bifrost = Start-Bifrost
     }
-    if ($tunnel.HasExited) {
+    if ($tunnel -and $tunnel.HasExited) {
       Log "Tunnel exited (code $($tunnel.ExitCode)) -- restarting..."
       $tunnel = Start-Tunnel
       $newUrl = Get-TunnelUrl

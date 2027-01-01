@@ -190,4 +190,16 @@ func TestOrbMetricsHandler(t *testing.T) {
 	if rec.Code != http.StatusOK || !strings.Contains(rec.Body.String(), "camelot_voice_orb_accepted_total 1") {
 		t.Fatalf("metrics: %d %q", rec.Code, rec.Body.String())
 	}
+
+	health := httptest.NewRecorder()
+	MetricsHandler(orb).ServeHTTP(health, httptest.NewRequest(http.MethodGet, "/health", nil))
+	if health.Code != http.StatusOK {
+		t.Fatalf("health code: %d", health.Code)
+	}
+	body := health.Body.String()
+	for _, want := range []string{`"node_id":"s26-voice-orb"`, `"secretsSerialized":false`, `"accepted":1`} {
+		if !strings.Contains(body, want) {
+			t.Fatalf("health body missing %q: %s", want, body)
+		}
+	}
 }

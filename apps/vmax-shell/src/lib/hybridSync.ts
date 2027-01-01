@@ -4,6 +4,8 @@
 // Failover: vps-camelot-hub (100.110.180.18:3001)
 // Offline: OFFLINE_EDGE (Service Worker + WebGPU/WebLLM JEV_OMEGA)
 
+import type { InterfaceHealth, InterfacePeer } from './interfaceContract';
+
 export type ActiveNodeTier = 'PRIMARY_CYBERTRONIA' | 'FAILOVER_VPS_HUB' | 'OFFLINE_EDGE';
 
 export interface NodeEndpoint {
@@ -70,6 +72,110 @@ export interface MultiVoiceRouteResponse {
     preferredLocalEngine: string;
     billSafe: boolean;
   };
+}
+
+export interface FederatedPeerEnv {
+  CAMELOT_LAPTOP_URL?: string;
+  CAMELOT_EDGE_URL?: string;
+}
+
+export interface FederatedPeerEndpoints {
+  laptopServer: string | null;
+  edgeCommandCenter: string | null;
+}
+
+function readFederatedPeerEnv(): FederatedPeerEnv {
+  const meta = import.meta as unknown as { env?: Record<string, string | undefined> };
+  const env = meta.env ?? {};
+  return {
+    CAMELOT_LAPTOP_URL: env.CAMELOT_LAPTOP_URL ?? env.VITE_LAPTOP_SERVER_URL,
+    CAMELOT_EDGE_URL: env.CAMELOT_EDGE_URL ?? env.VITE_EDGE_COMMAND_URL,
+  };
+}
+
+function normalizePeerUrl(raw: string | undefined): string | null {
+  if (!raw || typeof raw !== 'string') return null;
+  const trimmed = raw.trim();
+  if (!trimmed) return null;
+  try {
+    const url = new URL(trimmed);
+    if (url.protocol !== 'http:' && url.protocol !== 'https:') return null;
+    return url.origin;
+  } catch {
+    return null;
+  }
+}
+
+/** Resolve federated peer endpoints. These peers never change the authority failover order. */
+export function resolveFederatedPeerEndpoints(
+  env: FederatedPeerEnv = readFederatedPeerEnv(),
+): FederatedPeerEndpoints {
+  return {
+    laptopServer: normalizePeerUrl(env.CAMELOT_LAPTOP_URL),
+    edgeCommandCenter: normalizePeerUrl(env.CAMELOT_EDGE_URL),
+  };
+}
+
+export async function probeFederatedPeers(
+  env: FederatedPeerEnv = readFederatedPeerEnv(),
+  fetchImpl: typeof fetch = fetch,
+  timeoutMs = 2000,
+): Promise<InterfacePeer[]> {
+  const endpoints = resolveFederatedPeerEndpoints(env);
+  const descriptors: Array<{ kind: InterfacePeer['kind']; label: string; baseUrl: string | null }> =
+    [
+      { kind: 'laptop-server', label: 'Laptop Server', baseUrl: endpoints.laptopServer },
+      {
+        kind: 'edge-command-center',
+        label: 'Edge Command Center',
+        baseUrl: endpoints.edgeCommandCenter,
+      },
+    ];
+  return Promise.all(
+    descriptors.map(async (peer): Promise<InterfacePeer> => {
+      if (!peer.baseUrl) {
+        return {
+          ...peer,
+          health: 'UNKNOWN' as InterfaceHealth,
+          latencyMs: null,
+          checkedAt: null,
+          detail: 'not configured',
+        };
+      }
+      const started = Date.now();
+      try {
+        const res = await fetchImpl(`${peer.baseUrl}/health`, {
+          method: 'GET',
+          signal: AbortSignal.timeout(timeoutMs),
+        });
+        const checkedAt = new Date().toISOString();
+        if (res.ok) {
+          return {
+            ...peer,
+            health: 'LIVE',
+            latencyMs: Date.now() - started,
+            checkedAt,
+            detail: 'health ok',
+          };
+        }
+        return {
+          ...peer,
+          health: 'DARK',
+          latencyMs: Date.now() - started,
+          checkedAt,
+          detail: `health HTTP ${res.status}`,
+        };
+      } catch {
+        return {
+          ...peer,
+          health: 'DARK',
+          latencyMs: Date.now() - started,
+          checkedAt: new Date().toISOString(),
+          detail: 'probe failed',
+        };
+      }
+    }),
+  );
 }
 
 export function defaultNodeEndpoints(origin?: string): NodeEndpoint[] {

@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import express, { Router } from 'express';
+import type { InterfaceNodeStatus, InterfacePeer } from './interface_types';
 import { WHITE_LABEL_BLUEPRINTS } from './whitelabel/generator';
 import {
   DEFAULT_ALPHA_OMEGA_DISTILL_THRESHOLD,
@@ -16,6 +17,20 @@ import {
 const router = Router();
 router.use(express.urlencoded({ extended: true }));
 router.use(express.json());
+
+type InterfaceStatusProvider = () => Promise<InterfaceNodeStatus> | InterfaceNodeStatus;
+type InterfacePeersProvider = () => Promise<InterfacePeer[]> | InterfacePeer[];
+
+let interfaceStatusProvider: InterfaceStatusProvider | null = null;
+let interfacePeersProvider: InterfacePeersProvider | null = null;
+
+export function setHtmxInterfaceProviders(
+  statusProvider: InterfaceStatusProvider | null,
+  peersProvider: InterfacePeersProvider | null,
+): void {
+  interfaceStatusProvider = statusProvider;
+  interfacePeersProvider = peersProvider;
+}
 
 interface KnightTelemetry {
   name: string;
@@ -1949,6 +1964,71 @@ router.get('/api/whitelabel/status', (_req, res) => {
     failoverTopology: ['cybertronia:3001', 'vps-camelot-hub:3001', 'offline-edge-sw'],
     rule_3_ram_enforced: true,
   });
+});
+
+router.get('/interface/status', async (_req, res) => {
+  let status: InterfaceNodeStatus | null = null;
+  try {
+    status = interfaceStatusProvider ? await interfaceStatusProvider() : null;
+  } catch {
+    status = null;
+  }
+  const health = escapeHtml(status?.health ?? 'UNKNOWN');
+  const services = status?.services ?? [];
+  const tiers = status?.cloudbrain ?? {
+    l1: 'UNKNOWN',
+    l2: 'UNKNOWN',
+    l3: 'UNKNOWN',
+    l4: 'UNKNOWN',
+  };
+  const serviceRows = services.length
+    ? services
+        .map(
+          (service) =>
+            `<li><strong>${escapeHtml(service.name)}</strong> <span>${escapeHtml(service.health)}</span></li>`,
+        )
+        .join('')
+    : '<li>No service data available.</li>';
+  res.setHeader('Content-Type', 'text/html; charset=utf-8');
+  res.setHeader('Cache-Control', 'no-store');
+  res.send(`
+    <section class="interface-status" data-health="${health}">
+      <div class="interface-status__head">
+        <span class="eyebrow">CYBERTRONIA INTERFACE NODE</span>
+        <h3>${escapeHtml(status?.nodeId ?? 'cybertronia')} · ${health}</h3>
+      </div>
+      <p>Generated: ${escapeHtml(status?.generatedAt ?? 'not available')}</p>
+      <ul>${serviceRows}</ul>
+      <p>CloudBrain tiers: L1 ${escapeHtml(tiers.l1)} · L2 ${escapeHtml(tiers.l2)} · L3 ${escapeHtml(tiers.l3)} · L4 ${escapeHtml(tiers.l4)}</p>
+      <p>RAM: ${escapeHtml(String(status?.ram.usedMb ?? 'unknown'))} / ${escapeHtml(String(status?.ram.ceilingMb ?? 4096))} MB</p>
+    </section>
+  `);
+});
+
+router.get('/interface/peers', async (_req, res) => {
+  let peers: InterfacePeer[] = [];
+  try {
+    peers = interfacePeersProvider ? await interfacePeersProvider() : [];
+  } catch {
+    peers = [];
+  }
+  const rows = peers.length
+    ? peers
+        .map(
+          (peer) =>
+            `<li><strong>${escapeHtml(peer.label)}</strong> <code>${escapeHtml(peer.baseUrl ?? 'not configured')}</code> <span>${escapeHtml(peer.health)}</span></li>`,
+        )
+        .join('')
+    : '<li>No peer data available.</li>';
+  res.setHeader('Content-Type', 'text/html; charset=utf-8');
+  res.setHeader('Cache-Control', 'no-store');
+  res.send(`
+    <section class="interface-peers">
+      <span class="eyebrow">FEDERATED INTERFACE PEERS</span>
+      <h3>${peers.length} Peers</h3>
+      <ul>${rows}</ul>
+    </section>
+  `);
 });
 
 export default router;

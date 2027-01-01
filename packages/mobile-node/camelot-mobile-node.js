@@ -1,5 +1,5 @@
-const http = require('http');
-const { execSync } = require('child_process');
+const http = require('node:http');
+const { execSync } = require('node:child_process');
 
 const BIFROST_HOST = process.env.BIFROST_HOST || '100.110.180.18'; // Default to VPS Camelot Hub
 const BIFROST_PORT = process.env.BIFROST_PORT || 8095;
@@ -20,7 +20,7 @@ const offlineQueue = [];
 
 function runTermuxApi(cmd) {
   try {
-    const out = execSync('termux-' + cmd, { timeout: 3000, encoding: 'utf-8' });
+    const out = execSync(`termux-${cmd}`, { timeout: 3000, encoding: 'utf-8' });
     return JSON.parse(out);
   } catch (e) {
     return { error: e.message };
@@ -36,6 +36,10 @@ function getDeviceInfo() {
     battery: runTermuxApi('battery-status'),
     voice_auth: voiceAuthState,
     offline_queue_size: offlineQueue.length,
+    uptime_sec: Math.floor(process.uptime()),
+    heartbeat_interval_sec: 30,
+    heartbeat_at: new Date().toISOString(),
+    secretsSerialized: false,
     timestamp: new Date().toISOString(),
   };
 }

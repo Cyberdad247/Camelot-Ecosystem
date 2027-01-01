@@ -16,6 +16,7 @@ package main
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"flag"
 	"fmt"
@@ -136,7 +137,35 @@ func (o *Orb) metricsText() string {
 	return b.String()
 }
 
-// MetricsHandler serves /metrics for one orb.
+// HealthHandler serves read-only interface-node telemetry for one orb.
+func HealthHandler(orb *Orb) http.Handler {
+	mux := http.NewServeMux()
+	mux.HandleFunc("/health", func(w http.ResponseWriter, r *http.Request) {
+		if r.Method != http.MethodGet {
+			w.WriteHeader(http.StatusMethodNotAllowed)
+			return
+		}
+		s := orb.Stats()
+		payload := map[string]any{
+			"status":                 "ok",
+			"node_id":                "s26-voice-orb",
+			"role":                   "edge-command-center",
+			"accepted":               s.Accepted,
+			"repaired":               s.Repaired,
+			"rejected_malformed":     s.RejectedMalformed,
+			"rejected_reserved":      s.RejectedReserved,
+			"rejected_uncorrectable": s.RejectedUncorrectable,
+			"secretsSerialized":      false,
+			"schemaVersion":          "interface-node/1",
+		}
+		w.Header().Set("Content-Type", "application/json; charset=utf-8")
+		w.Header().Set("Cache-Control", "no-store")
+		_ = json.NewEncoder(w).Encode(payload)
+	})
+	return mux
+}
+
+// MetricsHandler serves /metrics and /health for one orb.
 func MetricsHandler(orb *Orb) http.Handler {
 	mux := http.NewServeMux()
 	mux.HandleFunc("/metrics", func(w http.ResponseWriter, r *http.Request) {
@@ -147,6 +176,7 @@ func MetricsHandler(orb *Orb) http.Handler {
 		w.Header().Set("Content-Type", "text/plain; version=0.0.4; charset=utf-8")
 		_, _ = w.Write([]byte(orb.metricsText()))
 	})
+	mux.Handle("/health", HealthHandler(orb))
 	return mux
 }
 

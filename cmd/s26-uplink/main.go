@@ -14,6 +14,7 @@ import (
 	"compress/gzip"
 	"context"
 	"encoding/base64"
+	"encoding/json"
 	"errors"
 	"flag"
 	"fmt"
@@ -170,6 +171,37 @@ func (s *Spool) replaceLocked(events [][]byte) error {
 		return err
 	}
 	return os.Rename(tmp, s.path)
+}
+
+// HealthHandler serves read-only interface-node telemetry for the S26 uplink.
+func HealthHandler(spool *Spool) http.Handler {
+	mux := http.NewServeMux()
+	mux.HandleFunc("/health", func(w http.ResponseWriter, r *http.Request) {
+		if r.Method != http.MethodGet {
+			w.WriteHeader(http.StatusMethodNotAllowed)
+			return
+		}
+		spoolBytes := int64(0)
+		if spool != nil {
+			if info, err := os.Stat(spool.path); err == nil {
+				spoolBytes = info.Size()
+			}
+		}
+		payload := map[string]any{
+			"status":            "ok",
+			"node_id":           "s26-uplink",
+			"role":              "edge-command-center",
+			"pending":           spool.Pending(),
+			"dropped":           spool.Dropped(),
+			"spool_bytes":       spoolBytes,
+			"secretsSerialized": false,
+			"schemaVersion":     "interface-node/1",
+		}
+		w.Header().Set("Content-Type", "application/json; charset=utf-8")
+		w.Header().Set("Cache-Control", "no-store")
+		_ = json.NewEncoder(w).Encode(payload)
+	})
+	return mux
 }
 
 // Pending returns the number of spooled events.
@@ -365,6 +397,7 @@ func main() {
 	maxBackoff := flag.Duration("max-backoff", 2*time.Minute, "maximum wait between retries")
 	gzipBatches := flag.Bool("gzip", envBool("CAMELOT_UPLINK_GZIP", false), "gzip-compress batches (Content-Encoding: gzip)")
 	spoolMax := flag.Int64("spool-max-bytes", envInt64("CAMELOT_UPLINK_SPOOL_MAX_BYTES", DefaultSpoolMaxBytes), "spool byte cap; oldest events are dropped first")
+	healthAddr := flag.String("health-addr", envOr("CAMELOT_UPLINK_HEALTH_ADDR", ""), "optional health HTTP listen address (empty disables)")
 	flag.Parse()
 
 	spool := NewSpoolWithLimit(*spoolPath, *spoolMax)
@@ -381,6 +414,29 @@ func main() {
 
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
+
+	if *healthAddr != "" {
+		healthSrv := &http.Server{
+			Addr:              *healthAddr,
+			Handler:           HealthHandler(spool),
+			ReadHeaderTimeout: 5 * time.Second,
+			ReadTimeout:       10 * time.Second,
+			WriteTimeout:      10 * time.Second,
+			IdleTimeout:       60 * time.Second,
+		}
+		go func() {
+			<-ctx.Done()
+			shutdownCtx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+			defer cancel()
+			_ = healthSrv.Shutdown(shutdownCtx)
+		}()
+		go func() {
+			if err := healthSrv.ListenAndServe(); err != nil && !errors.Is(err, http.ErrServerClosed) {
+				log.Printf("s26-uplink: health: %v", err)
+			}
+		}()
+		log.Printf("s26-uplink health on %s/health", *healthAddr)
+	}
 
 	base := *interval
 	if base <= 0 {

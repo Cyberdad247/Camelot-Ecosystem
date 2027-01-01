@@ -11,13 +11,22 @@ import { z } from 'zod';
 import { SovereignDB } from './db/SovereignDB';
 import { createFrontierMuseRouter } from './frontier_muse';
 import { SWARM_EVENTS, publishHermes } from './hermes';
-import htmxRouter from './htmx_router';
+import htmxRouter, { setHtmxInterfaceProviders } from './htmx_router';
 import {
   type InferenceExecutionRequest,
   createDefaultOmniRouter,
   createEnvironmentNineRouterAdapter,
   createInferenceRequestId,
 } from './inference';
+import { createInterfaceBloodCatalogRouter } from './interfaceBloodCatalog';
+import { createInterfaceBrowserClient, createInterfaceBrowserRouter } from './interfaceBrowser';
+import { createInterfaceCloudBrain } from './interfaceCloudbrain';
+import { createInterfaceOutbox } from './interfaceOutbox';
+import {
+  buildInterfaceNodeStatus,
+  buildInterfacePeers,
+  createInterfaceRouter,
+} from './interface_router';
 import { issueSignedAction } from './issuance';
 import { MicrocubicMatrix } from './microcubic';
 import { createMultiVoicePersonaRouter } from './multivoice_persona_router';
@@ -188,6 +197,33 @@ app.use(
   }),
 );
 const worldTreeCascade = createEnvironmentWorldTreeCascade();
+const interfaceCloudbrain = createInterfaceCloudBrain({
+  getCascadeStatus: () => worldTreeCascade.getStatus(),
+});
+const interfaceOutbox = createInterfaceOutbox();
+app.use(
+  '/v1/interface',
+  createInterfaceRouter({
+    cloudbrain: interfaceCloudbrain,
+    requireOperator,
+    enqueue: (input) => interfaceOutbox.enqueue(input),
+    enqueueSync: (reason) => interfaceOutbox.enqueueSyncRequest(reason),
+  }),
+);
+setHtmxInterfaceProviders(
+  () => buildInterfaceNodeStatus({ cloudbrain: interfaceCloudbrain }),
+  () => buildInterfacePeers(),
+);
+const interfaceBrowser = createInterfaceBrowserClient();
+app.use(
+  '/v1/interface/browser',
+  createInterfaceBrowserRouter({
+    client: interfaceBrowser,
+    requireOperator,
+    enqueue: (input) => interfaceOutbox.enqueue(input),
+  }),
+);
+app.use('/v1/interface/blood', createInterfaceBloodCatalogRouter());
 const sweepIntervalMs = Number.parseInt(process.env.WORLDTREE_SWEEP_INTERVAL_MS ?? '0', 10);
 const worldTreeOptimizer = new WorldTreeLivingOptimizer(worldTreeCascade, {
   sweepIntervalMs: Number.isFinite(sweepIntervalMs) && sweepIntervalMs > 0 ? sweepIntervalMs : 0,

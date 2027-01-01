@@ -1,6 +1,6 @@
 import express from 'express';
 import { describe, expect, it } from 'vitest';
-import htmxRouter from './htmx_router';
+import htmxRouter, { setHtmxInterfaceProviders } from './htmx_router';
 
 describe('Bifrost HATEOAS / HTMX Router', () => {
   const app = express();
@@ -634,5 +634,60 @@ describe('Bifrost HATEOAS / HTMX Router', () => {
     expect(res.text).toContain('POST /v1/whitelabel/generate');
     expect(res.json.status).toBe('WHITELABEL_VMAX_GENERATOR_READY');
     expect(res.json.blueprintsCount).toBe(3);
+  });
+
+  it('renders interface status and escaped peer fragments', async () => {
+    setHtmxInterfaceProviders(
+      () => ({
+        schemaVersion: 'interface-node/1',
+        nodeId: 'cybertronia',
+        generatedAt: '2026-12-31T00:00:00.000Z',
+        health: 'DEGRADED',
+        services: [{ name: 'go_router', port: 8077, health: 'DARK' }],
+        ram: { usedMb: 3600, totalMb: 16384, ceilingMb: 4096, health: 'DEGRADED' },
+        cloudbrain: {
+          l1: 'LIVE',
+          l2: 'UNKNOWN',
+          l3: 'LIVE',
+          l4: 'UNKNOWN',
+          secretsSerialized: false,
+        },
+        secretsSerialized: false,
+      }),
+      () => [
+        {
+          kind: 'edge-command-center',
+          label: 'Edge <script>alert(1)</script> & "Center"',
+          baseUrl: 'http://100.106.246.126:3010',
+          health: 'DARK',
+          latencyMs: null,
+          checkedAt: null,
+          detail: 'offline',
+        },
+      ],
+    );
+    const res = await new Promise<{ status: number; text: string; peersText: string }>(
+      (resolve) => {
+        const server = app.listen(0, async () => {
+          const addr = server.address();
+          const port = typeof addr === 'object' && addr ? addr.port : 0;
+          const statusResp = await fetch(`http://127.0.0.1:${port}/htmx/interface/status`);
+          const text = await statusResp.text();
+          const peersResp = await fetch(`http://127.0.0.1:${port}/htmx/interface/peers`);
+          const peersText = await peersResp.text();
+          server.close(() => resolve({ status: statusResp.status, text, peersText }));
+        });
+      },
+    );
+
+    expect(res.status).toBe(200);
+    expect(res.text).toContain('DEGRADED');
+    expect(res.text).toContain('go_router');
+    expect(res.text).toContain('L1 LIVE');
+    expect(res.peersText).toContain('DARK');
+    expect(res.peersText).not.toContain('<script>');
+    expect(res.peersText).toContain('&lt;script&gt;');
+    expect(res.peersText).toContain('&amp;');
+    setHtmxInterfaceProviders(null, null);
   });
 });

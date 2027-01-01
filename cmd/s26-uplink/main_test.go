@@ -4,6 +4,7 @@ package main
 import (
 	"compress/gzip"
 	"context"
+	"encoding/json"
 	"io"
 	"net/http"
 	"net/http/httptest"
@@ -164,6 +165,28 @@ func TestUplinkGzipBatch(t *testing.T) {
 	}
 	if left, _ := sp.ReadAll(); len(left) != 0 {
 		t.Fatalf("spool after gzip flush: %d", len(left))
+	}
+}
+
+func TestHealthHandler(t *testing.T) {
+	sp := NewSpool(filepath.Join(t.TempDir(), "spool.ndjson"))
+	if err := sp.Append([]byte(`{"kind":"heartbeat"}`)); err != nil {
+		t.Fatalf("append: %v", err)
+	}
+	rec := httptest.NewRecorder()
+	HealthHandler(sp).ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/health", nil))
+	if rec.Code != http.StatusOK {
+		t.Fatalf("health code: %d", rec.Code)
+	}
+	var body map[string]any
+	if err := json.Unmarshal(rec.Body.Bytes(), &body); err != nil {
+		t.Fatalf("health json: %v", err)
+	}
+	if body["node_id"] != "s26-uplink" || body["secretsSerialized"] != false {
+		t.Fatalf("health fields: %+v", body)
+	}
+	if body["pending"] != float64(1) {
+		t.Fatalf("pending: %+v", body["pending"])
 	}
 }
 

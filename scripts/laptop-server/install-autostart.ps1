@@ -11,16 +11,19 @@
 .PARAMETER Uninstall  Remove the auto-start launcher instead of installing it.
 .PARAMETER Port       Port to pass through to the supervisor (default 3001).
 .PARAMETER SkipVercel Pass -SkipVercel through to the supervisor.
+.PARAMETER InterfaceMode Pass -InterfaceMode through to the supervisor.
 
 .EXAMPLE
   ./install-autostart.ps1
+  ./install-autostart.ps1 -InterfaceMode
   ./install-autostart.ps1 -Uninstall
 #>
 [CmdletBinding()]
 param(
   [switch]$Uninstall,
   [int]$Port = 3001,
-  [switch]$SkipVercel
+  [switch]$SkipVercel,
+  [switch]$InterfaceMode
 )
 
 $ErrorActionPreference = 'Stop'
@@ -40,7 +43,10 @@ if ($Uninstall) {
 
 if (-not (Test-Path $Supervisor)) { throw "Supervisor not found at $Supervisor" }
 
-$extra = if ($SkipVercel) { ' -SkipVercel' } else { '' }
+$extraParts = @()
+if ($SkipVercel) { $extraParts += '-SkipVercel' }
+if ($InterfaceMode) { $extraParts += '-InterfaceMode' }
+$extra = if ($extraParts.Count -gt 0) { ' ' + ($extraParts -join ' ') } else { '' }
 # Hidden, no-profile PowerShell launching the supervisor at logon.
 $cmd = @"
 @echo off

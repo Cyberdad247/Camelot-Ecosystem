@@ -80,9 +80,29 @@ body {
   color: var(--cyan);
 }
 
-.pill-offline {
+.pill-offline,
+.pill-degraded {
   border-color: #f59e0b;
   color: #f59e0b;
+}
+
+.pill-dark {
+  border-color: #ef4444;
+  color: #ef4444;
+}
+
+.pill-unknown {
+  border-color: var(--muted);
+  color: var(--muted);
+}
+
+select {
+  background: var(--bg);
+  color: var(--text);
+  border: 1px solid var(--border);
+  padding: 6px 8px;
+  font-family: inherit;
+  font-size: 0.78rem;
 }
 
 .tab,
@@ -188,4 +208,16 @@ body {
 .muted {
   color: var(--muted);
   font-size: 0.82rem;
+}
+
+.browser-preview {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.browser-preview-image {
+  max-width: 100%;
+  border: 1px solid var(--border);
+  background: #ffffff;
 }

@@ -27,6 +27,9 @@
     "deploy:verify": "node scripts/camelot-deploy.mjs verify",
     "deploy:all": "node scripts/camelot-deploy.mjs all",
     "mesh:health": "node scripts/check_mesh_health.mjs",
+    "check:interface-dag": "node scripts/check-interface-dag.mjs",
+    "check:browser-capture": "node scripts/check-browser-capture.mjs",
+    "check:browser-ui": "node scripts/check-browser-ui.mjs",
     "worldtree:optimize": "node scripts/worldtree-optimize.mjs",
     "omx:camelot": "python scripts/omx-camelot.py"
   },

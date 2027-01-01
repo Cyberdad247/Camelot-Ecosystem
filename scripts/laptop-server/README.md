@@ -30,6 +30,20 @@ Stop with `Ctrl+C` (children are terminated cleanly).
 | `-Port 3001` | Local Bifrost port (default 3001). |
 | `-SkipVercel` | Don't touch Vercel env / redeploy when the URL changes. |
 | `-Rebuild` | Force a clean rebuild even if `dist/` exists. |
+| `-InterfaceMode` | Interface-node mode: skips Vercel rewires and uses `BIFROST_PUBLIC_URL` as a stable Tailscale Funnel/named-tunnel URL when set. |
+
+### Interface mode (Cybertronia interface node)
+Use interface mode when the laptop runs as the federated laptop-server peer:
+
+```powershell
+$env:BIFROST_PUBLIC_URL = 'https://laptop.<tailnet>.ts.net'  # optional stable Funnel URL
+powershell -ExecutionPolicy Bypass -File scripts\laptop-server\start-bifrost.ps1 -InterfaceMode
+```
+
+- If `BIFROST_PUBLIC_URL` is set and is a tailnet host (`100.64.0.0/10` or `*.ts.net`), the cloudflared tunnel is skipped and Vercel is never rewired.
+- If no stable URL is set, the normal cloudflared tunnel starts, but Vercel rewiring stays disabled.
+- `REMOTE_MCP_URL` remains Tailscale-only; a non-tailnet value is cleared with a warning.
+- Autostart opt-in: `./install-autostart.ps1 -InterfaceMode`; the default legacy behavior is unchanged when the flag is omitted.
 
 ## Auto-start at logon (no admin)
 
